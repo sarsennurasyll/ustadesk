@@ -1,5 +1,13 @@
 # UstaDesk — стабильные API-договорённости
 
+Реализованы shared `healthResponseSchema` (strict status/database),
+`apiErrorSchema` (code/message) и `foundationErrorCodeSchema` наряду с
+role/locale/money/pagination schemas. Error code envelope допускает будущие
+domain codes; foundation enum описывает только существующие ошибки.
+`@ustadesk/shared/client`: createApiClient(origin), apiBaseUrl, fetchHealth(client).
+Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal manifest
+подключает shared, UI portal ещё не реализован. См. ADR-009.
+
 Реализован GET /health; остальные бизнес-контракты пока планируются.
 Источник обязательных endpoint/body/status contracts: IMPLEMENTATION_PLAN.md,
 разделы «Обязательные инженерные контракты» и «Контракты независимого HTTP probe».

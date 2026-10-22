@@ -1,5 +1,13 @@
 # UstaDesk — принятые технические решения
 
+## ADR-009 — Общий клиент foundation (accepted)
+
+`@ustadesk/shared/client` содержит Axios origin/timeout и Zod health parsing;
+mobile сохраняет ENV и default client в своём wrapper, portal может использовать
+тот же subpath. Альтернатива — копировать mobile client в portal — дублирует
+проверки wire response. Основной shared entrypoint остаётся без Axios imports.
+API использует ту же health schema; policy и Prisma остаются на сервере.
+
 Эти решения приняты для будущей реализации; отметки о выполнении принадлежат runner.
 
 | ID | Решение | Причина / альтернатива | Следствие |

@@ -1,4 +1,5 @@
 import express from 'express';
+import { healthResponseSchema } from '@ustadesk/shared';
 export function createApp({ prisma, logger }) {
   const app = express();
   app.disable('x-powered-by');
@@ -6,7 +7,7 @@ export function createApp({ prisma, logger }) {
   app.get('/health', async (req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({ status: 'ok', database: 'ok' });
+      res.json(healthResponseSchema.parse({ status: 'ok', database: 'ok' }));
     } catch {
       logger.warn({ code: 'DATABASE_UNAVAILABLE' }, 'Health database ping failed');
       res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } });

@@ -1,1 +1,14 @@
-{"name":"@ustadesk/shared","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.js"},"dependencies":{"zod":"^4.1.0"}}
+{
+  "name": "@ustadesk/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js"
+  },
+  "dependencies": {
+    "zod": "^4.1.0",
+    "axios": "^1.20.0"
+  }
+}

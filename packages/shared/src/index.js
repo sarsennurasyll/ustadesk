@@ -1,4 +1,7 @@
 import { z } from 'zod';
+export const healthResponseSchema = z.object({ status: z.literal('ok'), database: z.literal('ok') }).strict();
+export const foundationErrorCodeSchema = z.enum(['DATABASE_UNAVAILABLE', 'NOT_FOUND', 'INVALID_JSON', 'PAYLOAD_TOO_LARGE', 'INTERNAL_ERROR']);
+export const apiErrorSchema = z.object({ error: z.object({ code: z.string().min(1), message: z.string().min(1) }).strict() }).strict();
 // Shape validation only; server membership policies must authorize access.
 export const organizationIdSchema = z.uuid();
 export const memberRoleSchema = z.enum(['OWNER', 'ADMINISTRATOR', 'TECHNICIAN']);

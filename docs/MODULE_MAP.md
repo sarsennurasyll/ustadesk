@@ -1,12 +1,16 @@
 # UstaDesk — карта модулей
 
+Foundation contracts реализованы: packages/shared/src/{index,client}.js — Zod
+health/error/enums и Axios client; API и mobile потребляют health schema/client.
+Проверки: tests/tasks/task-01-04.test.js, tests/acceptance/stage-01.test.js.
+
 Фактически существуют автоматизация, ТЗ и документация. Ниже приложения/модули
 **планируются**, пока соответствующие исходники и проверки не созданы. После изменения
 обновлять только затронутую строку: реальные entrypoints, owner и зависимости.
 
 | Модуль / владелец | Целевые пути | Зависимости / этап |
 |---|---|---|
-| Workspace и shared validation (реализованы) | package.json, eslint.config.js, vitest.config.js, packages/shared/src/index.js, tests/unit/validation.test.js, tests/tasks/task-01-01.test.js | Zod; manifests apps/mobile, apps/customer-web, services/api; API contracts/OpenAPI пока планируются |
+| Workspace и shared validation (реализованы) | package.json, eslint.config.js, vitest.config.js, packages/shared/src/{index,client}.js, tests/unit/validation.test.js, tests/tasks/task-01-01.test.js | Zod health/error/enums, Axios subpath; manifests apps/mobile, apps/customer-web, services/api; docs/openapi.json |
 | API foundation (реализован) | services/api/src/{server,app,config,logger}.js, infrastructure/compose.yaml, docs/openapi.json | Express 5, Prisma 6, Zod, Pino; GET /health, без tenant endpoints |
 | Mobile shell (реализован) / feature screens (планируются) | apps/mobile/app/{_layout,index,orders,customers,stock,more}.jsx, apps/mobile/src/{api,ui,i18n}/, preferences.js; docs/navigation.md | Expo 55, Query, Zustand, Axios; реальный /health, темы и ru/kk/en; без auth/business API |
 | Identity / tenant policy | services/api/src/modules/{auth,organizations,members}/ | Prisma, Mailpit; 02 |

@@ -8,7 +8,7 @@
     "/health": {
       "get": {
         "summary": "Real PostgreSQL readiness check",
-        "description": "Public mobile shell connectivity check. Called at API origin /health (outside /api/v1); no tenant data or authentication. Mobile validates both status and database fields and offers retry on failure.",
+        "description": "Public mobile shell connectivity check. Called at API origin /health (outside /api/v1); no tenant data or authentication. Mobile validates both status and database fields and offers retry on failure. Shared healthResponseSchema and @ustadesk/shared/client validate the response (ADR-009).",
         "responses": {
           "200": {
             "description": "Database reachable",
@@ -33,7 +33,8 @@
                         "ok"
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 }
               }
             }

@@ -5,5 +5,6 @@
   "type": "module",
   "dependencies": {
     "@ustadesk/shared": "0.1.0"
-  }
+  },
+  "description": "UstaDesk portal workspace: shared API contracts/client; UI planned for stage 07"
 }

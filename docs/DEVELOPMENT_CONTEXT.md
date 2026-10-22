@@ -1,5 +1,9 @@
 # UstaDesk — краткий контекст продолжения
 
+Foundation contracts: shared health/error schemas и Axios subpath `@ustadesk/shared/client`;
+mobile API wrapper сохраняет прежние imports/default ENV. ADR-009. Stage-01
+acceptance проверяет реальный client → Express → PostgreSQL и ошибки.
+
 Продукт: управление ремонтом мастерской. Стек принят: React Native/Expo/JavaScript,
 Express, PostgreSQL/Prisma; React Web/Vite для клиентского портала.
 
