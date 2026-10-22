@@ -1,12 +1,13 @@
 # UstaDesk — архитектура
 
-Статус: npm workspaces и shared validation реализованы; приложения пока представлены
-только package manifests. Сервер, БД и UI ещё не реализованы. Наличие
+Статус: npm workspaces, shared validation, Express/PostgreSQL foundation и мобильный
+Expo Router каркас реализованы; customer-web пока manifest. Наличие
 этого документа не означает прохождение этапа 01. Подробные критерии принадлежат
 IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
 
 - apps/mobile: React Native + Expo Router, JavaScript/JSX; Query для server state,
-  Zustand для локального UI, RHF/Zod, общий API client и SecureStore.
+  Zustand для локального UI, Axios для /health, light/dark и ru/kk/en.
+  RHF/Zod формы, auth и SecureStore остаются планируемыми. См. navigation.md.
 - apps/customer-web: React Web/Vite, только клиентские capability-ссылки и разрешённые поля.
 - services/api: Node LTS + Express; module routes/controllers/services/policies/schemas.
   Domain service владеет бизнес-инвариантом и транзакцией, policy — проверкой доступа.

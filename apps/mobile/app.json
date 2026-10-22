@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "UstaDesk",
+    "slug": "ustadesk",
+    "scheme": "ustadesk",
+    "version": "0.1.0",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "android": {
+      "package": "kz.ustadesk.mobile"
+    }
+  }
+}

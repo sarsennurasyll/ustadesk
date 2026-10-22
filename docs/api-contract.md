@@ -14,6 +14,9 @@
 - docs/openapi.json описывает GET /health: 200 {status:"ok",database:"ok"}, 503 error DATABASE_UNAVAILABLE.
 - Неизвестный маршрут: 404 NOT_FOUND; malformed JSON: 400 INVALID_JSON; payload >1 MiB: 413 PAYLOAD_TOO_LARGE.
 - Health — публичная проверка без tenant данных; Organization CRUD наружу не открыт.
+- Mobile `src/api/client.js` использует origin из EXPO_PUBLIC_API_URL, Axios timeout
+  10 секунд и GET /health без /api/v1; проверяет оба поля status/database.
+  Новых endpoints в 01-03 нет; адреса emulator/device описаны в navigation.md.
 
 Перед изменением контракта найти его потребителей: mobile API client/screens,
 customer portal, shared Zod schemas, task/stage suites и independent probe. Если

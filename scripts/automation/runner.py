@@ -421,6 +421,10 @@ class Pipeline:
             state = state_for(self.root, stage['id'])
             if state['status'] in ('verified', 'sync_pending'):
                 self.current_stage = stage['id']
+                if ('-' in stage['id'] and self.github.snapshot() != state.get('verified_snapshot', '')
+                        and self.github.journal(stage['id']) is None):
+                    raise RuntimeError('Pending task source changed before publication; preserve sync_pending. '
+                        'Recheck gates without development/push: python3 -B scripts/automation/reverify_pending.py --task ' + stage['id'])
                 if self.github.reverify_if_uncommitted(stage['id'], state.get('verified_snapshot','')):
                     self.update(stage['id'], 'interrupted', 'Source changed before a local commit; preserve work and reverify the current stage.')
                     continue

@@ -19,6 +19,41 @@ BRANCH = 'codex/ustadesk-development'
 REF = 'refs/heads/' + BRANCH
 AUTH_COMMANDS = 'brew install gh gitleaks; gh auth login --hostname github.com --git-protocol https --web; gh auth setup-git --hostname github.com'
 OID = re.compile(r'^[0-9a-f]{40}(?:[0-9a-f]{24})?$')
+EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})')
+# Exact public npm glob deprecation notice; no arbitrary maintainer/customer
+# addresses are exempted. Only the email heuristic uses this metadata handling.
+GLOB_PUBLIC_DEPRECATION_SHA256 = '55485ce46ec1f7d3378548cbc9d651e489f775e5b19ce47544e7c1de8782b504'
+
+
+def email_policy_text(relative, text):
+    if PurePosixPath(relative).name != 'package-lock.json':
+        return text
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate lockfile key')
+            result[key] = value
+        return result
+    try:
+        lock = json.loads(text, object_pairs_hook=unique_object)
+    except ValueError:
+        return text  # Malformed/ambiguous JSON receives the original full scan.
+    if not isinstance(lock, dict) or lock.get('lockfileVersion') not in (2, 3) or not isinstance(lock.get('packages'), dict):
+        return text
+    for path, entry in lock['packages'].items():
+        if not (path == 'node_modules/glob' or path.endswith('/node_modules/glob')) or not isinstance(entry, dict):
+            continue
+        version, notice = entry.get('version'), entry.get('deprecated')
+        if not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?', version):
+            continue
+        if entry.get('resolved') != f'https://registry.npmjs.org/glob/-/glob-{version}.tgz':
+            continue
+        if isinstance(notice, str) and hashlib.sha256(notice.encode()).hexdigest() == GLOB_PUBLIC_DEPRECATION_SHA256:
+            entry['deprecated'] = EMAIL.sub('', notice)
+    # Original bytes still go through every secret/runtime-key/phone/ID check,
+    # Gitleaks and Git history scan. Other fields (including email in keys) remain.
+    return json.dumps(lock, ensure_ascii=False)
 
 
 class SyncError(RuntimeError):
@@ -320,7 +355,7 @@ class GitHubSync:
             raise SyncError('Possible real customer telephone; use generated synthetic fixtures: '+relative)
         if re.search(r'(?i)["\'](?:iin|bin|иин|бин)["\']\s*:\s*["\']?\d{12}',text):
             raise SyncError('Possible personal identifier: '+relative)
-        for address in re.findall(r'[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})',text):
+        for address in EMAIL.findall(email_policy_text(relative, text)):
             if (relative.endswith(('.json','.jsonl','.csv','.sql')) or 'fixture' in relative.lower()) and not address.endswith(('.test','.invalid','example.com','example.org')):
                 raise SyncError('Possible personal dataset; use reserved synthetic domains: '+relative)
         runtime = self.root / '.codex-progress/runtime.env'

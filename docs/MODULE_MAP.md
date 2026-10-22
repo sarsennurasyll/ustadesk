@@ -8,7 +8,7 @@
 |---|---|---|
 | Workspace и shared validation (реализованы) | package.json, eslint.config.js, vitest.config.js, packages/shared/src/index.js, tests/unit/validation.test.js, tests/tasks/task-01-01.test.js | Zod; manifests apps/mobile, apps/customer-web, services/api; API contracts/OpenAPI пока планируются |
 | API foundation (реализован) | services/api/src/{server,app,config,logger}.js, infrastructure/compose.yaml, docs/openapi.json | Express 5, Prisma 6, Zod, Pino; GET /health, без tenant endpoints |
-| Mobile shell / feature screens | apps/mobile/app/, apps/mobile/src/ | shared + Express API; 01–08 |
+| Mobile shell (реализован) / feature screens (планируются) | apps/mobile/app/{_layout,index,orders,customers,stock,more}.jsx, apps/mobile/src/{api,ui,i18n}/, preferences.js; docs/navigation.md | Expo 55, Query, Zustand, Axios; реальный /health, темы и ru/kk/en; без auth/business API |
 | Identity / tenant policy | services/api/src/modules/{auth,organizations,members}/ | Prisma, Mailpit; 02 |
 | CRM | services/api/src/modules/{customers,devices}/ | tenant policy; 03 |
 | Repairs / private photos | services/api/src/modules/{repairs,attachments}/ | CRM, role policy, S3; 04 |
