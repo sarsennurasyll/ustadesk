@@ -17,7 +17,10 @@ password recovery и membership switch реализованы в modules/auth; s
 one-use Mailpit invitations — modules/organizations, employee queries/mutations —
 modules/members (ADR-010/011/012, docs/auth.md).
 Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
-Mobile auth ещё не реализован. Тесты используют только TEST_DATABASE_URL
+Mobile auth: src/auth/session.js — portable controller, runtime.js — SecureStore/Query;
+app/(protected) — защищённые вкладки, /login — RHF/shared Zod формы.
+Refresh single-flight, /me hydration, foreground/60s validation, logout и switch очищают cache.
+«Ещё» — роли сотрудников, приглашения, организации и сессии. Тесты используют только TEST_DATABASE_URL
 (loopback, /ustadesk_test). Compose включает runner services с теми же volumes. ADR-007; целевая ERD и инварианты
 в docs/erd.md и docs/invariants.md. Факт выполнения и текущий task ID брать из runner state/status
 и PROGRESS.md, а не из текста памяти. Не считать планируемую строку MODULE_MAP

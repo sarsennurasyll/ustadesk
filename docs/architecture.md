@@ -10,8 +10,11 @@ Expo Router каркас реализованы; customer-web пока manifest.
 IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
 
 - apps/mobile: React Native + Expo Router, JavaScript/JSX; Query для server state,
-  Zustand для локального UI, Axios для /health, light/dark и ru/kk/en.
-  RHF/Zod формы, auth и SecureStore остаются планируемыми. См. navigation.md.
+  Zustand для локального UI/identity, Axios для API, light/dark и ru/kk/en.
+  RHF/shared Zod формы, SecureStore и protected routes реализованы. Контроллер
+  src/auth/session.js владеет refresh single-flight; runtime.js — native vault/Query.
+  Токены вне observable store; tenant switch/logout отменяют queries и очищают cache.
+  См. navigation.md.
 - apps/customer-web: React Web/Vite, только клиентские capability-ссылки и разрешённые поля.
 - services/api: Node LTS + Express; module routes/controllers/services/policies/schemas.
   Domain service владеет бизнес-инвариантом и транзакцией, policy — проверкой доступа.

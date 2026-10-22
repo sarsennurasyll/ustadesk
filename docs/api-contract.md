@@ -54,3 +54,9 @@ ADR-012. OWNER управляет; ADMINISTRATOR читает members; TECHNICIA
 Новый invitee создаёт аккаунт при accept и затем login; существующий подтверждает
 email своей Bearer session. Токен не возвращается через API. Settings locale
 ru/kk/en не меняет wire error codes; UI переводит стабильные codes.
+
+Mobile consumer: src/auth/session.js использует /auth/me до показа protected routes,
+один refresh на параллельные 401 и максимум один повтор запроса. Refresh 401 очищает
+identity/vault/cache; сетевой сбой сохраняет credentials для retry. Logout очищает
+устройство даже при неподтверждённом server revoke и показывает предупреждение.
+Server API не изменён; OpenAPI 0.2.4 уточняет mobile refresh/logout semantics.

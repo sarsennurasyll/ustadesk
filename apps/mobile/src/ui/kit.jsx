@@ -10,9 +10,9 @@ export function Label({ children, muted = false }) {
   const { colors } = useUI();
   return <Text style={{ color: muted ? colors.muted : colors.text, fontSize: 16, lineHeight: 24 }}>{children}</Text>;
 }
-export function Button({ children, onPress, selected = false }) {
+export function Button({ children, onPress, selected = false, disabled = false }) {
   const { colors } = useUI();
-  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={{ minHeight: 48, padding: 12, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, borderRadius: 10, marginVertical: 4 }}><Label>{children}</Label></Pressable>;
+  return <Pressable disabled={disabled} accessibilityRole="button" accessibilityState={{ selected, disabled }} onPress={onPress} style={{ opacity: disabled ? 0.5 : 1, minHeight: 48, padding: 12, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, borderRadius: 10, marginVertical: 4 }}><Label>{children}</Label></Pressable>;
 }
 export function Screen({ children, refreshControl }) {
   const { colors } = useUI();

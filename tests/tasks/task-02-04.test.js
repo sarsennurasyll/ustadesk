@@ -1,0 +1,97 @@
+import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import jwt from 'jsonwebtoken';
+import { mobileHarness } from '../integration/mobile-auth.js';
+let h;
+beforeAll(async () => { h = await mobileHarness(); });
+afterAll(async () => { await h?.close(); });
+describe('02-04 portable mobile controller against real HTTP/PostgreSQL', () => {
+ it('gates an empty vault until hydration and blocks protected requests', async () => {
+  const { session, saved } = h.controller();
+  expect(session.store.getState().status).toBe('loading');
+  await expect(session.request({ url: '/api/v1/auth/me' })).rejects.toThrow('AUTH_REQUIRED');
+  await session.bootstrap();
+  expect(session.store.getState()).toMatchObject({ status: 'anonymous', identity: null });
+  expect(saved()).toBeNull();
+ });
+ it('logs in, persists only tokens and exposes only allowlisted identity', async () => {
+  const { credentials, data } = await h.register();
+  const { session, saved, clears } = h.controller();
+  await session.login('login', { email: credentials.email, password: credentials.password });
+  expect(session.store.getState().identity.organization.id).toBe(data.organization.id);
+  expect(Object.keys(saved()).sort()).toEqual(['accessToken', 'refreshToken']);
+  expect(JSON.stringify(session.store.getState())).not.toMatch(/Token|password|Hash/);
+  expect(clears()).toBe(1);
+  expect((await session.request({ url: '/api/v1/auth/me' })).data.data.user.id).toBe(data.user.id);
+ });
+ it('hydrates by rotating persisted refresh and serializes concurrent expired access requests', async () => {
+  const { data } = await h.register();
+  const original = jwt.decode(data.accessToken);
+  const expired = jwt.sign({ sid: original.sid, type: 'access' }, process.env.JWT_ACCESS_SECRET, { subject: data.user.id, issuer: 'ustadesk', audience: 'ustadesk-api', expiresIn: -1 });
+  const first = h.controller({ ...data, accessToken: expired });
+  await first.session.bootstrap();
+  expect(first.saved().refreshToken).not.toBe(data.refreshToken);
+  const short = jwt.sign({ sid: original.sid, type: 'access' }, process.env.JWT_ACCESS_SECRET, { subject: data.user.id, issuer: 'ustadesk', audience: 'ustadesk-api', expiresIn: 2 });
+  const second = h.controller({ ...first.saved(), accessToken: short });
+  await second.session.bootstrap();
+  const sid = jwt.decode(second.saved().accessToken).sid;
+  expect(sid).toBe(original.sid);
+  const refreshBefore = second.saved().refreshToken;
+  await new Promise(resolve => setTimeout(resolve, 2100));
+  const responses = await Promise.all([1, 2, 3].map(() => second.session.request({ url: '/api/v1/auth/me' })));
+  expect(responses.map(r => r.status)).toEqual([200, 200, 200]);
+  expect(second.session.store.getState().status).toBe('ready');
+  expect(second.saved().refreshToken).not.toBe(refreshBefore);
+  expect(await h.prisma.refreshUse.count({ where: { sessionId: sid } })).toBe(2);
+ });
+ it('clears expired/revoked server sessions and protected state', async () => {
+  const { data } = await h.register();
+  const c = h.controller(data);
+  await c.session.bootstrap();
+  await h.prisma.session.update({ where: { id: jwt.decode(c.saved().accessToken).sid }, data: { expiresAt: new Date(Date.now() - 1000) } });
+  await expect(c.session.validate()).rejects.toBeDefined();
+  expect(c.session.store.getState().status).toBe('anonymous');
+  expect(c.saved()).toBeNull();
+  expect(c.clears()).toBeGreaterThan(0);
+ });
+ it('logout revokes PostgreSQL session and removes the vault', async () => {
+  const { data } = await h.register();
+  const c = h.controller(data);
+  await c.session.bootstrap();
+  const sid = jwt.decode(c.saved().accessToken).sid;
+  c.cache.setQueryData(['members', data.organization.id], { private: 'synthetic' });
+  await c.session.logout();
+  expect(c.saved()).toBeNull();
+  expect(c.cache.getQueryCache().getAll()).toHaveLength(0);
+  expect(c.session.store.getState().identity).toBeNull();
+  expect((await h.prisma.session.findUniqueOrThrow({ where: { id: sid } })).revokedAt).not.toBeNull();
+  await expect(c.session.request({ url: '/api/v1/auth/me' })).rejects.toThrow('AUTH_REQUIRED');
+ });
+ it('switches only to confirmed memberships, clearing old tenant queries and session', async () => {
+  const { data } = await h.register();
+  const foreign = (await h.register()).data;
+  const c = h.controller(data);
+  await c.session.bootstrap();
+  await expect(c.session.switchOrganization(foreign.organization.id)).rejects.toMatchObject({ response: { status: 404 } });
+  expect(c.session.store.getState().identity.organization.id).toBe(data.organization.id);
+  await h.prisma.organizationMember.create({ data: { userId: data.user.id, organizationId: foreign.organization.id, role: 'TECHNICIAN' } });
+  c.cache.setQueryData(['members', data.organization.id], { private: 'synthetic' });
+  await c.session.switchOrganization(foreign.organization.id);
+  expect(c.session.store.getState().identity.organization.id).toBe(foreign.organization.id);
+  expect(c.session.store.getState().identity.membership.role).toBe('TECHNICIAN');
+  expect(c.cache.getQueryCache().getAll()).toHaveLength(0);
+  expect((await h.prisma.session.findUniqueOrThrow({ where: { id: jwt.decode(data.accessToken).sid } })).revokedAt).not.toBeNull();
+ });
+ it('keeps failed credentials out of state and refresh replay cannot hydrate', async () => {
+  const { data, credentials } = await h.register();
+  const c = h.controller();
+  await c.session.bootstrap();
+  await expect(c.session.login('login', { email: credentials.email, password: 'placeholder-incorrect-password' })).rejects.toBeDefined();
+  expect(c.saved()).toBeNull();
+  expect(c.session.store.getState().status).toBe('anonymous');
+  await h.post('auth/refresh', { refreshToken: data.refreshToken });
+  const replay = h.controller({ ...data, accessToken: data.accessToken + 'expired' });
+  await replay.session.bootstrap();
+  expect(replay.session.store.getState().status).toBe('anonymous');
+  expect(replay.saved()).toBeNull();
+ });
+});

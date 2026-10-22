@@ -1,8 +1,8 @@
 import { RefreshControl } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { api, fetchHealth } from '../src/api/client.js';
-import { queryState } from '../src/ui/state.js';
-import { Screen, State, useUI } from '../src/ui/kit.jsx';
+import { api, fetchHealth } from '../../src/api/client.js';
+import { queryState } from '../../src/ui/state.js';
+import { Screen, State, useUI } from '../../src/ui/kit.jsx';
 export default function Home() {
   const { colors } = useUI();
   const query = useQuery({ queryKey: ['health', api.defaults.baseURL], queryFn: () => fetchHealth() });

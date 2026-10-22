@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "UstaDesk API",
-    "version": "0.2.3"
+    "version": "0.2.4"
   },
   "paths": {
     "/health": {
@@ -326,7 +326,7 @@
     "/api/v1/auth/refresh": {
       "post": {
         "summary": "Rotate refresh token",
-        "description": "Single-use refresh. Replay revokes the entire session, including current access/refresh tokens. Concurrent duplicates yield one success and one 401; the winner is also revoked. Original 30-day expiry is retained. Clients must serialize refresh and sign in after an ambiguous retry.",
+        "description": "Single-use refresh. Replay revokes the entire session, including current access/refresh tokens. Concurrent duplicates yield one success and one 401; the winner is also revoked. Original 30-day expiry is retained. Clients must serialize refresh and sign in after an ambiguous retry. Mobile stores token pairs only in native SecureStore, hydrates through /auth/me, coalesces concurrent 401 refreshes, and retries each protected request once. Refresh 401 clears protected identity and query cache; transient network errors preserve credentials for retry.",
         "requestBody": {
           "required": true,
           "content": {
@@ -715,7 +715,7 @@
           }
         ],
         "summary": "Revoke current session",
-        "description": "Accepts no writable identifiers. Revokes current access and refresh; a subsequent request with the same access token returns 401.",
+        "description": "Accepts no writable identifiers. Revokes current access and refresh; a subsequent request with the same access token returns 401. Mobile clears native credentials and protected cache even if server revocation cannot be confirmed; the login screen displays a warning in that case.",
         "responses": {
           "200": {
             "description": "Revoked",
