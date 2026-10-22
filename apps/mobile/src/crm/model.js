@@ -12,3 +12,7 @@ export async function saveCRM(request, resource, id, data) {
  return (await request({ method: id ? 'patch' : 'post', url: `/api/v1/${resource}${id ? '/' + id : ''}`, data })).data.data;
 }
 export const hasDuplicatePhone = result => result?.warnings?.some(warning => warning.code === 'DUPLICATE_PHONE') === true;
+
+export function crmCardOptions(org, resource, id) {
+ return { queryKey: ['crm', org, resource, 'card', id], url: `/api/v1/${resource}/${id}/history` };
+}

@@ -64,3 +64,12 @@ Server API не изменён; OpenAPI 0.2.4 уточняет mobile refresh/lo
 CRM: /api/v1/customers GET/POST, /customers/:id GET/PATCH/DELETE (архив). OWNER/ADMINISTRATOR; TECHNICIAN 403. Tenant из membership, чужой ID 404. Shared customerCreate/Update/List schemas. List: data.items/pagination, search name/email/phone, sortBy name/createdAt/updatedAt + id, sortOrder, archived false/true/all. Телефон KZ 8/7 → +7, международный +digits; неоднозначные локальные номера отклоняются. POST/PATCH: data.warnings DUPLICATE_PHONE/count внутри tenant, включая архив, без merge. POST при повторе создаёт запись; DELETE повторяем, PATCH архива 409 CUSTOMER_ARCHIVED. Notes только во внутреннем API. См. OpenAPI.
 
 Devices: /api/v1/devices GET/POST, /devices/{id} GET/PATCH/DELETE. Shared deviceCreate/Update/List schemas; OWNER/ADMINISTRATOR, TECHNICIAN 403. Manufacturer/model/type обязательны, serialNumber optional/null; customerId UUID того же tenant. Foreign IDs/association 404, archived customer association 409 CUSTOMER_ARCHIVED, PATCH archived device 409 DEVICE_ARCHIVED. List customerId/search (manufacturer/model/type/serialNumber), sortBy model/createdAt/updatedAt, stable id tie-break, pagination и archived как customers. DELETE сохраняет запись и связь, повтор возвращает прежний archivedAt; POST создаёт при каждом повторе. Архив клиента не удаляет устройства. OpenAPI содержит точные wire schemas.
+
+CRM history: GET /api/v1/customers/{id}/history и /devices/{id}/history возвращают
+{data:{items:[]}}. OWNER/ADMINISTRATOR, live membership, foreign/missing ID 404,
+invalid UUID 400, TECHNICIAN 403. Архивные карточки доступны. В этапе 03 заказов
+нет: список действительно пустой, создание/редактирование/архив CRM не являются
+обращениями. При реализации RepairOrder в этапе 04 эти owning services должны
+читать scoped заказы вместо пустого списка; схема элементов и переход к заказу
+добавляются вместе с реальным repair API. Клиент не показывает успешную историю
+до ответа API.

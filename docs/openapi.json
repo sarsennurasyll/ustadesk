@@ -2355,6 +2355,146 @@
           }
         }
       }
+    },
+    "/api/v1/customers/{id}/history": {
+      "get": {
+        "tags": [
+          "Customers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR; live membership tenant. Foreign or missing ID 404, invalid UUID 400, unauthenticated 401, TECHNICIAN 403. Archived cards are readable. No repair orders exist in stage 03, so items is empty.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error envelope: error.code and error.message"
+          },
+          "401": {
+            "description": "Safe error envelope: error.code and error.message"
+          },
+          "403": {
+            "description": "Safe error envelope: error.code and error.message"
+          },
+          "404": {
+            "description": "Safe error envelope: error.code and error.message"
+          }
+        },
+        "summary": "История обращений: пустая до появления заказов этапа 04",
+        "operationId": "customersHistory"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/v1/devices/{id}/history": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR; live membership tenant. Foreign or missing ID 404, invalid UUID 400, unauthenticated 401, TECHNICIAN 403. Archived cards are readable. No repair orders exist in stage 03, so items is empty.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error envelope: error.code and error.message"
+          },
+          "401": {
+            "description": "Safe error envelope: error.code and error.message"
+          },
+          "403": {
+            "description": "Safe error envelope: error.code and error.message"
+          },
+          "404": {
+            "description": "Safe error envelope: error.code and error.message"
+          }
+        },
+        "summary": "История обращений: пустая до появления заказов этапа 04",
+        "operationId": "devicesHistory"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
     }
   },
   "components": {

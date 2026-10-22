@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { session, useSession, queryClient } from '../auth/runtime.js';
 import { Button, Label, Screen, State, useUI } from '../ui/kit.jsx';
-import { canUseCRM, crmListOptions, customerFormSchema, deviceFormSchema, saveCRM, hasDuplicatePhone } from './model.js';
+import { canUseCRM, crmCardOptions, crmListOptions, customerFormSchema, deviceFormSchema, saveCRM, hasDuplicatePhone } from './model.js';
 function Input({ name, value, onChange, onBlur, disabled }) {
  const { t, colors } = useUI();
  return <TextInput accessibilityLabel={t(name)} value={value} onChangeText={onChange} onBlur={onBlur} editable={!disabled} maxLength={name === 'search' ? 200 : undefined} multiline={name === 'notes'} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, padding: 12, minHeight: 48, borderRadius: 8 }} />;
@@ -22,12 +22,25 @@ function Form({ resource, item, customerId, onSaved, onCancel }) {
   <Button disabled={isSubmitting} onPress={onCancel}>{t('cancel')}</Button>
  </View>;
 }
+function History({ org, resource, id }) {
+ const { t } = useUI();
+ const options = crmCardOptions(org, resource, id);
+ const query = useQuery({ queryKey: options.queryKey, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
+ return <View style={{ gap: 8 }}>
+  <Label>{t('visitHistory')}</Label>
+  {query.isPending && <State kind={query.fetchStatus === 'paused' ? 'offline' : 'loading'} />}
+  {!query.isPending && query.fetchStatus === 'paused' && <State kind="offline" />}
+  {query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}
+  {query.data?.items.length === 0 && <Label>{t('noVisits')}</Label>}
+ </View>;
+}
 function Collection({ org, resource, customerId, onSelect, writable = true }) {
  const { t } = useUI();
  const [search, setSearch] = useState('');
  const [filter, setFilter] = useState({ search: '', page: 1, archived: 'false' });
  const [editor, setEditor] = useState(null);
  const [duplicate, setDuplicate] = useState(false);
+ const [historyId, setHistoryId] = useState(null);
  useEffect(() => { const timer = setTimeout(() => setFilter(old => ({ ...old, search, page: 1 })), 350); return () => clearTimeout(timer); }, [search]);
  const options = crmListOptions(org, resource, { ...filter, customerId });
  const query = useQuery({ queryKey: options.queryKey, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
@@ -45,6 +58,8 @@ function Collection({ org, resource, customerId, onSelect, writable = true }) {
    <Label>{resource === 'customers' ? item.name : `${item.type} · ${item.manufacturer} · ${item.model}`}</Label>
    {(resource === 'customers' ? ['phone', 'email', 'notes'] : ['serialNumber']).map(field => item[field] ? <Label key={field}>{t(field)}: {item[field]}</Label> : null)}
    {item.archivedAt && <Label>{t('archived')}</Label>}
+   <Button onPress={() => setHistoryId(old => old === item.id ? null : item.id)}>{t('visitHistory')}</Button>
+   {historyId === item.id && <History org={org} resource={resource} id={item.id} />}
    {onSelect && <Button onPress={() => onSelect(item)}>{t('devices')}</Button>}
    {!item.archivedAt && writable && <><Button disabled={archive.isPending} onPress={() => { setDuplicate(false); setEditor(item); }}>{t('edit')}</Button><Button disabled={archive.isPending} onPress={() => archive.mutate(item.id)}>{t('archive')}</Button></>}
   </View>)}
@@ -60,7 +75,7 @@ function CRM({ identity }) {
  const { t } = useUI();
  const [customer, setCustomer] = useState(null);
  if (!canUseCRM(identity)) return <Screen><Label>{t('crmForbidden')}</Label></Screen>;
- return <Screen>{customer ? <><Button onPress={() => setCustomer(null)}>{t('customers')}</Button><Label>{customer.name} · {customer.phone}</Label><Collection key={customer.id} org={identity.organization.id} resource="devices" customerId={customer.id} writable={!customer.archivedAt} /></> : <Collection org={identity.organization.id} resource="customers" onSelect={setCustomer} />}</Screen>;
+ return <Screen>{customer ? <><Button onPress={() => setCustomer(null)}>{t('customers')}</Button><Label>{customer.name} · {customer.phone}</Label><History org={identity.organization.id} resource="customers" id={customer.id} /><Collection key={customer.id} org={identity.organization.id} resource="devices" customerId={customer.id} writable={!customer.archivedAt} /></> : <Collection org={identity.organization.id} resource="customers" onSelect={setCustomer} />}</Screen>;
 }
 export default function CRMScreen() {
  const { identity } = useSession();

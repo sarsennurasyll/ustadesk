@@ -42,4 +42,4 @@ PATH может выбирать старый неисправный Node. CLI 0
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
 или перечень всех выполненных задач. После задачи менять только затронутые сведения.
 
-CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. История обращений пока планируется.
+CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. Карточки запрашивают scoped /{id}/history: items=[] до RepairOrder этапа 04; тогда заменить пустой список чтением заказов.

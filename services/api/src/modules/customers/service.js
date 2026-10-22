@@ -26,6 +26,11 @@ export function createCustomerService(prisma, secret) {
    if (!item) throw missing();
    return item;
   },
+  async history(header, id) {
+   // Stage 03 has no repair orders. Scope and existence are checked even for an empty history.
+   await this.get(header, id);
+   return { items: [] };
+  },
   async write(header, id, input, archive = false) {
    const organizationId = await scope(header);
    return prisma.$transaction(async tx => {
