@@ -43,3 +43,22 @@ export const invitationAcceptSchema = z.object({
 }).strict();
 export const memberUpdateSchema = z.object({ role: z.enum(['ADMINISTRATOR', 'TECHNICIAN']).optional(), active: z.boolean().optional() }).strict().refine(value => Object.keys(value).length > 0);
 export const switchOrganizationSchema = z.object({ organizationId: organizationIdSchema }).strict();
+
+export function normalizePhone(value) {
+ const compact = value.replace(/[\s().-]/g, '');
+ return /^[78]\d{10}$/.test(compact) ? '+7' + compact.slice(1) : compact;
+}
+export const customerPhoneSchema = z.string().trim().max(40).regex(/^[+\d\s().-]+$/).transform(normalizePhone).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/));
+export const customerCreateSchema = z.object({
+ name: z.string().trim().min(1).max(200),
+ phone: customerPhoneSchema,
+ email: z.email().max(254).transform(value => value.toLowerCase()).nullable().optional(),
+ notes: z.string().trim().max(4000).nullable().optional(),
+}).strict();
+export const customerUpdateSchema = customerCreateSchema.partial().refine(value => Object.keys(value).length > 0);
+export const customerListSchema = sessionListSchema.extend({
+ search: z.string().trim().max(200).default(''),
+ sortBy: z.enum(['name', 'createdAt', 'updatedAt']).default('name'),
+ sortOrder: z.enum(['asc', 'desc']).default('asc'),
+ archived: z.enum(['false', 'true', 'all']).default('false'),
+}).strict();

@@ -41,3 +41,5 @@ PATH может выбирать старый неисправный Node. CLI 0
 Память хранит только устойчивые технические факты, ссылки и незавершённые технические
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
 или перечень всех выполненных задач. После задачи менять только затронутые сведения.
+
+CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices и mobile CRM UI пока планируются.

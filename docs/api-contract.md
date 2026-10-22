@@ -60,3 +60,5 @@ Mobile consumer: src/auth/session.js использует /auth/me до пока
 identity/vault/cache; сетевой сбой сохраняет credentials для retry. Logout очищает
 устройство даже при неподтверждённом server revoke и показывает предупреждение.
 Server API не изменён; OpenAPI 0.2.4 уточняет mobile refresh/logout semantics.
+
+CRM: /api/v1/customers GET/POST, /customers/:id GET/PATCH/DELETE (архив). OWNER/ADMINISTRATOR; TECHNICIAN 403. Tenant из membership, чужой ID 404. Shared customerCreate/Update/List schemas. List: data.items/pagination, search name/email/phone, sortBy name/createdAt/updatedAt + id, sortOrder, archived false/true/all. Телефон KZ 8/7 → +7, международный +digits; неоднозначные локальные номера отклоняются. POST/PATCH: data.warnings DUPLICATE_PHONE/count внутри tenant, включая архив, без merge. POST при повторе создаёт запись; DELETE повторяем, PATCH архива 409 CUSTOMER_ARCHIVED. Notes только во внутреннем API. См. OpenAPI.
