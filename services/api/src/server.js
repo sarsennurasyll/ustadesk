@@ -3,11 +3,12 @@ import { PrismaClient } from '@prisma/client';
 import { parseEnv } from './config.js';
 import { createLogger } from './logger.js';
 import { createApp } from './app.js';
+import { createRecoveryMailer } from './modules/auth/mail.js';
 export async function startServer(env = process.env) {
   const config = parseEnv(env);
   const logger = createLogger(config.LOG_LEVEL);
   const prisma = new PrismaClient({ datasources: { db: { url: config.DATABASE_URL } } });
-  const server = createApp({ prisma, logger, jwtAccessSecret: env.JWT_ACCESS_SECRET }).listen(config.PORT, config.HOST);
+  const server = createApp({ prisma, logger, jwtAccessSecret: env.JWT_ACCESS_SECRET, recoveryMailer: createRecoveryMailer(env) }).listen(config.PORT, config.HOST);
   try {
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   } catch (err) { await prisma.$disconnect(); throw err; }

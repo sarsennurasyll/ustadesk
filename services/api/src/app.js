@@ -3,7 +3,7 @@ import { organizationRoutes } from './modules/organizations/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { AuthError } from './modules/auth/service.js';
 import { healthResponseSchema } from '@ustadesk/shared';
-export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET }) {
+export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
@@ -16,7 +16,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
       res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } });
     }
   });
-  app.use('/api/v1', authRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', authRoutes(prisma, jwtAccessSecret, recoveryMailer));
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret));
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use((err, req, res, next) => {

@@ -38,4 +38,7 @@ Identity wire schemas: shared registerSchema/loginSchema (strict whitelist).
 Email lowercase; register duplicate → 409 EMAIL_EXISTS, invalid body → 400
 VALIDATION_ERROR, bad credentials/session → 401 UNAUTHORIZED. Me возвращает
 {data:{user,organization,membership}} без hashes. Tenant query/header не меняет scope.
-Access JWT 15 минут; opaque refresh сохраняется digest, exchange пока отсутствует.
+Access JWT 15 минут; opaque refresh сохраняется digest, rotation/reuse отзывает
+всю сессию. Реализованы /auth/refresh, /auth/sessions, /auth/sessions/{id},
+/auth/logout, /auth/forgot-password и /auth/reset-password. Точные wire schemas,
+статусы и pagination — OpenAPI; retry/revoke/rate-limit/SMTP semantics — docs/auth.md.

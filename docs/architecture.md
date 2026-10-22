@@ -52,5 +52,7 @@ Health исполняет SELECT 1; SIGTERM/SIGINT закрывают HTTP и Pr
 Identity API реализован в modules/auth: routes валидируют shared schemas, service
 владеет atomic registration/session и проверяет JWT → DB session → active membership.
 Organization read принадлежит modules/organizations/routes.js и использует auth policy. Prisma содержит Organization,
-User, OrganizationMember и Session; refresh/recovery/invites остаются планируемыми.
-См. ADR-010 и docs/stages/02.md.
+User, OrganizationMember, Session, RefreshUse, PasswordReset и AuthRateLimit.
+Auth service владеет rotation/reuse, session revoke/list и password recovery;
+mail.js допускает только local Mailpit, rate-limit.js использует PostgreSQL.
+Invites остаются планируемыми. См. ADR-010/011, docs/auth.md и docs/stages/02.md.

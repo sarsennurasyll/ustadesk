@@ -21,3 +21,12 @@ export const registerSchema = loginSchema.extend({
  name: z.string().trim().min(1).max(200),
  organizationName: z.string().trim().min(1).max(200),
 });
+
+export const refreshSchema = z.object({ refreshToken: z.string().regex(/^[A-Za-z0-9_-]{64}$/) }).strict();
+export const recoverySchema = loginSchema.pick({ email: true });
+export const resetPasswordSchema = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{64}$/), password: loginSchema.shape.password }).strict();
+export const sessionIdSchema = z.uuid();
+export const sessionListSchema = z.object({
+ page: z.coerce.number().int().min(1).max(100000).default(1),
+ pageSize: z.coerce.number().int().min(1).max(100).default(20),
+}).strict();

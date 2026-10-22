@@ -12,7 +12,10 @@ Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreS
 Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile: Expo Router 55,
 пять вкладок, UI kit/light/dark, ru/kk/en (ru default), Axios health и Query.
 Подробности и локальные API адреса: docs/navigation.md. Portal пока manifest;
-identity API register/login/me реализован в modules/auth (ADR-010); mobile auth ещё не реализован. Тесты используют только TEST_DATABASE_URL
+identity API register/login/me, refresh rotation/reuse, session list/revoke/logout и
+password recovery реализованы в modules/auth (ADR-010/011, docs/auth.md).
+Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
+Mobile auth ещё не реализован. Тесты используют только TEST_DATABASE_URL
 (loopback, /ustadesk_test). Compose включает runner services с теми же volumes. ADR-007; целевая ERD и инварианты
 в docs/erd.md и docs/invariants.md. Факт выполнения и текущий task ID брать из runner state/status
 и PROGRESS.md, а не из текста памяти. Не считать планируемую строку MODULE_MAP

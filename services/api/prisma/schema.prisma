@@ -25,6 +25,7 @@ model User {
  passwordHash String
  createdAt DateTime @default(now()) @db.Timestamptz(3)
  memberships OrganizationMember[]
+ resets PasswordReset[]
 }
 model OrganizationMember {
  id String @id @default(uuid()) @db.Uuid
@@ -46,5 +47,27 @@ model Session {
  revokedAt DateTime? @db.Timestamptz(3)
  createdAt DateTime @default(now()) @db.Timestamptz(3)
  membership OrganizationMember @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+ refreshUses RefreshUse[]
  @@index([membershipId])
+}
+
+model RefreshUse {
+ hash String @id
+ sessionId String @db.Uuid
+ session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+ @@index([sessionId])
+}
+model PasswordReset {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ tokenHash String @unique
+ expiresAt DateTime @db.Timestamptz(3)
+ consumedAt DateTime? @db.Timestamptz(3)
+ user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+ @@index([userId])
+}
+model AuthRateLimit {
+ key String @id
+ count Int
+ expiresAt DateTime @db.Timestamptz(3)
 }

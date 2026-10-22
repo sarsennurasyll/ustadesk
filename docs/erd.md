@@ -51,4 +51,7 @@ idempotency unique(organizationId, operation, key) с fingerprint и сохра�
 Фактически реализованы Organization, User, OrganizationMember и Session. Session
 ссылается на membership (а через него на user/organization); email уникален и
 нормализуется приложением. Membership unique(organizationId,userId), active и role.
-Остальные сущности диаграммы планируются.
+Также реализованы RefreshUse (sessionId FK, прежний hash PK), PasswordReset
+(userId FK, unique tokenHash, expiresAt/consumedAt) и AuthRateLimit (digest key PK,
+count/expiresAt). FK RESTRICT сохраняют replay/identity relations. Остальные
+сущности диаграммы планируются.

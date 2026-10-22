@@ -159,3 +159,9 @@ Installed Gitleaks и built-in path/content scan — 0 findings. Hash comparison
 - 2026-10-23T00:36:54+05:00 — этап 02-01: **sync_pending**. Pending task source changed before publication; preserve sync_pending. Recheck gates without development/push: python3 -B scripts/automation/reverify_pending.py --task 02-01 Run: `20261023-003650-da3fa518`.
 
 - 2026-10-23T00:37:15+05:00 — этап 02-01: **sync_pending**. Mandatory gates rechecked without redevelopment or publication. Run: `20261023-003658-458d0c8b`.
+
+- 2026-10-23T00:37:35+05:00 — этап 02-01: **completed**. Local gates passed; exact stage commit confirmed on GitHub. Run: `20261023-003719-9d6feed8`.
+
+- 2026-10-23T00:38:32+05:00 — этап 02-02: **running**. Attempt 1/3 Run: `20261023-003719-9d6feed8`.
+
+- 2026-10-23T00:46:57+05:00 — этап 02-02: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261023-003719-9d6feed8`.

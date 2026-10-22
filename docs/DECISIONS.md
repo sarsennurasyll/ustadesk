@@ -45,4 +45,17 @@ JWT содержит subject и sid, а каждый protected запрос по
 Альтернатива — доверять organizationId/role из JWT — сохраняла бы устаревшие права
 после отзыва membership. Следствие: одна активная organization на session, актуальная
 роль из базы и немедленное действие revokedAt/active. Refresh — opaque случайный
-секрет с SHA-256 digest; rotation/exchange реализуются только в 02-02.
+секрет с SHA-256 digest; rotation/exchange реализованы в 02-02 (ADR-011).
+
+## ADR-011 — Rotation history и сериализация восстановления (accepted)
+
+Session сохраняет ID и абсолютный срок при rotation, RefreshUse хранит прежние
+digest. Replay отзывает всю сессию; committed revoke предшествует 401. Альтернатива
+с удалением прежнего digest теряла бы обнаружение replay; grace window сознательно
+не используется. Следствие: клиент сериализует refresh, ambiguous retry требует login.
+Login/refresh/recovery/reset используют User row lock; reset атомарно потребляет
+tokens, меняет hash и отзывает все user sessions. PasswordReset хранит только digest,
+expiry/consumedAt. AuthRateLimit — atomic PostgreSQL fixed window вместо process
+memory, чтобы несколько workers не обходили лимиты. Отдельный Redis не требуется.
+Mailpit adapter выполняется вне transaction и принимает только loopback; SMTP
+failure инвалидирует недоставленный token. Внешняя доставка не реализована.
