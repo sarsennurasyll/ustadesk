@@ -4,8 +4,10 @@
 Express, PostgreSQL/Prisma; React Web/Vite для клиентского портала.
 
 Текущее техническое основание: npm workspaces, Node 24 LTS, ESLint/Vitest и shared
-Zod validation (packages/shared/src/index.js). Приложения пока только manifests;
-API, Prisma, UI и бизнес-модули ещё не реализованы. ADR-007; целевая ERD и инварианты
+Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreSQL, реальный GET /health, Organization migration,
+Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile/portal пока manifests;
+UI и бизнес-модули ещё не реализованы. Тесты используют только TEST_DATABASE_URL
+(loopback, /ustadesk_test). Compose включает runner services с теми же volumes. ADR-007; целевая ERD и инварианты
 в docs/erd.md и docs/invariants.md. Факт выполнения и текущий task ID брать из runner state/status
 и PROGRESS.md, а не из текста памяти. Не считать планируемую строку MODULE_MAP
 доказательством наличия модуля. После появления реализации заменить это основание

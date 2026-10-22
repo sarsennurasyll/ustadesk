@@ -1,0 +1,7 @@
+CREATE TABLE "Organization" (
+  "id" UUID NOT NULL,
+  "name" VARCHAR(200) NOT NULL,
+  "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMPTZ(3) NOT NULL,
+  CONSTRAINT "Organization_pkey" PRIMARY KEY ("id")
+);

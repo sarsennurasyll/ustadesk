@@ -38,3 +38,7 @@ repairs — lifecycle/assignment; estimates — version/approval; inventory — 
 payments — money ledger; public/documents — capabilities/allowlist;
 notifications — outbox/delivery. Подробности ограничений: [invariants.md](invariants.md),
 планируемые связи: [erd.md](erd.md). Общие API-клиенты и endpoints добавляются позже.
+
+Реализован API foundation: services/api/src/server.js (Express 5), app.js (health/errors),
+config.js (Zod), logger.js (Pino). Prisma 6: Organization, additive migration.
+Health исполняет SELECT 1; SIGTERM/SIGINT закрывают HTTP и Prisma.

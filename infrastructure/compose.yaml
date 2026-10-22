@@ -1,0 +1,3 @@
+# Merge with the trusted runner configuration; never creates parallel services/volumes.
+include:
+  - ../.codex-progress/local-services.compose.yaml

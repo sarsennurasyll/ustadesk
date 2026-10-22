@@ -7,6 +7,7 @@
 | Модуль / владелец | Целевые пути | Зависимости / этап |
 |---|---|---|
 | Workspace и shared validation (реализованы) | package.json, eslint.config.js, vitest.config.js, packages/shared/src/index.js, tests/unit/validation.test.js, tests/tasks/task-01-01.test.js | Zod; manifests apps/mobile, apps/customer-web, services/api; API contracts/OpenAPI пока планируются |
+| API foundation (реализован) | services/api/src/{server,app,config,logger}.js, infrastructure/compose.yaml, docs/openapi.json | Express 5, Prisma 6, Zod, Pino; GET /health, без tenant endpoints |
 | Mobile shell / feature screens | apps/mobile/app/, apps/mobile/src/ | shared + Express API; 01–08 |
 | Identity / tenant policy | services/api/src/modules/{auth,organizations,members}/ | Prisma, Mailpit; 02 |
 | CRM | services/api/src/modules/{customers,devices}/ | tenant policy; 03 |
@@ -18,7 +19,7 @@
 | Customer portal | apps/customer-web/ | public API only, Vite; 07 |
 | Outbox / notifications | services/api/src/modules/notifications/ | domain transaction, Mailpit/unconfigured adapters; 08 |
 | Socket / resync | services/api/src/, apps/mobile/src/ | membership, expiry, REST/Query invalidation; 08 |
-| Schema / migrations | services/api/prisma/ | all tenant-owned entities; 01–09 |
+| Schema / migrations (Organization реализована) | services/api/prisma/schema.prisma, services/api/prisma/migrations/ | Prisma 6, PostgreSQL; остальные entities планируются |
 | Quality / operations / CI | tests/{unit,integration,tasks,acceptance}/, .github/workflows/ | full business flow, no deploy; 09 |
 | Runner (реализован) | auto-codex.sh, scripts/automation/{runner,tasks,github_sync}.py | protected manifests, local state, fixed branch |
 | Independent gates (реализованы) | scripts/automation/{verify,verify_tasks,probe}.py | real API/DB/builds при будущем run |
