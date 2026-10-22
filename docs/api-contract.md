@@ -8,7 +8,8 @@ domain codes; foundation enum описывает только существую
 Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal manifest
 подключает shared, UI portal ещё не реализован. См. ADR-009.
 
-Реализован GET /health; остальные бизнес-контракты пока планируются.
+Реализованы GET /health, POST /api/v1/auth/{register,login}, GET /api/v1/auth/me
+и GET /api/v1/organizations/:id; остальные бизнес-контракты пока планируются.
 Источник обязательных endpoint/body/status contracts: IMPLEMENTATION_PLAN.md,
 разделы «Обязательные инженерные контракты» и «Контракты независимого HTTP probe».
 Проверяющий код: scripts/automation/probe.py. Не менять его под реализацию.
@@ -31,3 +32,10 @@ customer portal, shared Zod schemas, task/stage suites и independent probe. Е�
 изменение противоречит защищённому контракту, остановиться с конкретным blocker,
 не менять verifier. Не дублировать всю таблицу endpoints в этом индексе; добавлять
 только новые принятые договорённости и ссылки на затронутые OpenAPI paths/решения.
+
+Identity wire schemas: shared registerSchema/loginSchema (strict whitelist).
+Точные request/response/status: OpenAPI paths /api/v1/auth/* и /organizations/{id}.
+Email lowercase; register duplicate → 409 EMAIL_EXISTS, invalid body → 400
+VALIDATION_ERROR, bad credentials/session → 401 UNAUTHORIZED. Me возвращает
+{data:{user,organization,membership}} без hashes. Tenant query/header не меняет scope.
+Access JWT 15 минут; opaque refresh сохраняется digest, exchange пока отсутствует.

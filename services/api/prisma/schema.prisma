@@ -7,7 +7,44 @@ datasource db {
 }
 model Organization {
   id String @id @default(uuid()) @db.Uuid
+  members OrganizationMember[]
   name String @db.VarChar(200)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+enum MemberRole {
+ OWNER
+ ADMINISTRATOR
+ TECHNICIAN
+}
+model User {
+ id String @id @default(uuid()) @db.Uuid
+ email String @unique @db.VarChar(254)
+ name String @db.VarChar(200)
+ passwordHash String
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ memberships OrganizationMember[]
+}
+model OrganizationMember {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ organizationId String @db.Uuid
+ role MemberRole
+ active Boolean @default(true)
+ user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ sessions Session[]
+ @@unique([organizationId, userId])
+ @@index([userId])
+}
+model Session {
+ id String @id @default(uuid()) @db.Uuid
+ membershipId String @db.Uuid
+ refreshTokenHash String @unique
+ expiresAt DateTime @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ membership OrganizationMember @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+ @@index([membershipId])
 }

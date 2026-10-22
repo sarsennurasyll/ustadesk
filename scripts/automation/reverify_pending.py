@@ -1,11 +1,12 @@
 """Recheck a completed implementation before first publication; no model or push."""
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
 import signal
 import subprocess
 import sys
-from runner import Pipeline, Stopped, atomic, capture, inside, root_check, sandbox_style_from_help, state_for
+from runner import Pipeline, Stopped, atomic, capture, inside, read_json, root_check, sandbox_style_from_help, state_for
 from tasks import TaskPipeline, tasks_for
 
 
@@ -22,8 +23,8 @@ def reverify_pending(pipeline, identifier):
         for sig in [signal.SIGINT, signal.SIGTERM]:
             previous[sig] = signal.signal(sig, stop)
         state = state_for(pipeline.root, identifier)
-        if state['status'] not in ('verified', 'sync_pending'):
-            raise RuntimeError('Only verified/sync_pending tasks may be rechecked')
+        if state['status'] not in ('verified', 'sync_pending', 'blocked'):
+            raise RuntimeError('Only verified/sync_pending/blocked tasks may be rechecked')
         pipeline.dependencies(task)
         pipeline.github = pipeline.make_github()
         pipeline.github.assert_branch()
@@ -33,9 +34,21 @@ def reverify_pending(pipeline, identifier):
         expected_head = state_for(pipeline.root, dependency).get('github', {}).get('commit') if dependency else None
         if pipeline.github.head() != expected_head:
             raise RuntimeError('HEAD differs from the confirmed dependency; refusing a duplicate or unrelated commit')
-        if not pipeline.validate_completion(task, state):
-            raise RuntimeError('Original completion evidence failed')
         original = pipeline.root / state['evidence']
+        blocked = state['status'] == 'blocked'
+        if blocked:
+            if not inside(pipeline.root / '.codex-progress/runs', original):
+                raise RuntimeError('Unsafe original task evidence')
+            report = pipeline.validate_report(original/'report.json', identifier)
+            if report['status'] != 'blocked' or read_json(original/'exit.json').get('codex_exit') != 0:
+                raise RuntimeError('Blocked recovery requires an original blocked report and successful CLI exit')
+        elif not pipeline.validate_completion(task, state):
+            raise RuntimeError('Original completion evidence failed')
+        else:
+            # A previously recovered blocked report stays blocked forever. A
+            # further maintenance recheck must create a fresh bound gate receipt,
+            # even though the task's current state is already sync_pending.
+            blocked = read_json(original/'report.json').get('status') == 'blocked'
         attempt = pipeline.directory / ('reverify-' + identifier)
         attempt.mkdir()
         for name in ['report.json', 'exit.json']:
@@ -62,15 +75,25 @@ def reverify_pending(pipeline, identifier):
         if not passed or pipeline.github.snapshot() != snapshot:
             raise RuntimeError('Mandatory gates failed or source changed; pending state unchanged')
         updated = dict(state, evidence=str(attempt.relative_to(pipeline.root)), verified_snapshot=snapshot)
+        receipt = {'task': identifier, 'previous_evidence': state['evidence'],
+            'previous_snapshot': state.get('verified_snapshot'), 'verified_snapshot': snapshot,
+            'passed': True, 'development_started': False, 'publication_started': False}
+        extra = {}
+        if blocked:
+            receipt.update(operation='independent-blocked-task-recovery',
+                report_sha256=hashlib.sha256((attempt/'report.json').read_bytes()).hexdigest(),
+                verification_sha256=hashlib.sha256((attempt/'verification/result.json').read_bytes()).hexdigest())
+            atomic(attempt/'reverification.json', receipt)
+            extra['independent_recovery_sha256'] = hashlib.sha256((attempt/'reverification.json').read_bytes()).hexdigest()
+            updated.update(extra)
         if not pipeline.validate_completion(task, updated):
             raise RuntimeError('New verification evidence failed; pending state unchanged')
         if pipeline.stop_requested():
             raise Stopped()
-        atomic(attempt / 'reverification.json', {'task': identifier, 'previous_evidence': state['evidence'],
-            'previous_snapshot': state.get('verified_snapshot'), 'verified_snapshot': snapshot,
-            'passed': True, 'development_started': False, 'publication_started': False})
+        if not blocked:
+            atomic(attempt/'reverification.json', receipt)
         pipeline.update(identifier, 'sync_pending', 'Mandatory gates rechecked without redevelopment or publication.',
-            evidence=updated['evidence'], verified_snapshot=snapshot, previous_evidence=state['evidence'])
+            evidence=updated['evidence'], verified_snapshot=snapshot, previous_evidence=state['evidence'], **extra)
         pipeline.log('PASS: pending publication reverified; no model, commit or push; logs: ' + str(pipeline.directory))
         return 0
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, Stopped) as exc:

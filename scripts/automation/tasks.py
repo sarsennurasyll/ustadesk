@@ -1,6 +1,7 @@
 """Version-2 work units layered on the original sequential Pipeline."""
 from __future__ import annotations
 import json
+import hashlib
 from pathlib import Path
 import re
 from runner import Pipeline, atomic, inside, read_json, stamp, stages_for, state_for, state_path, lock_info
@@ -271,8 +272,24 @@ changed_files, checks, limitations, next_steps. Device/native/external непр�
         if not inside(self.root/'.codex-progress/runs',evidence):
             raise RuntimeError('Unsafe task evidence')
         report=self.validate_report(evidence/'report.json',task['id'])
-        if report['status']!='completed' or read_json(evidence/'exit.json').get('codex_exit')!=0:
+        if read_json(evidence/'exit.json').get('codex_exit')!=0:
             raise RuntimeError('Task lacks a successful Codex result')
+        if report['status'] != 'completed':
+            # An explicitly requested runner recheck may recover an implementation
+            # whose original model report was blocked by a verifier defect. Keep
+            # that original report intact; bind real new gates to protected state.
+            receipt_path = evidence / 'reverification.json'
+            if report['status'] != 'blocked' or receipt_path.is_symlink() or not receipt_path.is_file():
+                raise RuntimeError('Task lacks a successful Codex result or independent recovery')
+            digest = hashlib.sha256(receipt_path.read_bytes()).hexdigest()
+            if state.get('independent_recovery_sha256') != digest:
+                raise RuntimeError('Independent recovery receipt is not bound to protected task state')
+            receipt = read_json(receipt_path)
+            if (receipt.get('operation') != 'independent-blocked-task-recovery' or receipt.get('task') != task['id']
+                    or receipt.get('passed') is not True or receipt.get('verified_snapshot') != state.get('verified_snapshot')
+                    or receipt.get('report_sha256') != hashlib.sha256((evidence/'report.json').read_bytes()).hexdigest()
+                    or receipt.get('verification_sha256') != hashlib.sha256((evidence/'verification/result.json').read_bytes()).hexdigest()):
+                raise RuntimeError('Independent recovery does not match the original report and new gates')
         result=read_json(evidence/'verification/result.json')
         if result.get('stage')!=task['id'] or result.get('passed') is not True:
             raise RuntimeError('Task lacks independent verification')

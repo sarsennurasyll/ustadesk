@@ -145,3 +145,17 @@ Installed Gitleaks и built-in path/content scan — 0 findings. Hash comparison
 - 2026-10-22T23:57:08+05:00 — этап 01-04: **running**. Attempt 1/3 Run: `20261022-235624-0ef5b388`.
 
 - 2026-10-23T00:00:18+05:00 — этап 01-04: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261022-235624-0ef5b388`.
+
+- 2026-10-23T00:00:31+05:00 — этап 01-04: **completed**. Local gates passed; exact stage commit confirmed on GitHub. Run: `20261022-235624-0ef5b388`.
+
+- 2026-10-23T00:00:31+05:00 — этап 02-01: **running**. Attempt 1/3 Run: `20261022-235624-0ef5b388`.
+
+- 2026-10-23T00:06:29+05:00 — этап 02-01: **blocked**. Codex reports blocked; see report.json for required action. Run: `20261022-235624-0ef5b388`.
+
+- 2026-10-23T00:24:20+05:00 — этап 02-01: **sync_pending**. Mandatory gates rechecked without redevelopment or publication. Run: `20261023-002403-77e6c419`.
+
+- 2026-10-23T00:26:06+05:00 — этап 02-01: **sync_pending**. git failed (exit 2); see GitHub command logs. Transaction preserved. Run: `20261023-002600-c6edb435`.
+
+- 2026-10-23T00:36:54+05:00 — этап 02-01: **sync_pending**. Pending task source changed before publication; preserve sync_pending. Recheck gates without development/push: python3 -B scripts/automation/reverify_pending.py --task 02-01 Run: `20261023-003650-da3fa518`.
+
+- 2026-10-23T00:37:15+05:00 — этап 02-01: **sync_pending**. Mandatory gates rechecked without redevelopment or publication. Run: `20261023-003658-458d0c8b`.

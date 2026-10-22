@@ -37,3 +37,12 @@ Organization — единственная фактическая модель; �
 infrastructure/compose.yaml включает доверенный runner compose вместо дублирования
 его сервисов. Альтернатива — отдельный compose project — создаёт параллельные volumes
 и базы. Следствие: использовать project runner; lifecycle полностью остаётся runner.
+
+## ADR-010 — Identity и session scope (accepted)
+
+Session ссылается на OrganizationMember, который FK связывает User/Organization;
+JWT содержит subject и sid, а каждый protected запрос повторно проверяет DB state.
+Альтернатива — доверять organizationId/role из JWT — сохраняла бы устаревшие права
+после отзыва membership. Следствие: одна активная organization на session, актуальная
+роль из базы и немедленное действие revokedAt/active. Refresh — opaque случайный
+секрет с SHA-256 digest; rotation/exchange реализуются только в 02-02.

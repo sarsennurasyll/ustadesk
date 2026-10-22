@@ -48,5 +48,7 @@ Session/reset/invitation/public tokens хранят digest, expiry и revoke/use
 Индексы: tenant + фильтры/порядок списков; ledger tenant + resource + createdAt;
 idempotency unique(organizationId, operation, key) с fingerprint и сохранённым результатом.
 
-Фактически в Prisma пока реализована только Organization: UUID id, name (varchar 200),
-createdAt/updatedAt (timestamptz). Остальные сущности диаграммы планируются.
+Фактически реализованы Organization, User, OrganizationMember и Session. Session
+ссылается на membership (а через него на user/organization); email уникален и
+нормализуется приложением. Membership unique(organizationId,userId), active и role.
+Остальные сущности диаграммы планируются.

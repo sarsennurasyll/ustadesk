@@ -48,3 +48,9 @@ notifications — outbox/delivery. Подробности ограничений
 Реализован API foundation: services/api/src/server.js (Express 5), app.js (health/errors),
 config.js (Zod), logger.js (Pino). Prisma 6: Organization, additive migration.
 Health исполняет SELECT 1; SIGTERM/SIGINT закрывают HTTP и Prisma.
+
+Identity API реализован в modules/auth: routes валидируют shared schemas, service
+владеет atomic registration/session и проверяет JWT → DB session → active membership.
+Organization read принадлежит modules/organizations/routes.js и использует auth policy. Prisma содержит Organization,
+User, OrganizationMember и Session; refresh/recovery/invites остаются планируемыми.
+См. ADR-010 и docs/stages/02.md.

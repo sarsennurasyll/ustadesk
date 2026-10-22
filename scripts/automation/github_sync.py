@@ -442,6 +442,43 @@ class GitHubSync:
     def index_tree(self):
         return self.git('write-tree',record=False).decode().strip()
 
+    def check_staged_whitespace(self, env):
+        # Git --check writes diagnostics to stdout, including the offending source
+        # line. Store only known diagnostic headers, never that source content.
+        check_env = dict(env, LC_ALL='C')
+        args = ['git', 'diff', '--cached', '--check']
+        code, output = self.run(args, env=check_env, ok=(0, 2))
+        lines = output.decode(errors='replace').splitlines()
+        migration_eof = r'services/api/prisma/migrations/[A-Za-z0-9_-]+/migration\.sql:\d+: new blank line at EOF\.'
+        allowed = bool(lines) and all(re.fullmatch(migration_eof, line) for line in lines)
+        exceptions = lines if code == 2 and allowed else []
+        if exceptions:
+            # Preserve migration bytes/Prisma checksum. All non-EOF whitespace
+            # rules are checked again; EOF errors outside migrations were rejected
+            # above, before this command-scoped override (no Git config writes).
+            code, output = self.run(['git', '-c', 'core.whitespace=-blank-at-eof',
+                'diff', '--cached', '--check'], env=check_env, ok=(0, 2))
+            lines = output.decode(errors='replace').splitlines()
+        diagnostics = []
+        for line in lines:
+            if line.startswith('+'):
+                continue
+            match = re.fullmatch(r'(.+):(\d+): (trailing whitespace\.|new blank line at EOF\.|space before tab in indent\.|indent with spaces\.|tab in indent\.)', line)
+            if match:
+                path, number, reason = match.groups()
+                try:
+                    self._path_policy(path)
+                except SyncError:
+                    path = '[path redacted]'
+                diagnostics.append(f'{path}:{number}: {reason}')
+        self.logs.mkdir(parents=True, exist_ok=True)
+        atomic(self.logs/'whitespace-review.json', {'passed': code == 0,
+            'migration_eof_only': exceptions, 'diagnostics': diagnostics, 'source_lines_omitted': True})
+        if code:
+            detail = diagnostics[0] if diagnostics else 'see GitHub command logs'
+            raise SyncError('Git whitespace check failed: ' + detail + '; see whitespace-review.json. No commit/push.')
+        return exceptions
+
     def make_intent(self, stage, evidence, snapshot):
         subject = stage.get('commit', 'chore(project): ' + stage['title'].lower())
         validate_subject(subject)
@@ -456,7 +493,7 @@ class GitHubSync:
         base = self.head()
         self.git('read-tree',*([base] if base else ['--empty']),env=env)
         self.git('add','-A','--','.',env=env)
-        self.git('diff','--cached','--check',env=env)
+        whitespace_exceptions = self.check_staged_whitespace(env)
         tree = self.git('write-tree',env=env,record=False).decode().strip()
         if stage.get('parent_stage') and base:
             changed = self.git('diff', '--cached', '--name-only', base, env=env, record=False).decode().splitlines()
@@ -465,6 +502,7 @@ class GitHubSync:
         self.scan_tree(tree)
         atomic(self.state_dir/(stage['id']+'-diff-review.json'), {
             'at':stamp(),'base':base,'tree':tree,'whitespace_check':'passed','secret_scan':'passed',
+            'whitespace_exceptions':whitespace_exceptions,
             'diff_stat':self.git('diff','--cached','--stat',env=env,record=False).decode()})
         tx = {'stage':stage['id'],'title':stage['title'],'subject':subject,
               'parent_stage':stage.get('parent_stage',stage['id']),

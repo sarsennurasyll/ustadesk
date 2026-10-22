@@ -1,6 +1,9 @@
 import express from 'express';
+import { organizationRoutes } from './modules/organizations/routes.js';
+import { authRoutes } from './modules/auth/routes.js';
+import { AuthError } from './modules/auth/service.js';
 import { healthResponseSchema } from '@ustadesk/shared';
-export function createApp({ prisma, logger }) {
+export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
@@ -13,9 +16,12 @@ export function createApp({ prisma, logger }) {
       res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } });
     }
   });
+  app.use('/api/v1', authRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret));
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
+    if (err instanceof AuthError) return res.status(err.status).json({ error: { code: err.code, message: err.message } });
     const malformed = err.type === 'entity.parse.failed';
     const tooLarge = err.type === 'entity.too.large';
     logger.error({ code: malformed ? 'INVALID_JSON' : tooLarge ? 'PAYLOAD_TOO_LARGE' : 'INTERNAL_ERROR' }, 'Request failed');

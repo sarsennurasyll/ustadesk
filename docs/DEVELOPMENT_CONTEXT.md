@@ -8,11 +8,11 @@ acceptance проверяет реальный client → Express → PostgreSQL
 Express, PostgreSQL/Prisma; React Web/Vite для клиентского портала.
 
 Текущее техническое основание: npm workspaces, Node 24 LTS, ESLint/Vitest и shared
-Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreSQL, реальный GET /health, Organization migration,
+Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreSQL, реальный GET /health, Organization/User/OrganizationMember/Session migrations,
 Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile: Expo Router 55,
 пять вкладок, UI kit/light/dark, ru/kk/en (ru default), Axios health и Query.
 Подробности и локальные API адреса: docs/navigation.md. Portal пока manifest;
-бизнес-модули и mobile auth ещё не реализованы. Тесты используют только TEST_DATABASE_URL
+identity API register/login/me реализован в modules/auth (ADR-010); mobile auth ещё не реализован. Тесты используют только TEST_DATABASE_URL
 (loopback, /ustadesk_test). Compose включает runner services с теми же volumes. ADR-007; целевая ERD и инварианты
 в docs/erd.md и docs/invariants.md. Факт выполнения и текущий task ID брать из runner state/status
 и PROGRESS.md, а не из текста памяти. Не считать планируемую строку MODULE_MAP

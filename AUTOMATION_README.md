@@ -418,6 +418,64 @@ URL архива на `registry.npmjs.org`. Изменённый текст, д�
 Gitleaks и сканирование непубликованной Git history. Никаких исключений файла целиком
 или изменений конфигурации Gitleaks не добавлено.
 
+### Повтор gates после ложного SQL-блокирования 02-01
+
+SQL-verifier разбирает токены PostgreSQL, пропуская комментарии (включая вложенные),
+строковые литералы и quoted identifiers. `ON DELETE RESTRICT` / `ON DELETE NO ACTION`
+разрешены только как действие FK в CREATE/ALTER TABLE с REFERENCES. Реальные
+DELETE/DROP/TRUNCATE остаются запрещены, в том числе после безопасного DDL и в CTE.
+Другие ON DELETE действия не получают исключение. Процедурный/dynamic SQL, psql
+meta-commands и изменение интерпретации строк требуют ручного рассмотрения;
+строковые тела DO/функций не могут скрыть запрещённые команды. Это консервативный
+предварительный gate, а не замена PostgreSQL/Prisma validation.
+Основание: [лексические правила PostgreSQL](https://www.postgresql.org/docs/17/sql-syntax-lexical.html)
+и [действия внешних ключей](https://www.postgresql.org/docs/17/ddl-constraints.html#DDL-CONSTRAINTS-FK).
+
+Для существующей реализации, чей исходный report стал `blocked` из-за дефекта
+verifier, разрешена явная перепроверка без модели, commit, push и следующих задач:
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" python3 -B scripts/automation/reverify_pending.py --task 02-01
+```
+
+Нужны доступные ранее запущенные локальные сервисы из runtime.env. Команда требует
+подлинный исходный blocked report, exit code Codex 0, подтверждённые dependencies,
+отсутствие publication intent/commit и полный успешный независимый прогон текущего
+кода. Она сохраняет исходный report **со статусом blocked** и exit.json; не выдаёт
+новый результат модели за старый. Только после настоящих gates создаётся recovery
+receipt с хэшами report/result и snapshot. Его SHA-256 записывает runner в защищённое
+task state. При восстановлении проверяются эта привязка, snapshot и все обычные
+task/unit/integration/full-stage reports. Без этого blocked report не принимается
+как завершение. Ошибка sandbox/тестов сохраняет прежний blocked state; journal
+не переписывается. Старые evidence остаются на диске.
+
+После успешной перепроверки статус станет `sync_pending`, и обычный `auto-codex.sh run`
+сначала опубликует проверенную 02-01, а затем продолжит план. Сама команда перепроверки
+не запускает разработку 02-02 и не публикует код.
+
+### Git diff exit 2 перед публикацией
+
+`git diff --cached --check` сообщает whitespace-ошибки в **stdout**. Runner сохраняет
+безопасные заголовки диагностики (путь/строка/тип) в `github/whitespace-review.json`,
+не записывая содержимое проблемных строк. Поэтому вместо пустого `git failed (exit 2)`
+будет видна конкретная причина остановки.
+
+Для файлов `services/api/prisma/migrations/<migration>/migration.sql` разрешена
+только диагностика `new blank line at EOF`: удаление такой строки из уже применённой
+миграции изменило бы её Prisma checksum. Runner не редактирует файл и не меняет
+проверенный Git blob. Сначала выполняется обычный diff check всего index; исключение
+применяется лишь когда **все** найденные ошибки — такие EOF-строки в миграциях. Затем
+повторно проверяются остальные whitespace-правила с command-scoped
+`core.whitespace=-blank-at-eof`, без записи Git config.
+Trailing whitespace, space-before-tab и EOF-ошибки других файлов остаются блокирующими.
+Исключение отражается в diff review; SQL-verifier, секреты, Gitleaks и history scan
+выполняются полностью.
+
+После изменения automation повторите `reverify_pending.py --task 02-01` перед `run`.
+Если исходный report всё ещё blocked после прежнего успешного восстановления,
+runner сохраняет его и выпускает новую привязку настоящих gates к новому snapshot.
+Предыдущие reports/receipts и history сохраняются; ручной правки journal не требуется.
+
 `PROGRESS.md` дополняется после remote confirmation, поэтому последняя локальная
 строка журнала может попасть уже в следующий subtask commit. Машинное completed
 состояние и публикационные receipts остаются локальными; они не отправляются.

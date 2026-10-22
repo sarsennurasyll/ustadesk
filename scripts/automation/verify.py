@@ -23,11 +23,78 @@ def require(condition, message):
         raise GateFailure(message)
 
 
+def migration_tokens(sql):
+    """Lex PostgreSQL SQL; keep literal/identifier boundaries, omit comments."""
+    i = 0
+    while i < len(sql):
+        if sql[i].isspace():
+            i += 1
+        elif sql.startswith('--', i):
+            end = re.search(r'[\r\n]', sql[i + 2:])
+            i = i + 2 + end.start() if end else len(sql)
+        elif sql.startswith('/*', i):
+            depth = 1
+            i += 2
+            while i < len(sql) and depth:
+                if sql.startswith('/*', i): depth += 1; i += 2
+                elif sql.startswith('*/', i): depth -= 1; i += 2
+                else: i += 1
+            require(depth == 0, 'Unterminated SQL block comment')
+        elif sql[i] in "'\"" or (sql[i:i + 1].upper() == 'E' and sql[i + 1:i + 2] == "'"):
+            escape = sql[i] not in "'\""
+            if escape: i += 1
+            quote = sql[i]
+            i += 1
+            while i < len(sql):
+                if escape and sql[i] == '\\': i += 2
+                elif sql[i] == quote:
+                    if sql[i + 1:i + 2] == quote: i += 2
+                    else: i += 1; break
+                else: i += 1
+            else:
+                raise GateFailure('Unterminated SQL quoted value')
+            yield ('IDENT' if quote == '"' else 'LITERAL', '')
+        elif sql[i] == '$' and (tag := re.match(r'\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$', sql[i:])):
+            delimiter = tag.group()
+            end = sql.find(delimiter, i + len(delimiter))
+            require(end >= 0, 'Unterminated SQL dollar-quoted value')
+            i = end + len(delimiter)
+            yield ('LITERAL', '')
+        elif sql[i].isalpha() or sql[i] == '_':
+            start = i
+            i += 1
+            while i < len(sql) and (sql[i].isalnum() or sql[i] in '_$'): i += 1
+            yield ('WORD', sql[start:i].upper())
+        else:
+            yield ('SYMBOL', sql[i])
+            i += 1
+
+
 def assert_safe_migrations(migrations):
     for path in migrations:
-        sql = re.sub(r'/\*.*?\*/|--[^\n]*', '', path.read_text(), flags=re.S)
-        require(not re.search(r'\b(?:DROP|TRUNCATE|DELETE)\b', sql, re.I),
-                'Non-additive/destructive SQL is not allowed in automatic migrations: ' + str(path))
+        statement = []
+        tokens = list(migration_tokens(path.read_text())) + [('SYMBOL', ';')]
+        for token in tokens:
+            if token != ('SYMBOL', ';'):
+                statement.append(token)
+                continue
+            words = [value if kind == 'WORD' else None for kind, value in statement]
+            head = [word for word in words[:5] if word is not None]
+            # Opaque executable bodies cannot be treated as harmless string data.
+            opaque = bool(head and head[0] in {'DO', 'CALL', 'EXECUTE', 'PREPARE'})
+            opaque |= bool(head and head[0] == 'CREATE' and any(w in {'FUNCTION', 'PROCEDURE'} for w in head[1:4]))
+            opaque |= bool(head and head[0] == 'SET' and 'STANDARD_CONFORMING_STRINGS' in words)
+            require(not opaque and ('SYMBOL', '\\') not in statement,
+                    'Procedural/dynamic SQL requires manual review: ' + str(path))
+            ddl = words[:2] == ['ALTER', 'TABLE'] or (head and head[0] == 'CREATE' and 'TABLE' in head[1:4])
+            for index, word in enumerate(words):
+                if word not in {'DROP', 'TRUNCATE', 'DELETE'}:
+                    continue
+                safe_fk = (word == 'DELETE' and ddl and index > 0 and words[index - 1] == 'ON'
+                    and 'REFERENCES' in words[:index - 1]
+                    and (words[index + 1:index + 2] == ['RESTRICT'] or words[index + 1:index + 3] == ['NO', 'ACTION']))
+                require(safe_fk, 'Non-additive/destructive SQL is not allowed in automatic migrations: ' + str(path))
+            statement = []
 
 
 def assert_test_report(path, minimum):
