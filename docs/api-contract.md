@@ -22,7 +22,8 @@ Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal 
 - Public tracking — allowlist полей, отдельная capability от явного approval challenge.
 - docs/openapi.json описывает GET /health: 200 {status:"ok",database:"ok"}, 503 error DATABASE_UNAVAILABLE.
 - Неизвестный маршрут: 404 NOT_FOUND; malformed JSON: 400 INVALID_JSON; payload >1 MiB: 413 PAYLOAD_TOO_LARGE.
-- Health — публичная проверка без tenant данных; Organization CRUD наружу не открыт.
+- Health — публичная проверка без tenant данных; Organization create — только register,
+  settings/members/invitations — отдельные scoped endpoints.
 - Mobile `src/api/client.js` использует origin из EXPO_PUBLIC_API_URL, Axios timeout
   10 секунд и GET /health без /api/v1; проверяет оба поля status/database.
   Новых endpoints в 01-03 нет; адреса emulator/device описаны в navigation.md.
@@ -42,3 +43,14 @@ Access JWT 15 минут; opaque refresh сохраняется digest, rotation
 всю сессию. Реализованы /auth/refresh, /auth/sessions, /auth/sessions/{id},
 /auth/logout, /auth/forgot-password и /auth/reset-password. Точные wire schemas,
 статусы и pagination — OpenAPI; retry/revoke/rate-limit/SMTP semantics — docs/auth.md.
+
+Organization API: GET /auth/organizations (own active memberships), POST
+/auth/switch-organization (verified membership; replaces session), GET/PATCH
+/organizations/{id}/settings, GET /organizations/{id}/members, PATCH
+/organizations/{id}/members/{memberId}, POST /organizations/{id}/invitations,
+DELETE /organizations/{id}/invitations/{invitationId}, POST /invitations/accept.
+Точные роли, тела, ответы и retry/error semantics — OpenAPI и docs/stages/02.md,
+ADR-012. OWNER управляет; ADMINISTRATOR читает members; TECHNICIAN читает settings.
+Новый invitee создаёт аккаунт при accept и затем login; существующий подтверждает
+email своей Bearer session. Токен не возвращается через API. Settings locale
+ru/kk/en не меняет wire error codes; UI переводит стабильные codes.

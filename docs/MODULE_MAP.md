@@ -13,7 +13,7 @@ health/error/enums и Axios client; API и mobile потребляют health sc
 | Workspace и shared validation (реализованы) | package.json, eslint.config.js, vitest.config.js, packages/shared/src/{index,client}.js, tests/unit/validation.test.js, tests/tasks/task-01-01.test.js | Zod health/error/enums, Axios subpath; manifests apps/mobile, apps/customer-web, services/api; docs/openapi.json |
 | API foundation (реализован) | services/api/src/{server,app,config,logger}.js, infrastructure/compose.yaml, docs/openapi.json | Express 5, Prisma 6, Zod, Pino; GET /health, без tenant endpoints |
 | Mobile shell (реализован) / feature screens (планируются) | apps/mobile/app/{_layout,index,orders,customers,stock,more}.jsx, apps/mobile/src/{api,ui,i18n}/, preferences.js; docs/navigation.md | Expo 55, Query, Zustand, Axios; реальный /health, темы и ru/kk/en; без auth/business API |
-| Identity / tenant policy (02-01/02-02 реализованы) | services/api/src/modules/auth/{routes,service,mail,rate-limit}.js, modules/organizations/routes.js | register/login/me, rotation/reuse, sessions/recovery; PostgreSQL limiter, loopback Mailpit; invites планируются |
+| Identity / tenant policy (02-01–02-03 реализованы) | services/api/src/modules/auth/{routes,service,mail,rate-limit}.js, modules/organizations/{routes,service}.js, modules/members/service.js | register/login/me, rotation/reuse, sessions/recovery; PostgreSQL limiter, loopback Mailpit; settings/members, one-use Mailpit invites, membership switch; OWNER mutations |
 | CRM | services/api/src/modules/{customers,devices}/ | tenant policy; 03 |
 | Repairs / private photos | services/api/src/modules/{repairs,attachments}/ | CRM, role policy, S3; 04 |
 | Diagnosis / approval | services/api/src/modules/{diagnostics,estimates}/ | repairs, versioned capability; 05 |
@@ -23,7 +23,7 @@ health/error/enums и Axios client; API и mobile потребляют health sc
 | Customer portal | apps/customer-web/ | public API only, Vite; 07 |
 | Outbox / notifications | services/api/src/modules/notifications/ | domain transaction, Mailpit/unconfigured adapters; 08 |
 | Socket / resync | services/api/src/, apps/mobile/src/ | membership, expiry, REST/Query invalidation; 08 |
-| Schema / migrations (Organization/User/OrganizationMember/Session/RefreshUse/PasswordReset/AuthRateLimit реализованы) | services/api/prisma/schema.prisma, services/api/prisma/migrations/ | Prisma 6, PostgreSQL; остальные entities планируются |
+| Schema / migrations (Organization/User/OrganizationMember/Session/RefreshUse/PasswordReset/AuthRateLimit/Invitation/OrganizationSettings реализованы) | services/api/prisma/schema.prisma, services/api/prisma/migrations/ | Prisma 6, PostgreSQL; остальные entities планируются |
 | Quality / operations / CI | tests/{unit,integration,tasks,acceptance}/, .github/workflows/ | full business flow, no deploy; 09 |
 | Runner (реализован) | auto-codex.sh, scripts/automation/{runner,tasks,github_sync}.py | protected manifests, local state, fixed branch |
 | Independent gates (реализованы) | scripts/automation/{verify,verify_tasks,probe}.py | real API/DB/builds при будущем run |

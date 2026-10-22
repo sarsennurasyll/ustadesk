@@ -50,7 +50,7 @@ export function createAuthService(prisma, secret, mailer) {
    const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1 });
    try {
     return await prisma.$transaction(async tx => {
-     const organization = await tx.organization.create({ data: { name: input.organizationName } });
+     const organization = await tx.organization.create({ data: { name: input.organizationName, settings: { create: {} } } });
      const user = await tx.user.create({ data: { email: input.email, name: input.name, passwordHash } });
      const member = await tx.organizationMember.create({ data: { userId: user.id, organizationId: organization.id, role: 'OWNER' } });
      return issue(tx, { ...member, user, organization });
@@ -76,6 +76,18 @@ export function createAuthService(prisma, secret, mailer) {
   async authenticate(authorization) {
    const session = await authenticateSession(authorization);
    return publicIdentity(session.membership);
+  },
+  async switchOrganization(authorization, organizationId) {
+   const candidate = await authenticateSession(authorization);
+   return prisma.$transaction(async tx => {
+    await lockUser(tx, candidate.membership.userId);
+    const session = await tx.session.findUniqueOrThrow({ where: { id: candidate.id }, include: memberInclude });
+    if (session.revokedAt || session.expiresAt <= new Date() || !session.membership.active) throw unauthorized();
+    const member = await tx.organizationMember.findFirst({ where: { userId: session.membership.userId, organizationId, active: true }, include: { user: true, organization: true } });
+    if (!member) throw new AuthError(404, 'NOT_FOUND', 'Membership not found');
+    await tx.session.update({ where: { id: session.id }, data: { revokedAt: new Date() } });
+    return issue(tx, member);
+   });
   },
   async refresh({ refreshToken }) {
    const hash = digest(refreshToken);

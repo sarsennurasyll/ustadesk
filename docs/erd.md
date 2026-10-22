@@ -55,3 +55,9 @@ idempotency unique(organizationId, operation, key) с fingerprint и сохра�
 (userId FK, unique tokenHash, expiresAt/consumedAt) и AuthRateLimit (digest key PK,
 count/expiresAt). FK RESTRICT сохраняют replay/identity relations. Остальные
 сущности диаграммы планируются.
+
+Реализованные дополнения identity: OrganizationSettings (organizationId PK/FK,
+locale/timeZone), Invitation (organizationId, createdById, email, MemberRole,
+tokenHash unique, expiry/consumed/revoked). Creator FK → OrganizationMember
+(id, organizationId) не допускает cross-tenant creator. Invitation role CHECK
+исключает OWNER; FK RESTRICT сохраняют историю. Migration 202610230003_organization_roles.

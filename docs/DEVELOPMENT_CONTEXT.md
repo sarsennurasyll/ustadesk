@@ -13,7 +13,9 @@ Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile:
 пять вкладок, UI kit/light/dark, ru/kk/en (ru default), Axios health и Query.
 Подробности и локальные API адреса: docs/navigation.md. Portal пока manifest;
 identity API register/login/me, refresh rotation/reuse, session list/revoke/logout и
-password recovery реализованы в modules/auth (ADR-010/011, docs/auth.md).
+password recovery и membership switch реализованы в modules/auth; settings/members/
+one-use Mailpit invitations — modules/organizations, employee queries/mutations —
+modules/members (ADR-010/011/012, docs/auth.md).
 Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
 Mobile auth ещё не реализован. Тесты используют только TEST_DATABASE_URL
 (loopback, /ustadesk_test). Compose включает runner services с теми же volumes. ADR-007; целевая ERD и инварианты

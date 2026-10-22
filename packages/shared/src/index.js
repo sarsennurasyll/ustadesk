@@ -30,3 +30,16 @@ export const sessionListSchema = z.object({
  page: z.coerce.number().int().min(1).max(100000).default(1),
  pageSize: z.coerce.number().int().min(1).max(100).default(20),
 }).strict();
+
+export const organizationSettingsSchema = z.object({
+ locale: localeSchema,
+ timeZone: z.enum(['Asia/Almaty', 'Asia/Aqtau', 'Asia/Aqtobe', 'Asia/Atyrau', 'Asia/Oral', 'Asia/Qostanay', 'Asia/Qyzylorda']),
+}).strict();
+export const invitationSchema = z.object({ email: loginSchema.shape.email, role: z.enum(['ADMINISTRATOR', 'TECHNICIAN']) }).strict();
+export const invitationAcceptSchema = z.object({
+ token: resetPasswordSchema.shape.token,
+ name: registerSchema.shape.name.optional(),
+ password: loginSchema.shape.password.optional(),
+}).strict();
+export const memberUpdateSchema = z.object({ role: z.enum(['ADMINISTRATOR', 'TECHNICIAN']).optional(), active: z.boolean().optional() }).strict().refine(value => Object.keys(value).length > 0);
+export const switchOrganizationSchema = z.object({ organizationId: organizationIdSchema }).strict();

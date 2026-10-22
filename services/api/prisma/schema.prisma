@@ -8,6 +8,8 @@ datasource db {
 model Organization {
   id String @id @default(uuid()) @db.Uuid
   members OrganizationMember[]
+  settings OrganizationSettings?
+  invitations Invitation[]
   name String @db.VarChar(200)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -36,6 +38,8 @@ model OrganizationMember {
  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
  sessions Session[]
+ invitations Invitation[]
+ @@unique([id, organizationId])
  @@unique([organizationId, userId])
  @@index([userId])
 }
@@ -70,4 +74,27 @@ model AuthRateLimit {
  key String @id
  count Int
  expiresAt DateTime @db.Timestamptz(3)
+}
+
+model OrganizationSettings {
+ organizationId String @id @db.Uuid
+ locale String @default("ru") @db.VarChar(2)
+ timeZone String @default("Asia/Almaty") @db.VarChar(40)
+ updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+}
+model Invitation {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ createdById String @db.Uuid
+ email String @db.VarChar(254)
+ role MemberRole
+ tokenHash String @unique
+ expiresAt DateTime @db.Timestamptz(3)
+ consumedAt DateTime? @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+ createdBy OrganizationMember @relation(fields: [createdById, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@index([organizationId, createdAt])
 }

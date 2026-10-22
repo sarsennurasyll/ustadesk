@@ -59,3 +59,20 @@ expiry/consumedAt. AuthRateLimit — atomic PostgreSQL fixed window вместо
 memory, чтобы несколько workers не обходили лимиты. Отдельный Redis не требуется.
 Mailpit adapter выполняется вне transaction и принимает только loopback; SMTP
 failure инвалидирует недоставленный token. Внешняя доставка не реализована.
+
+## ADR-012 — Owner policy и приглашения membership (accepted)
+
+Организации владеют общей tenant/owner policy; предусмотренный планом members
+module владеет запросами/изменением сотрудников и использует эту policy без дублирования.
+Управление сотрудниками/settings/invitations принадлежит OWNER; ADMINISTRATOR
+читает members, TECHNICIAN — только settings/organization. OWNER target защищён:
+передача владения потребует отдельного контракта. Альтернатива с правом администратора
+назначать роли расширяла бы его обязанности сверх ТЗ. Все owner mutations и accept
+сериализуются Organization lock, с повторной проверкой actor; composite creator FK
+закрепляет tenant в PostgreSQL. Invitation хранит digest/expiry/consume/revoke;
+новый пользователь создаётся атомарно с membership, существующий обязан подтвердить
+свой аккаунт Bearer session. Альтернатива смены существующего password по invite token
+создавала бы takeover. SMTP только Mailpit вне transaction, failure отзывает token.
+Смена организации заменяет session под User lock вместо изменения membershipId
+существующей сессии: прежний JWT не получает доступ к другому tenant. Следствие:
+клиент сохраняет новую пару tokens атомарно; потерянный ответ требует login.
