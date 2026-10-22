@@ -1,0 +1,28 @@
+# UstaDesk — карта модулей
+
+Фактически существуют автоматизация, ТЗ и документация. Ниже приложения/модули
+**планируются**, пока соответствующие исходники и проверки не созданы. После изменения
+обновлять только затронутую строку: реальные entrypoints, owner и зависимости.
+
+| Модуль / владелец | Целевые пути | Зависимости / этап |
+|---|---|---|
+| Workspace и shared validation (реализованы) | package.json, eslint.config.js, vitest.config.js, packages/shared/src/index.js, tests/unit/validation.test.js, tests/tasks/task-01-01.test.js | Zod; manifests apps/mobile, apps/customer-web, services/api; API contracts/OpenAPI пока планируются |
+| Mobile shell / feature screens | apps/mobile/app/, apps/mobile/src/ | shared + Express API; 01–08 |
+| Identity / tenant policy | services/api/src/modules/{auth,organizations,members}/ | Prisma, Mailpit; 02 |
+| CRM | services/api/src/modules/{customers,devices}/ | tenant policy; 03 |
+| Repairs / private photos | services/api/src/modules/{repairs,attachments}/ | CRM, role policy, S3; 04 |
+| Diagnosis / approval | services/api/src/modules/{diagnostics,estimates}/ | repairs, versioned capability; 05 |
+| Stock ledger | services/api/src/modules/{inventory,stock-movements}/ | repair, atomic reservations; 06 |
+| Money / reports | services/api/src/modules/{payments,reports}/ | repair, stock costs, immutable ledger; 06 |
+| PDF / public capability | services/api/src/modules/{documents,public}/ | repair/estimate, storage, allowlist; 07 |
+| Customer portal | apps/customer-web/ | public API only, Vite; 07 |
+| Outbox / notifications | services/api/src/modules/notifications/ | domain transaction, Mailpit/unconfigured adapters; 08 |
+| Socket / resync | services/api/src/, apps/mobile/src/ | membership, expiry, REST/Query invalidation; 08 |
+| Schema / migrations | services/api/prisma/ | all tenant-owned entities; 01–09 |
+| Quality / operations / CI | tests/{unit,integration,tasks,acceptance}/, .github/workflows/ | full business flow, no deploy; 09 |
+| Runner (реализован) | auto-codex.sh, scripts/automation/{runner,tasks,github_sync}.py | protected manifests, local state, fixed branch |
+| Independent gates (реализованы) | scripts/automation/{verify,verify_tasks,probe}.py | real API/DB/builds при будущем run |
+| Skills routing (настроен) | .agents/skills/, scripts/automation/skills.py, .codex-progress/skills-routing.json | task ID → 2–4 selected entrypoints |
+
+Начать с строки своего модуля, git status и связанного diff, затем перейти к реальным
+вызывающим/вызываемым файлам. Не читать все source trees ради поиска владельца.

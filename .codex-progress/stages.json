@@ -1,0 +1,216 @@
+[
+  {
+    "id": "01",
+    "title": "Архитектура и настройка проекта",
+    "min_acceptance_tests": 4,
+    "files": [
+      "package.json",
+      "package-lock.json",
+      "apps/mobile/package.json",
+      "apps/mobile/app/_layout.jsx",
+      "services/api/package.json",
+      "services/api/src/server.js",
+      "services/api/prisma/schema.prisma",
+      "infrastructure/compose.yaml",
+      ".env.example",
+      "eslint.config.js",
+      "vitest.config.js",
+      "docs/architecture.md",
+      "docs/erd.md",
+      "docs/api-contract.md",
+      "docs/navigation.md",
+      "docs/invariants.md",
+      "docs/stages/01.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-01.test.js"
+    ],
+    "modules": [],
+    "criteria": [
+      "Согласовать архитектуру monorepo, сущности/связи, RBAC, карту навигации, экраны MVP, API-контракты и инварианты. Сохранить решения в docs; название везде UstaDesk.",
+      "Создать npm workspaces apps/mobile, apps/customer-web, services/api, packages/shared; JavaScript/JSX. Выбрать совместимые актуальные Expo/React Native/Prisma под Node LTS; зафиксировать lockfile и engines.",
+      "Express /health проверяет реальный PostgreSQL и возвращает {status:\"ok\",database:\"ok\"}; валидировать ENV, структурированные Pino логи с redaction, единый формат ошибок, graceful shutdown.",
+      "Prisma provider postgresql; начальная Organization и миграция. Локальный compose в infrastructure должен подключаться к тем же DEV/TEST окружениям без удаления runner volumes; не создавать параллельную базу с тем же именем.",
+      "Expo Router: вкладки Главная, Заказы, Клиенты, Склад, Ещё; общий UI Kit, темы, ru/kk/en словари (ru default), loading/empty/error states, конфигурация API URL для симулятора и физического телефона.",
+      "Настроить ESLint, Vitest, Supertest; root scripts lint/test:unit/test:integration/test:acceptance. Тесты в tests/unit, tests/integration, tests/acceptance. Export Android bundle должен реально выполняться; тесты проверяют API->DB, валидацию ENV, ошибки и локализацию."
+    ]
+  },
+  {
+    "id": "02",
+    "title": "Авторизация, организации и роли",
+    "min_acceptance_tests": 12,
+    "files": [
+      "docs/auth.md",
+      "docs/stages/02.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-02.test.js"
+    ],
+    "modules": [
+      "auth",
+      "organizations",
+      "members"
+    ],
+    "criteria": [
+      "Модели User, Organization, OrganizationMember, Invitation, Session, PasswordResetToken, OrganizationSettings; уникальности membership/email, безопасные связи и индексы.",
+      "Регистрация owner+organization атомарно, login/logout/me, access/refresh с rotation/reuse detection и отзывом, активные сессии, Argon2id, восстановление пароля. SMTP только local Mailpit.",
+      "Owner/Administrator/Technician на сервере; Customer без обязательного аккаунта. Tenant берётся из подтверждённого membership, включая смену активной организации; не доверять body/query organizationId.",
+      "Приглашения сотрудников с ограниченным сроком и одноразовым токеном, подтверждение через local email; защищённые экраны Expo и SecureStore без логирования секретов.",
+      "Проверить минимум: register rollback, login success/failure, password hash, refresh rotation, replay/revoke, session logout, invitation expiry/reuse, role denial, IDOR/tenant spoofing, rate-limit, recovery token. Две независимые организации обязательны."
+    ]
+  },
+  {
+    "id": "03",
+    "title": "Клиенты и устройства",
+    "min_acceptance_tests": 10,
+    "files": [
+      "docs/stages/03.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-03.test.js"
+    ],
+    "modules": [
+      "customers",
+      "devices"
+    ],
+    "criteria": [
+      "Модели Customer и Device с organizationId, архивированием, ограничениями на связь устройства с клиентом из другой организации. Телефоны нормализуются в пределах tenant.",
+      "CRUD/архивирование, поиск, pagination, sorting, validation; duplicate warning по телефону, без автоматического объединения.",
+      "Мобильные списки/формы/карточки клиентов и устройств с RHF+Zod, Query cache, debounce, сетевыми ошибками и историей обращений.",
+      "Тесты: доступ owner/admin, ограничения technician, чужие read/update/archive, cross-tenant customer-device association, duplicate normalization, invalid input, пагинация, сохранение после рестарта API."
+    ]
+  },
+  {
+    "id": "04",
+    "title": "Заказы и история ремонта",
+    "min_acceptance_tests": 14,
+    "files": [
+      "docs/stages/04.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-04.test.js"
+    ],
+    "modules": [
+      "repairs",
+      "attachments"
+    ],
+    "criteria": [
+      "RepairOrder, RepairStatusHistory, RepairWork, Attachment, AuditLog. Номер UST-YYYY-NNNNNN уникален внутри tenant и безопасен при конкурентном создании.",
+      "Полный приём устройства: клиент/устройство/комплектация/состояние/фото/срок/приоритет/цена/мастер. Ввод аванса проводит финансовую операцию только после этапа 06; до него поле явно недоступно.",
+      "Workflow ACCEPTED -> DIAGNOSIS -> AWAITING_APPROVAL -> AWAITING_PARTS/IN_REPAIR -> QUALITY_CHECK -> READY -> DELIVERED; CANCELLED/DECLINED, явная таблица переходов. Возвраты только с правом и причиной.",
+      "Назначение мастера того же tenant, таймлайн, внутренние/публичные заметки, immutable аудит. Фото через локальное S3, лимиты, MIME/content checks, случайные object keys, presigned access; не base64 в БД.",
+      "Dashboard из реальных запросов: counts, overdue, urgent, latest actions, 7/30 day charts; финансовые показатели подключаются на 06. Мобильные создание/список/карточка/фильтры.",
+      "Тесты: недопустимые переходы, technician assignment policy, история/actor/reason, concurrent numbering, tenant IDOR, attachment ownership/type/size, приватность заметок, реальные dashboard counts, сохранность после рестарта."
+    ]
+  },
+  {
+    "id": "05",
+    "title": "Диагностика и согласование стоимости",
+    "min_acceptance_tests": 10,
+    "files": [
+      "docs/stages/05.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-05.test.js"
+    ],
+    "modules": [
+      "diagnostics",
+      "estimates"
+    ],
+    "criteria": [
+      "Diagnostic, Estimate, EstimateItem, CustomerApproval: версии смет, результаты диагностики, риски, работы/детали/срок действия, история.",
+      "Переход к согласованию и контроль неизменности уже принятой версии; отказ/уточнение/согласие фиксируют отдельное явное действие и время. Просмотр ссылки не означает согласие.",
+      "Подготовить безопасный одноразовый approval challenge; public UI появится на 07. Для существенных согласований отдельная проверка личности, без заявления о юридически подтверждённой подписи.",
+      "Мобильные формы диагностики/сметы/история; суммы в минимальных единицах KZT, серверный расчёт totals и валидация.",
+      "Тесты: неверная цена/количество, total calculation, tenant/role denial, version mismatch, expiry, repeated decision/idempotency, отказ, запрос уточнения, аудит подтверждающего действия."
+    ]
+  },
+  {
+    "id": "06",
+    "title": "Склад и финансовый учёт",
+    "min_acceptance_tests": 16,
+    "files": [
+      "docs/stages/06.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-06.test.js"
+    ],
+    "modules": [
+      "inventory",
+      "stock-movements",
+      "payments",
+      "reports"
+    ],
+    "criteria": [
+      "InventoryItem, Supplier, StockMovement, StockReservation, Payment, Refund; резерв/списание/освобождение/возврат/корректировка только транзакционно и с причиной.",
+      "Защита от отрицательного остатка и гонок (locking/atomic conditional writes), idempotency keys scoped tenant+operation с fingerprint payload и повторным результатом.",
+      "Работы/детали/скидки/аванс/частичная оплата/возвраты/долг, сохранённая себестоимость, выручка отдельно от поступлений и валовой прибыли. Decimal/integer, стабильная сериализация без float.",
+      "CASH/BANK_TRANSFER/KASPI_MANUAL/OTHER; никаких настоящих платежей или фиктивной Kaspi интеграции. UI склада/поставщиков/финансов, права, min stock alerts, реальный dashboard.",
+      "Тесты: две конкурентные резервации последней детали -> ровно один успех; повторное списание/оплата -> одна запись; idempotency payload conflict; rollback, отмена резерва, возврат, rounding, balance/debt/profit, права и tenant, неизменность истории."
+    ]
+  },
+  {
+    "id": "07",
+    "title": "PDF, QR и клиентский веб-портал",
+    "min_acceptance_tests": 10,
+    "files": [
+      "apps/customer-web/package.json",
+      "apps/customer-web/index.html",
+      "docs/documents.md",
+      "docs/stages/07.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-07.test.js"
+    ],
+    "modules": [
+      "documents",
+      "public"
+    ],
+    "criteria": [
+      "Document, PublicTrackingToken: случайные криптографические токены с hash-at-rest, scope/expiry/revoke; публичная страница React Web подключена к Express.",
+      "Портал показывает только модель/номер/публичный статус/историю/согласованную стоимость/срок/контакты мастерской; не внутренние заметки, полный телефон, email, токены сессий или приватные файлы.",
+      "Шесть PDF на сервере: приём, диагностика, смета, выполненные работы, выдача, гарантия. Встроенный лицензированный шрифт с ru/kk glyphs; цена/реквизиты/QR/места подтверждения.",
+      "Сотрудник сканирует QR в Expo Camera с обязательной авторизацией и tenant check. Customer QR использует отдельный scope. Не кодировать PII.",
+      "Подключить explicit approval action/challenge UI. Добавить rate limits, revoke ссылок, download ACL, Referrer-Policy/no-store для токенизированных страниц.",
+      "Тесты: %PDF и число страниц/извлечённый текст ru/kk, QR decode, чужой download, public allowlist, guessing/revocation/expiry/rate limit, approval challenge/replay, frontend build. Визуальный PDF review документировать отдельно, не подменять байтовой проверкой."
+    ]
+  },
+  {
+    "id": "08",
+    "title": "Уведомления и синхронизация",
+    "min_acceptance_tests": 12,
+    "files": [
+      "docs/notifications.md",
+      "docs/synchronization.md",
+      "docs/stages/08.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-08.test.js"
+    ],
+    "modules": [
+      "notifications"
+    ],
+    "criteria": [
+      "Notification и transactional outbox/delivery records: assignment/status/approval/deadline/low-stock, bounded retries/backoff и идемпотентный consumer.",
+      "Email только в локальный Mailpit; Expo Notifications adapter без настоящей отправки в этой автоматизации. Нет ключей -> явный unconfigured. WhatsApp только сформированная deep link, не отправка.",
+      "Socket.IO auth, room по подтверждённому tenant, запрет произвольной подписки/чужого room, проверка отзыва/истечения токена.",
+      "Reconnect -> REST resync + Query invalidation, дедупликация событий, сохранение состояния формы при ошибках/потере связи. Критические офлайн-записи не считать сохранёнными без ответа backend.",
+      "Тесты: чужая socket room, auth expiry/revoke, outbox rollback, retry ceiling, duplicate deliveries, email Mailpit receipt, no configured external push -> no false success, reconnect REST resync, stale cache и network failures."
+    ]
+  },
+  {
+    "id": "09",
+    "title": "Тестирование, оптимизация и безопасность",
+    "min_acceptance_tests": 12,
+    "files": [
+      "docs/SECURITY.md",
+      "docs/OPERATIONS.md",
+      "docs/PILOT_CHECKLIST.md",
+      ".github/workflows/ci.yml",
+      "docs/stages/09.md",
+      "docs/openapi.json",
+      "tests/acceptance/stage-09.test.js"
+    ],
+    "modules": [],
+    "criteria": [
+      "Весь регрессионный сценарий: owner+organization -> employee -> customer+device -> repair -> assignment -> diagnosis -> estimate+approval -> reserve+consume -> payment -> PDF -> tracking -> delivery; tenant isolation на всех ресурсах.",
+      "Security review: IDOR/RBAC, JWT refresh, abuse/rate-limit, input/file validation, logs/PII/secrets, CORS, headers, socket isolation, backup/recovery, public token safety.",
+      "Профилировать списки/поиск/SQL pagination и индексы, Query cache, image compression, render frequency, budget Android limitations. Все исправления подтверждать regression tests.",
+      "Проверить backup/restore только на отдельной одноразовой local database, без уничтожения dev/test данных. Проверка восстановления с реальными записями, schema constraints и документированным результатом.",
+      "CI GitHub Actions только локальный файл (не запускать remote): lint/unit/integration/acceptance/build. Аудит зависимостей с отчётом и обработкой недоступного registry без ложного success.",
+      "OPERATIONS: локальный старт, миграции, ENV и будущая VPS схема/backup/restore. PILOT_CHECKLIST: честно отделить выполненные automation checks от device/emulator/PDF visual/store/external delivery/production проверок. Android local preview только если инструменты доступны; никакого EAS upload, store submission или deployment."
+    ]
+  }
+]

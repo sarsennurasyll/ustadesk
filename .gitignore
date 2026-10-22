@@ -1,0 +1,30 @@
+# Local automation evidence may include source excerpts and test credentials.
+.codex-progress/runs/*
+!.codex-progress/runs/.gitkeep
+.codex-progress/automation-tests/*
+!.codex-progress/automation-tests/.gitkeep
+.codex-progress/stages/*.json
+!.codex-progress/stages/README.md
+.codex-progress/run.lock
+.codex-progress/STOP
+.codex-progress/LATEST
+.codex-progress/runtime.env
+.codex-progress/cache/
+.codex-progress/tmp/
+.codex-progress/builds/
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/.expo/
+**/dist/
+**/coverage/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Durable local Git publication journal, isolated indexes and redacted scans.
+.codex-progress/github/
+.codex-progress/tasks/*.json
+.codex-progress/migration-backup/

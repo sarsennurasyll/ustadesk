@@ -1,0 +1,125 @@
+# UstaDesk — журнал разработки
+
+## 2026-10-22 — подготовка автоматизации
+
+Созданы план из девяти этапов, постоянные инструкции, последовательный runner,
+локальная инфраструктура для будущих запусков и независимые проверки.
+Исходное описание сохранено в docs/PRODUCT_SPEC.md с названием UstaDesk.
+Разработка приложения не запускалась. Состояние всех девяти этапов: pending.
+
+Машинное состояние: `.codex-progress/stages/NN.json` (начальное состояние pending).
+Полная история: `.codex-progress/runs/<run-id>/`; проверка: `./auto-codex.sh status`.
+Записи ниже добавляет runner; незавершённый этап не считается выполненным.
+
+Проверка подготовки: `/bin/bash -n auto-codex.sh` и Python syntax — успешно;
+28 тестов автоматики — успешно (реальная модель и Docker не вызывались);
+Compose config — корректен, только loopback и собственные named volumes;
+dry-run из другой папки — успешно, все девять state файлов остались pending.
+Результаты: `.codex-progress/automation-tests/`. Приложение не реализовывалось.
+Перед реальным запуском: активировать Node LTS 24 и проверить Docker Desktop
+из обычного Terminal командой `./auto-codex.sh doctor`.
+
+
+## 2026-10-22 — интеграция GitHub
+
+Сохранены девять этапов, прежние независимые gates, Docker Compose и механизм
+возобновления. Добавлен scripts/automation/github_sync.py и обязательный gate
+verified -> commit -> push -> remote SHA confirmation -> completed.
+При ошибке публикации сохраняется sync_pending и локальный commit. Следующий run
+сначала восстанавливает Git-транзакцию до Docker/Codex; unique trailer обеспечивает
+восстановление после commit до записи journal и после push до completed state.
+Пользовательский index сохраняется; main/master, force push и merge запрещены.
+Добавлены проверки секретов, данных, артефактов и неопубликованной истории,
+Gitleaks с защищёнными правилами и редактированными диагностическими отчётами.
+
+Настроен локальный origin: https://github.com/sarsennurasyll/ustadesk.git .
+Текущая ветка: codex/ustadesk-development (unborn; этапы не запускались).
+Реальные commit/push в GitHub во время подготовки не выполнялись.
+
+Проверка: 54 теста автоматики (исходные 28 + новые сценарии) — успешно;
+Bash/Python syntax и dry-run из другой папки — успешно, девять state файлов
+остались pending. Git-тесты используют только временные локальные репозитории
+и bare mock remotes. Реальные gh/Gitleaks/model/production сервисы в тестах
+не вызываются; Gitleaks adapter замокан, встроенный scanner проверяет Git blobs.
+Результаты: .codex-progress/automation-tests/github-unittest.log и github-summary.json.
+
+На этом Mac отсутствуют gh и gitleaks. Для реальной публикации выполнить команды
+установки/входа из AUTOMATION_README.md и затем auto-codex.sh github-check.
+Токены в чат не требуются. Ночная разработка автоматически не запускалась.
+
+## 2026-10-22 — финальная детализация ночного runner
+
+Сохранены исходные 9 этапов, Pipeline supervision, ограниченные retries,
+GitHubSync transactions, workspace-write, независимые stage gates и Docker compose.
+Добавлен слой TaskPipeline: 36 функциональных подзадач (4 на этап), отдельный
+manifest/state/report, реальные task suites и зависимость от подтверждённой предыдущей
+задачи. Полный исходный verifier обязателен на каждой границе NN-04; между границами
+сохраняется накопленная регрессия. Критические dependency vulnerabilities с 09-02
+блокируются отдельным npm audit.
+
+После успешных gates — проверка неизменности исходников, Git diff и секретов,
+Conventional Commit с конкретным русским описанием, push разрешённой ветки и
+подтверждение SHA; лишь затем следующая задача. Тело содержит UstaDesk-Stage,
+UstaDesk-Task, UstaDesk-Transaction. Отсутствие реальных source changes блокирует
+пустой повторный task commit. Новые local state/backups исключены из публикации.
+
+Добавлена безопасная совместимость со старым форматом: резервная копия исходной
+записи, завершение старой pending публикации прежде разработки, импорт старого
+completed только по настоящим exit/test/evidence/remote proofs. Неоконченные файлы
+и отчёты используются повторно. При прерывании внутри задачи сохраняются изменения;
+при commit/push gap восстанавливается тот же SHA без дубликата. Повреждение старого
+отчёта completed задачи блокирует запуск без повторной разработки; повреждённый
+state не мешает безопасно освободить lock и сохранить сообщение ошибки. status показывает
+этап/задачу, completed/remaining, last run, SHA/push, причину и error.log.
+
+Проверки: 85 тестов автоматизации — успешно, включая старые сценарии, 36
+последовательных вызовов, миграцию, остановку/продолжение, полный stage gate,
+commit message/trailers и настоящие commit/push только на временные локальные bare
+mock remotes. Bash syntax и Python parsing — успешно. Dry-run всех 36 подзадач —
+успешно, проверена неизменность persisted state. Отчёты:
+`.codex-progress/automation-tests/subtasks-tests.log`, `subtasks-dry-run.log`,
+`subtasks-summary.json`. Реальные Codex exec, разработка, Docker и GitHub push
+при этой подготовке не запускались. Рабочее состояние приложения: 0/36, pending.
+
+Текущая локальная среда: gh/Gitleaks доступны; исправный Node v24.22.1 установлен
+в Homebrew node@24. В обычном PATH выбран неисправный старый Node 25 — точная
+команда запуска явно добавляет node@24/bin. Системные пакеты не изменялись.
+
+## 2026-10-22 — Agent Skills и постоянный контекст
+
+Проведён аудит Codex CLI 0.163.0, системных/пользовательских Skills, config,
+доступных plugins, плана и тестов. До настройки: 5 системных и 6 пользовательских
+Skills, project skills отсутствовали. Проверены актуальные официальные Build skills,
+Plugins и openai/plugins; deprecated openai/skills не использовался для установки.
+Изучены pinned source Expo, Superpowers и Codex Security; наборы не установлены
+из-за несовпадения scope/стека, дублирования runner или новых workflows/tools.
+
+Созданы восемь оригинальных instruction-only Skills в .agents/skills: context,
+architecture, backend, mobile, database, security, testing, performance; 3 условных
+references. Новых executables/hooks/MCP/dependencies в Skills нет. Сами инструкции,
+routing и реестр защищены runner; публикация допускает только reviewed skill files.
+Глобальные настройки, авторизация и permissions не изменялись.
+
+Task prompt выбирает 2–4 Skills по ID, передаёт явные имена/пути и компактный пакет
+продолжения. Тела всех навыков, весь план и старый чат в prompt не вставляются.
+Добавлены docs/DECISIONS.md, MODULE_MAP.md, DEVELOPMENT_CONTEXT.md, подготовлены
+прежние canonical docs/architecture.md и docs/api-contract.md с явным planned state.
+PROGRESS/state остаются единственным источником выполнения. Реестр аудита и источников:
+docs/SKILLS_REGISTRY.md. Команда просмотра: auto-codex.sh skills --task NN-MM.
+
+Проверки: 101/101 automation tests (сохранены все 85 прежних), Bash/Python syntax,
+dry-run всех 36 задач с неизменными states; actual CLI discovery 8/8 enabled,
+zero errors в двух независимых app-server процессах без thread/turn/model calls.
+Installed Gitleaks и built-in path/content scan — 0 findings. Hash comparison
+подтвердил неизменность Docker, manifest 9/36 и независимых app verifiers/probe.
+Результаты: .codex-progress/automation-tests/skills-summary.json и skills-unittest.log.
+
+Реальные model eval/разработка приложения, production и GitHub push не запускались.
+Поведение модели со Skills будет оцениваться при будущем разрешённом run;
+локальные проверки доказывают формат, routing, discovery и сохранность контекста.
+Новые codex exec увидят Skills; если текущий desktop selector не обновится, достаточно
+новой сессии или перезапуска Codex. Приложение по-прежнему 0/36, pending.
+
+- 2026-10-22T22:53:24+05:00 — этап 01-01: **running**. Attempt 1/3 Run: `20261022-225305-878ab013`.
+
+- 2026-10-22T22:57:08+05:00 — этап 01-01: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261022-225305-878ab013`.

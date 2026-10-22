@@ -1,0 +1,18 @@
+# UstaDesk — принятые технические решения
+
+Эти решения приняты для будущей реализации; отметки о выполнении принадлежат runner.
+
+| ID | Решение | Причина / альтернатива | Следствие |
+|---|---|---|---|
+| ADR-001 | React Native + Expo + JavaScript/JSX | Выбор пользователя; TypeScript и отдельный native stack не выбраны | Следовать установленному SDK, сохранять Android export и честные device limitations |
+| ADR-002 | Express + PostgreSQL + Prisma, модульный monorepo | Выбор пользователя; BaaS/Appwrite не используются | API владеет policy и бизнес-операциями, PostgreSQL — истина |
+| ADR-003 | Tenant scope через membership и серверные policies | Один клиентский organizationId не доказывает доступ | Проверять вложенные связи, публичные capabilities и socket rooms |
+| ADR-004 | Ledger и atomic/idempotent операции для денег/склада | Перезапись остатков/платежей теряет историю и создаёт гонки | Уникальные ключи, транзакции, отдельные refunds, реальные concurrency tests |
+| ADR-005 | 9 этапов / 36 задач; runner владеет commit/push/state | Независимые ephemeral sessions и восстановление после сбоев | Skills дают процедуры, не заменяют gates или GitHubSync |
+| ADR-006 | Восемь локальных instruction-only Skills, выбор 2–4 | Широкие bundles дублируют runner или предлагают другой стек/внешние действия | Нет plugin install/hooks/MCP, обновление после review локальных файлов |
+| ADR-007 (accepted) | npm workspaces, Node 24 LTS, ESM; shared Zod без backend imports | Единый lockfile и проверяемые contracts; отдельные репозитории/дубли схем увеличивают рассогласование | apps/mobile, apps/customer-web и services/api зависят от shared; только API авторизует и выполняет транзакции; manifests не означают работающие приложения |
+
+Для нового решения добавлять короткую запись: ID, статус accepted/superseded,
+причина, реальная альтернатива, затронутые модули/контракт и последствия. Не вести
+историю обсуждений. Изменение принятого решения требует технического основания и
+проверки зависимостей в рамках текущей задачи.

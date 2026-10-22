@@ -1,0 +1,3 @@
+title = "UstaDesk mandatory default secret rules"
+[extend]
+useDefault = true

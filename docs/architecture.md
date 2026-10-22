@@ -1,0 +1,40 @@
+# UstaDesk — архитектура
+
+Статус: npm workspaces и shared validation реализованы; приложения пока представлены
+только package manifests. Сервер, БД и UI ещё не реализованы. Наличие
+этого документа не означает прохождение этапа 01. Подробные критерии принадлежат
+IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
+
+- apps/mobile: React Native + Expo Router, JavaScript/JSX; Query для server state,
+  Zustand для локального UI, RHF/Zod, общий API client и SecureStore.
+- apps/customer-web: React Web/Vite, только клиентские capability-ссылки и разрешённые поля.
+- services/api: Node LTS + Express; module routes/controllers/services/policies/schemas.
+  Domain service владеет бизнес-инвариантом и транзакцией, policy — проверкой доступа.
+- services/api/prisma: PostgreSQL schema и новая additive migration для каждого изменения.
+- packages/shared: публичные Zod contracts/enums и ru/kk/en, без server secrets/Prisma client в UI.
+- infrastructure: локальная конфигурация; сервисы runner — отдельные localhost dev/test
+  PostgreSQL, S3/MinIO и Mailpit с сохраняемыми volumes.
+
+Поток записи: mobile/portal → API validation → подтверждённый tenant/role → owning
+service → PostgreSQL transaction (state + ledger/audit/outbox) → ответ и локальный
+worker/event. Клиентский cache и Socket.IO не являются источником истины.
+
+Транзакционные границы склада/денег/статусов описаны в исходном плане; суммы — KZT
+minor units или точный Decimal. Tracking не равен разрешению согласовать смету.
+
+Карта владельцев: [MODULE_MAP.md](MODULE_MAP.md). Принятые решения:
+[DECISIONS.md](DECISIONS.md). Стабильные API: [api-contract.md](api-contract.md).
+Обновлять только изменившиеся границы после реализации; планируемое отличать от фактического.
+
+Основание 01-01: Node 24 LTS (`.nvmrc`, engines), ESM JavaScript, ESLint flat config,
+Vitest для unit/integration/tasks/acceptance. Shared экспортирует Zod-схемы UUID,
+ролей, локали, pagination и неотрицательных безопасных целых minor units KZT.
+Это валидация формы данных, не реализация RBAC. Зависимости направлены от
+apps/services к shared; shared не импортирует приложения, Prisma или secrets.
+Модульные routes → controller → policy/service → Prisma остаются целевой структурой.
+Сервис владеет транзакцией и audit/outbox; worker отправляет события после commit.
+Модульные владельцы: identity — membership/session; CRM — customer/device;
+repairs — lifecycle/assignment; estimates — version/approval; inventory — stock ledger;
+payments — money ledger; public/documents — capabilities/allowlist;
+notifications — outbox/delivery. Подробности ограничений: [invariants.md](invariants.md),
+планируемые связи: [erd.md](erd.md). Общие API-клиенты и endpoints добавляются позже.

@@ -1,0 +1,49 @@
+# UstaDesk — целевая ERD
+
+Это модель для последующих additive migrations, а не существующая Prisma schema.
+Tenant-owned сущности имеют organizationId, timestamps и составной ключ
+(organizationId, id); дочерние FK включают organizationId. User — глобальная identity.
+
+```mermaid
+erDiagram
+  User ||--o{ OrganizationMember : joins
+  Organization ||--o{ OrganizationMember : has
+  User ||--o{ Session : authenticates
+  User ||--o{ PasswordResetToken : recovers
+  Organization ||--o{ Invitation : invites
+  Organization ||--|| OrganizationSettings : configures
+  Organization ||--o{ Customer : owns
+  Customer ||--o{ Device : owns
+  Customer ||--o{ RepairOrder : requests
+  Device ||--o{ RepairOrder : repairs
+  OrganizationMember ||--o{ RepairOrder : assigned
+  RepairOrder ||--o{ RepairStatusHistory : transitions
+  RepairOrder ||--o{ Diagnostic : diagnoses
+  RepairOrder ||--o{ Estimate : versions
+  Estimate ||--|{ EstimateItem : contains
+  Estimate ||--o{ CustomerApproval : decisions
+  RepairOrder ||--o{ RepairWork : performs
+  Organization ||--o{ InventoryItem : stocks
+  Supplier ||--o{ StockMovement : supplies
+  InventoryItem ||--o{ StockMovement : ledger
+  InventoryItem ||--o{ StockReservation : reserves
+  RepairOrder ||--o{ StockReservation : requires
+  RepairOrder ||--o{ Payment : receives
+  Payment ||--o{ Refund : reverses
+  RepairOrder ||--o{ Attachment : photos
+  RepairOrder ||--o{ Document : documents
+  RepairOrder ||--o{ PublicTrackingToken : exposes
+  Organization ||--o{ Notification : outbox
+  Organization ||--o{ AuditLog : audits
+```
+
+Organization scope также обязателен для Supplier и всех бизнес-потомков на диаграмме.
+OrganizationMember: unique(organizationId, userId); назначение мастера проверяет
+активное membership того же tenant. Device.customerId и RepairOrder.customerId/deviceId
+не могут связывать разных клиентов/организации. Номер заказа unique(organizationId, number).
+Estimate version unique(repairOrderId, version); approval привязан к конкретной версии.
+StockReservation связывает item и order одного tenant. Payment/refund, stock movements,
+status history и audit сохраняются; каскадное удаление истории запрещено.
+Session/reset/invitation/public tokens хранят digest, expiry и revoke/used state.
+Индексы: tenant + фильтры/порядок списков; ledger tenant + resource + createdAt;
+idempotency unique(organizationId, operation, key) с fingerprint и сохранённым результатом.
