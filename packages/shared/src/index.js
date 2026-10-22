@@ -1,4 +1,11 @@
 import { z } from 'zod';
+export const deviceCreateSchema = z.object({
+ customerId: z.uuid(),
+ type: z.string().trim().min(1).max(100),
+ manufacturer: z.string().trim().min(1).max(200),
+ model: z.string().trim().min(1).max(200),
+ serialNumber: z.string().trim().min(1).max(200).nullable().optional(),
+}).strict();
 export const healthResponseSchema = z.object({ status: z.literal('ok'), database: z.literal('ok') }).strict();
 export const foundationErrorCodeSchema = z.enum(['DATABASE_UNAVAILABLE', 'NOT_FOUND', 'INVALID_JSON', 'PAYLOAD_TOO_LARGE', 'INTERNAL_ERROR']);
 export const apiErrorSchema = z.object({ error: z.object({ code: z.string().min(1), message: z.string().min(1) }).strict() }).strict();
@@ -61,4 +68,10 @@ export const customerListSchema = sessionListSchema.extend({
  sortBy: z.enum(['name', 'createdAt', 'updatedAt']).default('name'),
  sortOrder: z.enum(['asc', 'desc']).default('asc'),
  archived: z.enum(['false', 'true', 'all']).default('false'),
+}).strict();
+
+export const deviceUpdateSchema = deviceCreateSchema.partial().refine(value => Object.keys(value).length > 0);
+export const deviceListSchema = customerListSchema.extend({
+ customerId: organizationIdSchema.optional(),
+ sortBy: z.enum(['model', 'createdAt', 'updatedAt']).default('model'),
 }).strict();

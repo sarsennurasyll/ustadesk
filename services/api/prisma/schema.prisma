@@ -6,6 +6,7 @@ datasource db {
   url = env("DATABASE_URL")
 }
 model Organization {
+ devices Device[]
   customers Customer[]
   id String @id @default(uuid()) @db.Uuid
   members OrganizationMember[]
@@ -17,6 +18,7 @@ model Organization {
 }
 
 model Customer {
+ devices Device[]
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -116,4 +118,24 @@ model Invitation {
  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
  createdBy OrganizationMember @relation(fields: [createdById, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@index([organizationId, createdAt])
+}
+
+model Device {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ customerId String @db.Uuid
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+ customer Customer @relation(fields: [customerId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ type String @db.VarChar(100)
+ manufacturer String @db.VarChar(200)
+ model String @db.VarChar(200)
+ serialNumber String? @db.VarChar(200)
+ archivedAt DateTime? @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ @@unique([id, organizationId])
+ @@index([organizationId, customerId])
+ @@index([organizationId, archivedAt, model, id])
+ @@index([organizationId, createdAt, id])
+ @@index([organizationId, updatedAt, id])
 }

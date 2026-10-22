@@ -42,4 +42,4 @@ PATH может выбирать старый неисправный Node. CLI 0
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
 или перечень всех выполненных задач. После задачи менять только затронутые сведения.
 
-CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices и mobile CRM UI пока планируются.
+CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM UI и история обращений пока планируются.

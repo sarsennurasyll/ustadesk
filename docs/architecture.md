@@ -63,4 +63,4 @@ Invitation и OrganizationSettings реализованы; composite creator FK 
 Organization lock сериализует owner mutations/accept; User lock — session switch.
 См. ADR-010/011/012, docs/auth.md и docs/stages/02.md.
 
-CRM customers: modules/customers routes/shared Zod → service → Prisma Customer. Scope из auth membership, OWNER/ADMINISTRATOR. Tenant writes сериализуются row lock Organization для duplicate warnings; списки читаются в RepeatableRead. Devices и mobile CRM UI пока планируются.
+CRM customers: modules/customers routes/shared Zod → service → Prisma Customer. Scope из auth membership, OWNER/ADMINISTRATOR. Tenant writes сериализуются row lock Organization для duplicate warnings; списки читаются в RepeatableRead. Devices: modules/devices routes/shared Zod → service → Prisma Device; composite customerId/organizationId FK. Общий Organization lock сериализует связь с архивированием Customer. Mobile CRM UI пока планируется.
