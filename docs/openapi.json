@@ -1648,7 +1648,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "OWNER/ADMINISTRATOR only; TECHNICIAN 403. Membership tenant. Foreign IDs 404. DELETE archives idempotently. Archived PATCH 409. POST creates each time. Duplicate phone warnings include archives; no merge.",
+        "description": "OWNER/ADMINISTRATOR only; TECHNICIAN 403. Membership tenant. Foreign IDs 404. DELETE archives idempotently. Archived PATCH 409. POST creates each time. Duplicate phone warnings include archives; no merge. Mobile CRM consumes search, page/pageSize and archived filters; warnings are displayed after confirmed saves.",
         "responses": {
           "200": {
             "description": "Success",

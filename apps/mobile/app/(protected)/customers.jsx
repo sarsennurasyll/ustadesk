@@ -1,1 +1,1 @@
-export { ShellScreen as default } from '../../src/ui/kit.jsx';
+export { default } from '../../src/crm/screen.jsx';
