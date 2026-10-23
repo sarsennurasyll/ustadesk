@@ -88,4 +88,7 @@ Inventory catalog/suppliers are implemented in modules/inventory; stock-movement
 owns append-only receipt/adjustment and exact carrying value. Both stock balance
 and idempotent ledger receipt commit under Organization row lock (ADR-022).
 Mobile src/inventory/screen.jsx consumes shared schemas and tenant Query keys.
-Reservations, payments and financial reports remain planned.
+Reservation operations belong to modules/inventory/reservations.js; shared tenant
+stock lock followed by repair lock, atomic balance/reservation/operation/audit.
+Closing repairs requires explicit release/consume of outstanding reservations.
+Mobile src/repairs/parts.jsx owns selection and retry. Payments/reports remain planned.

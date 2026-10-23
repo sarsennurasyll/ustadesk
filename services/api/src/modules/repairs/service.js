@@ -81,6 +81,7 @@ export function createRepairService(prisma, secret) {
   async transition(header, id, input) {
    return locked(header, id, async (tx, { organizationId, actorId, role, order }) => {
     const rollback = validateTransition(order.status, input, role);
+    if (closed.includes(input.status) && await tx.stockReservation.count({ where: { organizationId, repairOrderId: id, status: 'RESERVED' } })) throw new AuthError(409, 'ACTIVE_RESERVATIONS', 'Release or consume parts before closing');
     const history = await tx.repairStatusHistory.create({ data: { organizationId, repairOrderId: id, actorId, fromStatus: order.status, toStatus: input.status, comment: input.comment, reason: input.reason } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: id, actorId, action: 'STATUS_CHANGED', details: { historyId: history.id, from: order.status, to: input.status, rollback, reason: input.reason ?? null } } });
     return repairView(await tx.repairOrder.update({ where: { id }, data: { status: input.status } }));

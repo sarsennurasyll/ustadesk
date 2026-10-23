@@ -273,3 +273,13 @@ Installed Gitleaks и built-in path/content scan — 0 findings. Hash comparison
 - 2026-10-23T16:01:01+05:00 — этап 06-01: **running**. Attempt 1/3 Run: `20261023-153343-269dc78f`.
 
 - 2026-10-23T16:11:13+05:00 — этап 06-01: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261023-153343-269dc78f`.
+
+- 2026-10-23T16:11:30+05:00 — этап 06-01: **completed**. Local gates passed; exact stage commit confirmed on GitHub. Run: `20261023-153343-269dc78f`.
+
+- 2026-10-23T16:11:30+05:00 — этап 06-02: **running**. Attempt 1/3 Run: `20261023-153343-269dc78f`.
+
+- 2026-10-23T16:18:09+05:00 — этап 06-02: **blocked**. Codex exit 1; permanent error. See codex.log. Run: `20261023-153343-269dc78f`.
+
+- 2026-10-23T19:21:35+05:00 — этап 06-02: **running**. Attempt 1/3 Run: `20261023-192023-180125a8`.
+
+- 2026-10-23T19:25:04+05:00 — этап 06-02: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261023-192023-180125a8`.

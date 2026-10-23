@@ -80,4 +80,7 @@ Estimate → RepairOrder/OrganizationMember via composite tenant FK; unique repa
 06-01 implemented: Supplier → InventoryItem uses composite tenant FK; StockMovement
 → InventoryItem/OrganizationMember composite tenant FK, unique tenant requestKey.
 InventoryItem stores nonnegative quantity/stockValueMinor with DB CHECK bounds.
-Reservations and financial entities on the target ERD remain planned.
+StockReservation → InventoryItem/RepairOrder and ReservationOperation → reservation/actor
+use composite tenant FK (migration 202610230013_reservations). InventoryItem reservedQuantity
+is constrained to [0,quantity]; operations retain exact consumed valueDeltaMinor.
+Financial entities on the target ERD remain planned.

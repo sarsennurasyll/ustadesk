@@ -22,7 +22,7 @@ export function createStockService(prisma, secret) {
     const item = await tx.inventoryItem.findFirst({ where: { id: input.inventoryItemId, organizationId } });
     if (!item) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
     const quantity = item.quantity + input.quantity;
-    if (quantity < 0) throw new AuthError(409, 'INSUFFICIENT_STOCK', 'Insufficient stock');
+    if (quantity < item.reservedQuantity) throw new AuthError(409, 'INSUFFICIENT_STOCK', 'Insufficient available stock');
     if (quantity > 1000000) throw new AuthError(409, 'STOCK_LIMIT', 'Stock limit exceeded');
     const unitCostMinor = input.unitCostMinor ?? item.purchasePriceMinor.toFixed(0);
     const delta = movementValue(item.stockValueMinor.toFixed(0), item.quantity, input.quantity, unitCostMinor);

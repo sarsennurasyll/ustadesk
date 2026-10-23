@@ -4829,7 +4829,7 @@
     "/api/v1/stock-movements": {
       "post": {
         "summary": "Append receipt or reasoned adjustment",
-        "description": "OWNER/ADMINISTRATOR only. Tenant-wide stock-operation key. Same normalized payload and actor returns original 201 receipt, changed payload returns 409. Transaction locks Organization and atomically writes balance plus immutable API ledger. Positive delta uses unitCostMinor or catalog purchasePriceMinor; negative adjustment removes floor(totalValue * removedQuantity / onHand) tiyn, with remainder retained until last unit. Negative movement unitCostMinor is the catalog reference price; valueDeltaMinor is authoritative. No edit/delete endpoints; corrections append a new movement. reservedQuantity is zero until reservations are implemented in 06-02.",
+        "description": "OWNER/ADMINISTRATOR only. Tenant-wide stock-operation key. Same normalized payload and actor returns original 201 receipt, changed payload returns 409. Transaction locks Organization and atomically writes balance plus immutable API ledger. Positive delta uses unitCostMinor or catalog purchasePriceMinor; negative adjustment removes floor(totalValue * removedQuantity / onHand) tiyn, with remainder retained until last unit. Negative movement unitCostMinor is the catalog reference price; valueDeltaMinor is authoritative. No edit/delete endpoints; corrections append a new movement. Negative adjustments cannot reduce quantity below reservedQuantity; reservation operations use the same Organization lock.",
         "security": [
           {
             "bearerAuth": []
@@ -5001,6 +5001,304 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/inventory/{id}/reservations": {
+      "post": {
+        "summary": "Transactional reservation operation, tenant admin or assigned technician",
+        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Original operation receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReservationOperation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INSUFFICIENT_STOCK / IDEMPOTENCY_CONFLICT / REPAIR_CLOSED / RESERVATION_CLOSED"
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{id}/consume": {
+      "post": {
+        "summary": "Transactional reservation operation, tenant admin or assigned technician",
+        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Original operation receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReservationOperation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INSUFFICIENT_STOCK / IDEMPOTENCY_CONFLICT / REPAIR_CLOSED / RESERVATION_CLOSED"
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{id}/release": {
+      "post": {
+        "summary": "Transactional reservation operation, tenant admin or assigned technician",
+        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Original operation receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReservationOperation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INSUFFICIENT_STOCK / IDEMPOTENCY_CONFLICT / REPAIR_CLOSED / RESERVATION_CLOSED"
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{id}/reservations": {
+      "get": {
+        "summary": "Reservation history, tenant admin or assigned technician",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "data.items StockReservation[], data.pagination page/pageSize/total",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/StockReservation"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
       }
     }
   },
@@ -7439,7 +7737,8 @@
           "reservedQuantity": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Active reserved quantity; availableQuantity = quantity - reservedQuantity"
           },
           "availableQuantity": {
             "type": "integer",
@@ -7601,6 +7900,143 @@
           "fingerprint",
           "createdAt"
         ]
+      },
+      "ReservationCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repairOrderId",
+          "quantity"
+        ],
+        "properties": {
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "default": "Repair parts reservation"
+          }
+        }
+      },
+      "ReservationAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      },
+      "ReservationOperation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "RESERVE",
+              "CONSUME",
+              "RELEASE"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestKey": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "valueDeltaMinor": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "StockReservation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inventoryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RESERVED",
+              "CONSUMED",
+              "RELEASED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationOperation"
+            }
+          },
+          "item": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              }
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

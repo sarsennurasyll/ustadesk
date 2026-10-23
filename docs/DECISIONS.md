@@ -151,3 +151,17 @@ Carrying value is integer tiyn, positive deltas at supplied/reference purchase c
 negative adjustment allocates floor(value × quantity / onHand), preserving exact
 remaining value and removing all residual tiyn on the final unit. No floating
 average is persisted. Future reservations must reuse this serialization boundary.
+# ADR-023 — Резерв на заказ и явное завершение
+
+StockReservation хранит количество и RESERVED/CONSUMED/RELEASED. Отдельный
+ReservationOperation — append-only API receipt с причиной, actor, tenant key,
+fingerprint и точной дельтой себестоимости. Баланс, операция и audit атомарны.
+Organization lock общий со stock-movements, затем RepairOrder lock для исключения
+гонки закрытия/резерва. Вместо скрытого автоматического освобождения закрытие
+заказа возвращает ACTIVE_RESERVATIONS до явного release/consume; уже списанное
+не возвращается на склад отменой. Это сохраняет осознанный учёт фактического расхода.
+Assigned TECHNICIAN может работать со своими заказами; admin — со всеми tenant orders.
+Отрицательные корректировки ограничены available. Consume использует прежнее
+правило carrying value и хранит фактическую стоимость в ReservationOperation.
+Reserve возвращает operation с reservationId, replay возвращает исходный receipt,
+даже после завершения резерва; ключ scoped tenant+reservation operations.

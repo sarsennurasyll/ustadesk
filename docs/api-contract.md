@@ -116,4 +116,18 @@ RECEIPT positive, ADJUSTMENT signed nonzero delta, reason required. Idempotency-
 required, tenant stock scope + actor/payload fingerprint: original 201 or changed
 payload 409. Decimal money serializes as integer tiyn strings; stockValueMinor and
 valueDeltaMinor are authoritative, proportional negative rounding per ADR-022.
-No mutation/deletion of past movements. Reservations and payments are future tasks.
+No mutation/deletion of past movements. Reservation contracts follow below; payments remain planned.
+# Reservations (06-02)
+
+POST /inventory/{id}/reservations {repairOrderId,quantity,reason?}; POST
+/reservations/{id}/consume|release {reason}; обязательный Idempotency-Key, 201 data
+ReservationOperation с reservationId. Default reserve reason: Repair parts reservation.
+GET /repairs/{id}/reservations — bounded items/pagination, текущий status и operations.
+OWNER/ADMINISTRATOR или assigned TECHNICIAN; foreign/unassigned 404. Все write
+keys scoped tenant+reservation operation; same actor/action/id/body replay original
+receipt, changed payload 409 IDEMPOTENCY_CONFLICT. Повтор завершения с новым key
+409 RESERVATION_CLOSED. Reserve/consume closed order 409 REPAIR_CLOSED.
+Закрытие заказа с RESERVED возвращает 409 ACTIVE_RESERVATIONS, явное release
+с причиной разрешает отмену. Quantity = physical; availableQuantity = quantity -
+reservedQuantity. Consume cost хранится в ReservationOperation.valueDeltaMinor,
+receipt/adjustment cost — в StockMovement. OpenAPI содержит точные схемы.

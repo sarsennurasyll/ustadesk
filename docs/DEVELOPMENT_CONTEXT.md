@@ -73,5 +73,8 @@ Mobile diagnostic/estimate flow: src/repairs/estimate-workflow.jsx composes real
 Inventory/suppliers and receipt/adjustment: modules/inventory + stock-movements,
 mobile src/inventory/screen.jsx; migration 202610230012_inventory. Organization lock,
 required Idempotency-Key, Decimal strings/BigInt carrying value, append-only API,
-composite tenant FK/checks. ADR-022; docs/stages/06.md. Reservations not implemented:
-reservedQuantity=0 until 06-02; future stock writers must share the tenant lock.
+composite tenant FK/checks. ADR-022/023; docs/stages/06.md. Reservations implemented
+in inventory/reservations.js, migration 202610230013_reservations: tenant lock then
+repair lock; reserve/consume/release + operation/audit atomic. Closing orders rejects
+active reservations; explicit release/consume required. Mobile repairs/parts.jsx.
+All stock writers must share the tenant lock and respect reservedQuantity.

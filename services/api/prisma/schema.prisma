@@ -78,6 +78,7 @@ model User {
 }
 model OrganizationMember {
  stockMovements StockMovement[]
+ reservationOperations ReservationOperation[]
  approvals CustomerApproval[]
  estimates Estimate[]
  diagnostics Diagnostic[]
@@ -185,6 +186,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ reservations StockReservation[]
  approvals CustomerApproval[]
  estimates Estimate[]
  diagnostics Diagnostic[]
@@ -364,9 +366,40 @@ model InventoryItem {
  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
  supplier Supplier? @relation(fields: [supplierId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  movements StockMovement[]
+ reservations StockReservation[]
+ reservedQuantity Int @default(0)
  @@unique([id, organizationId])
  @@unique([organizationId, sku])
  @@index([organizationId, name, id])
+}
+model StockReservation {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ inventoryItemId String @db.Uuid
+ repairOrderId String @db.Uuid
+ quantity Int
+ status String @default("RESERVED") @db.VarChar(20)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ item InventoryItem @relation(fields: [inventoryItemId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ operations ReservationOperation[]
+ @@unique([id, organizationId])
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+model ReservationOperation {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ reservationId String @db.Uuid
+ actorId String @db.Uuid
+ action String @db.VarChar(20)
+ reason String @db.VarChar(1000)
+ requestKey String @db.VarChar(128)
+ fingerprint String @db.VarChar(64)
+ valueDeltaMinor Decimal @default(0) @db.Decimal(16,0)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ reservation StockReservation @relation(fields: [reservationId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestKey])
 }
 model StockMovement {
  id String @id @default(uuid()) @db.Uuid

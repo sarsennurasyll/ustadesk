@@ -7,7 +7,7 @@ export function inventoryAccess(prisma, secret) {
   return { organizationId: identity.organization.id, actorId: identity.membership.id };
  };
 }
-export const stockView = row => ({ ...row, reservedQuantity: 0, availableQuantity: row.quantity });
+export const stockView = row => ({ ...row, availableQuantity: row.quantity - row.reservedQuantity });
 export function createInventoryService(prisma, secret) {
  const access = inventoryAccess(prisma, secret);
  return {

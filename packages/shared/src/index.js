@@ -132,3 +132,6 @@ export const stockMovementSchema = z.object({
 }).strict().refine(value => value.type !== 'RECEIPT' || value.quantity > 0, { path: ['quantity'], message: 'Receipt must be positive' }).refine(value => value.quantity > 0 || value.unitCostMinor === undefined, { path: ['unitCostMinor'], message: 'Negative adjustments use stored valuation' });
 export const stockHistorySchema = sessionListSchema.extend({ inventoryItemId: z.uuid() });
 export const idempotencyKeySchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+
+export const reservationCreateSchema = z.object({ repairOrderId: z.uuid(), quantity: z.number().int().min(1).max(1000000), reason: z.string().trim().min(1).max(1000).default('Repair parts reservation') }).strict();
+export const reservationActionSchema = z.object({ reason: z.string().trim().min(1).max(1000) }).strict();
