@@ -5,7 +5,7 @@ Foundation wire schemas принадлежат shared; общий Axios client �
 API сериализует health через общую Zod schema; политика доступа остаётся в API.
 
 Статус: npm workspaces, shared validation, Express/PostgreSQL foundation и мобильный
-Expo Router каркас реализованы; customer-web пока manifest. Наличие
+Expo Router каркас реализованы; customer-web — React/Vite tracking portal. Наличие
 этого документа не означает прохождение этапа 01. Подробные критерии принадлежат
 IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
 
@@ -32,7 +32,9 @@ minor units или точный Decimal. Tracking не равен разреше
 Реализованный modules/public выдаёт scoped random tracking capability с hash-at-rest,
 expiry/revoke и PostgreSQL IP limiter; публичный select не читает CRM PII/финансы.
 Административные мутации проверяют live membership tenant и пишут audit атомарно.
-ADR-026; portal UI и documents остаются планируемыми.
+ADR-026/028; portal UI читает отдельный /portal endpoint с latest estimate и opt-in
+Attachment/Document. Public service владеет live capability file proxy и admin
+publication/audit. Storage URLs не выдаются; default private, ADR-027 documents.
 
 Карта владельцев: [MODULE_MAP.md](MODULE_MAP.md). Принятые решения:
 [DECISIONS.md](DECISIONS.md). Стабильные API: [api-contract.md](api-contract.md).

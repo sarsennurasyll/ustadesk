@@ -11,7 +11,7 @@ Express, PostgreSQL/Prisma; React Web/Vite для клиентского пор�
 Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreSQL, реальный GET /health, Organization/User/OrganizationMember/Session migrations,
 Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile: Expo Router 55,
 пять вкладок, UI kit/light/dark, ru/kk/en (ru default), Axios health и Query.
-Подробности и локальные API адреса: docs/navigation.md. Portal пока manifest;
+Подробности и локальные API адреса: docs/navigation.md. Portal: docs/customer-portal.md;
 identity API register/login/me, refresh rotation/reuse, session list/revoke/logout и
 password recovery и membership switch реализованы в modules/auth; settings/members/
 one-use Mailpit invitations — modules/organizations, employee queries/mutations —
@@ -96,7 +96,10 @@ Reconciliation compares physical/value/active reserves to journals without write
 Tracking: modules/public, PublicTrackingToken migration 202610230015_tracking;
 admin tenant issue/revoke, random 32-byte hash-at-rest capability, 1–30d scope,
 PostgreSQL IP limiter. Public allowlist only number/status/device; ADR-026.
-Portal UI/customer QR remain planned; URL is relative /tracking/{token}.
+Portal UI/customer QR implemented in apps/customer-web; relative /tracking/{token}.
+Separate /public/tracking/{token}/portal adds latest estimate and opt-in files;
+Attachment/Document customerVisible defaults false, admin tenant publication/audit,
+live capability byte proxy (no S3 URLs), migration 202610230017; ADR-028.
 Documents: modules/documents, six PDF types/ru-kk-en embedded Noto Sans;
 Document migration 202610230016_documents, RepeatableRead immutable API snapshot,
 private S3 bytes+SHA-256 and live admin tenant download, optional requestId retry.

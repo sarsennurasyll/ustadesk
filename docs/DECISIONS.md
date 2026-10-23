@@ -245,3 +245,20 @@ metadata+audit под tenant lock. Concurrent requestId winner возвраща�
 лишний объект удаляется, как и при откате DB. Crash orphan возможен только в
 private storage; GC пока отсутствует. Snapshot неизменяем через API, системный
 администратор БД остаётся доверенной границей; DB-level trigger не добавляется.
+
+## ADR-028 — read-only portal и явная публикация файлов
+
+Причина: TRACKING_READ должен показывать смету и разрешённые файлы, сохраняя
+прежнюю минимальную tracking проекцию для её callers/probes. Новый `/portal`
+расширяет owning public module; React/Vite не импортирует серверные зависимости.
+Альтернатива — выдавать S3 presigned URLs: они оставляют окно доступа после revoke.
+Выбран byte proxy с live token/scope/expiry/revoke и nested tenant/order opt-in
+на каждый запрос; PDF SHA-256 проверяется, storage keys/URL не возвращаются.
+
+Attachment/Document customerVisible default false. Только tenant admin явно
+публикует/скрывает файл, атомарно с audit. Это разрешение на полный PDF snapshot,
+который может содержать имя клиента; приватные файлы никогда не публикуются сами.
+Последствие: proxy увеличивает API bandwidth, но revoke действует на новые запросы.
+Полученные байты отозвать нельзя. Latest estimate явно помечена proposed/approved;
+просмотр не предоставляет APPROVAL capability и не пишет решения. Customer QR
+содержит только random tracking URL. Staff scanner/approval UI не входят в 07-03.

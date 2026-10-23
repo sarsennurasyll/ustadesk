@@ -6506,6 +6506,159 @@
           }
         }
       }
+    },
+    "/public/tracking/{token}/portal": {
+      "get": {
+        "summary": "Read-only customer portal projection; never consents",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public allowlist; no-store/no-referrer. estimate: null or latest version, integer tiyn strings, approved boolean and public items. photos: [{id}], documents: [{id,type,locale}]. Existing orderNumber/status/device projection unchanged."
+          },
+          "404": {
+            "description": "Invalid, expired, revoked, wrong scope or unshared file"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/public/tracking/{token}/portal/{kind}/{fileId}": {
+      "get": {
+        "summary": "Download explicitly shared file with live capability check, no storage URL",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "photos",
+                "documents"
+              ]
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG or PDF bytes, no-store/no-referrer/nosniff; PDF attachment and SHA-256 integrity check"
+          },
+          "404": {
+            "description": "Invalid, expired, revoked, wrong scope or unshared file"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/repairs/{id}/portal-files/{kind}/{fileId}": {
+      "patch": {
+        "summary": "OWNER/ADMINISTRATOR opt-in publication or unpublication, tenant/nested file check and atomic audit. Full PDF contents become visible to capability holder.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "photos",
+                "documents"
+              ]
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "visible"
+                ],
+                "properties": {
+                  "visible": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "data {id,visible}"
+          },
+          "400": {
+            "description": "Invalid body"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role forbidden"
+          },
+          "404": {
+            "description": "Foreign or missing repair/file"
+          }
+        }
+      }
     }
   },
   "components": {

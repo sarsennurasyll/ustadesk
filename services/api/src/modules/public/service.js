@@ -1,5 +1,6 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
+import { createStorage } from '../attachments/storage.js';
 const hash = token => createHash('sha256').update(token).digest('hex');
 const missing = () => { throw new AuthError(404, 'NOT_FOUND', 'Resource not found'); };
 export function createTrackingService(prisma, secret) {
@@ -29,6 +30,33 @@ export function createTrackingService(prisma, secret) {
     const changed = await tx.publicTrackingToken.updateMany({ where: { id: row.id, revokedAt: null }, data: { revokedAt: new Date() } });
     if (changed.count) await tx.auditLog.create({ data: { organizationId, repairOrderId, actorId, action: 'TRACKING_REVOKED', details: { trackingId: row.id } } });
    });
+  },
+  async publish(header, repairOrderId, kind, id, visible) {
+   const { organizationId, actorId } = await access(header, repairOrderId);
+   return prisma.$transaction(async tx => {
+    const model = kind === 'photos' ? tx.attachment : tx.document;
+    const changed = await model.updateMany({ where: { id, organizationId, repairOrderId, ...(kind === 'photos' ? { revokedAt: null } : {}) }, data: { customerVisible: visible } });
+    if (!changed.count) missing();
+    await tx.auditLog.create({ data: { organizationId, repairOrderId, actorId, action: 'PORTAL_FILE_VISIBILITY', details: { kind, id, visible } } });
+    return { id, visible };
+   });
+  },
+  async portal(token, kind, id) {
+   const row = await prisma.publicTrackingToken.findFirst({ where: { tokenHash: hash(token), scope: 'TRACKING_READ', revokedAt: null, expiresAt: { gt: new Date() } } });
+   if (!row) missing();
+   const where = { organizationId: row.organizationId, repairOrderId: row.repairOrderId };
+   if (kind) {
+    const file = await (kind === 'photos' ? prisma.attachment : prisma.document).findFirst({ where: { ...where, id, customerVisible: true, ...(kind === 'photos' ? { revokedAt: null } : {}) } });
+    if (!file) missing();
+    const bytes = await createStorage().getPdf(kind === 'photos' ? file.objectKey : file.storageKey);
+    if (kind === 'documents' && createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new AuthError(503, 'DOCUMENT_UNAVAILABLE', 'Document unavailable');
+    return bytes;
+   }
+   const base = await this.view(token);
+   const estimate = await prisma.estimate.findFirst({ where, orderBy: { version: 'desc' }, select: { version: true, totalMinor: true, expiresAt: true, approvals: { where: { decision: 'APPROVE' }, select: { id: true } }, items: { orderBy: { position: 'asc' }, select: { description: true, quantity: true, totalMinor: true } } } });
+   const photos = await prisma.attachment.findMany({ where: { ...where, customerVisible: true, revokedAt: null }, select: { id: true } });
+   const documents = await prisma.document.findMany({ where: { ...where, customerVisible: true }, select: { id: true, type: true, locale: true } });
+   return { ...base, estimate: estimate ? { version: estimate.version, totalMinor: estimate.totalMinor.toString(), expiresAt: estimate.expiresAt, approved: estimate.approvals.length > 0, items: estimate.items.map(item => ({ ...item, totalMinor: item.totalMinor.toString() })) } : null, photos, documents };
   },
   async view(token) {
    const row = await prisma.publicTrackingToken.findFirst({ where: { tokenHash: hash(token), scope: 'TRACKING_READ', revokedAt: null, expiresAt: { gt: new Date() } }, select: { repairOrder: { select: { number: true, status: true, device: { select: { type: true, manufacturer: true, model: true } } } } } });

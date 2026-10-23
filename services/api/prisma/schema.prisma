@@ -233,6 +233,7 @@ model RepairOrder {
 }
 
 model Document {
+ customerVisible Boolean @default(false)
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  repairOrderId String @db.Uuid
@@ -265,6 +266,7 @@ model PublicTrackingToken {
 }
 
 model Attachment {
+ customerVisible Boolean @default(false)
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  repairOrderId String @db.Uuid

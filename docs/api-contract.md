@@ -33,7 +33,14 @@ Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal 
   повтор 204. OWNER/ADMINISTRATOR, live tenant. POST всегда новая ссылка.
   GET /public/tracking/{token} → data {orderNumber,status,device:{type,manufacturer,model}}.
   Guess/expired/revoked/wrong scope → 404; 120/IP/min → 429, no-store/no-referrer.
-  Относительный url /tracking/{token}; UI пока планируется. ADR-026, OpenAPI.
+  Относительный url /tracking/{token}; React/Vite UI реализован. ADR-026, OpenAPI.
+  GET /public/tracking/{token}/portal: прежняя проекция + estimate/null (строки tiyn,
+  version/expiresAt/approved/items), photos [{id}], documents [{id,type,locale}].
+  GET /public/tracking/{token}/portal/{photos|documents}/{fileId}: private bytes,
+  live scope/expiry/revoke/opt-in, no-store/no-referrer/nosniff, PDF SHA-256.
+  PATCH /repairs/{id}/portal-files/{photos|documents}/{fileId} {visible:boolean}:
+  tenant OWNER/ADMINISTRATOR, nested file check + atomic audit; default private.
+  Полное содержимое PDF доступно только после явной публикации. ADR-028.
 - docs/openapi.json описывает GET /health: 200 {status:"ok",database:"ok"}, 503 error DATABASE_UNAVAILABLE.
 - Неизвестный маршрут: 404 NOT_FOUND; malformed JSON: 400 INVALID_JSON; payload >1 MiB: 413 PAYLOAD_TOO_LARGE.
 - Health — публичная проверка без tenant данных; Organization create — только register,
