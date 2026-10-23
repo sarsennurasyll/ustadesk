@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "UstaDesk API",
-    "version": "0.4.2"
+    "version": "0.4.3"
   },
   "paths": {
     "/health": {
@@ -2366,7 +2366,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "OWNER/ADMINISTRATOR; live membership tenant. Foreign or missing ID 404, invalid UUID 400, unauthenticated 401, TECHNICIAN 403. Archived cards are readable. No repair orders exist in stage 03, so items is empty.",
+        "description": "OWNER/ADMINISTRATOR, live tenant scope and existence checked. Most recent 100 persisted repairs, acceptedAt DESC/id ASC.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2374,26 +2374,51 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "data"
-                  ],
                   "properties": {
                     "data": {
                       "type": "object",
-                      "required": [
-                        "items"
-                      ],
                       "properties": {
                         "items": {
                           "type": "array",
-                          "maxItems": 0,
                           "items": {
-                            "type": "object"
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "$ref": "#/components/schemas/RepairStatus"
+                              },
+                              "acceptedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "reportedIssue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "status",
+                              "acceptedAt",
+                              "reportedIssue"
+                            ]
                           }
                         }
-                      }
+                      },
+                      "required": [
+                        "items"
+                      ]
                     }
-                  }
+                  },
+                  "required": [
+                    "data"
+                  ]
                 }
               }
             }
@@ -2436,7 +2461,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "OWNER/ADMINISTRATOR; live membership tenant. Foreign or missing ID 404, invalid UUID 400, unauthenticated 401, TECHNICIAN 403. Archived cards are readable. No repair orders exist in stage 03, so items is empty.",
+        "description": "OWNER/ADMINISTRATOR, live tenant scope and existence checked. Most recent 100 persisted repairs, acceptedAt DESC/id ASC.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2444,26 +2469,51 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "data"
-                  ],
                   "properties": {
                     "data": {
                       "type": "object",
-                      "required": [
-                        "items"
-                      ],
                       "properties": {
                         "items": {
                           "type": "array",
-                          "maxItems": 0,
                           "items": {
-                            "type": "object"
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "$ref": "#/components/schemas/RepairStatus"
+                              },
+                              "acceptedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "reportedIssue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "status",
+                              "acceptedAt",
+                              "reportedIssue"
+                            ]
                           }
                         }
-                      }
+                      },
+                      "required": [
+                        "items"
+                      ]
                     }
-                  }
+                  },
+                  "required": [
+                    "data"
+                  ]
                 }
               }
             }
@@ -2681,14 +2731,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "data"
-                  ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/RepairOrder"
+                      "$ref": "#/components/schemas/RepairDetail"
                     }
-                  }
+                  },
+                  "required": [
+                    "data"
+                  ]
                 }
               }
             }
@@ -3486,6 +3536,277 @@
           },
           "503": {
             "description": "STORAGE_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/workspace": {
+      "get": {
+        "summary": "Filtered organization queue; technicians see only assigned repairs",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role forbidden"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "Archived resource, idempotency conflict or exhausted numbering"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RepairOrder"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "$ref": "#/components/schemas/RepairStatus"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOW",
+                "NORMAL",
+                "URGENT"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "assignedMemberId",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "unassigned"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "overdue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "description": "Live membership scope. Assignment filter intersects technician scope. overdue=true excludes terminal orders and compares expectedAt to now; false is its complement. Search matches number/reportedIssue."
+      }
+    },
+    "/api/v1/repairs/dashboard": {
+      "get": {
+        "summary": "Real repair counts, overdue, urgent, latest actions and UTC chart",
+        "description": "OWNER/ADMINISTRATOR tenant scope; TECHNICIAN assigned scope. Repeatable-read snapshot. Active excludes DELIVERED/CANCELLED/DECLINED. Absent status counts mean zero. Urgent active orders and latest actions limited to 10. Zero-filled 7/30 calendar UTC days including today. No financial metrics.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                7,
+                30
+              ],
+              "default": 7
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role forbidden"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RepairDashboard"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{id}/assignment": {
+      "patch": {
+        "summary": "Assign or unassign same-tenant active technician",
+        "description": "OWNER/ADMINISTRATOR only. Repair row lock; assignment and immutable ASSIGNMENT_CHANGED audit commit atomically. Repeated same assignment is a no-op; former technician loses access immediately.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairAssignment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role forbidden"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RepairOrder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -4610,10 +4931,7 @@
             "pattern": "^UST-[0-9]{4}-[0-9]{6}$"
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "ACCEPTED"
-            ]
+            "$ref": "#/components/schemas/RepairStatus"
           },
           "acceptedAt": {
             "type": "string",
@@ -4896,6 +5214,226 @@
             "format": "date-time"
           }
         }
+      },
+      "RepairAssignment": {
+        "type": "object",
+        "properties": {
+          "assignedMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "assignedMemberId"
+        ],
+        "additionalProperties": false
+      },
+      "RepairDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RepairOrder"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "customer": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "phone"
+                ]
+              },
+              "device": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "manufacturer": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "serialNumber": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "manufacturer",
+                  "model",
+                  "serialNumber"
+                ]
+              },
+              "assignedMember": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "user"
+                ],
+                "nullable": true
+              },
+              "availableTransitions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/RepairStatus"
+                    },
+                    "requiresReason": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "requiresReason"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "customer",
+              "device",
+              "assignedMember",
+              "availableTransitions"
+            ]
+          }
+        ]
+      },
+      "RepairDashboard": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "active": {
+            "type": "integer"
+          },
+          "overdue": {
+            "type": "integer"
+          },
+          "urgent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepairOrder"
+            }
+          },
+          "latestActions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepairActivity"
+            }
+          },
+          "chart": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "date",
+                "count"
+              ]
+            }
+          },
+          "timezone": {
+            "type": "string",
+            "enum": [
+              "UTC"
+            ]
+          }
+        },
+        "required": [
+          "counts",
+          "active",
+          "overdue",
+          "urgent",
+          "latestActions",
+          "chart",
+          "timezone"
+        ]
+      },
+      "RepairActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "createdAt",
+          "repairOrderId",
+          "actorId"
+        ]
       }
     },
     "securitySchemes": {

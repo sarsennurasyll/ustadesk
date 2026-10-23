@@ -42,15 +42,20 @@ PATH может выбирать старый неисправный Node. CLI 0
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
 или перечень всех выполненных задач. После задачи менять только затронутые сведения.
 
-CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. Карточки запрашивают scoped /{id}/history: items=[] до RepairOrder этапа 04; тогда заменить пустой список чтением заказов.
+CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. Карточки запрашивают scoped /{id}/history: latest 100 persisted RepairOrder.
 
 Repairs intake/list/get: modules/repairs; mobile src/repairs form/list.
 RepairOrder/RepairCounter migration 202610230006_repairs; tenant/year allocation
 and requestId retry share the Organization transaction lock. Dedicated test DB
-migrate deploy and HTTP/concurrency gates pass. CRM history integration remains
-for the later history subtask. ADR-015; docs/stages/04.md.
+migrate deploy and HTTP/concurrency gates pass. CRM history reads scoped persisted orders. ADR-015; docs/stages/04.md.
 
 Repairs workflow/journal API: workflow.js explicit edges/reasoned returns; RepairOrder row lock and atomic StatusHistory/AuditLog. RepairWork PRIVATE/PUBLIC; public projection excludes internal status comments and actors. Assigned technician scope; OWNER-only audit. Migration 202610230007_repair_journal; ADR-016, docs/stages/04.md.
 
 
 Private repair photos: modules/attachments; Attachment migration 202610230008_attachments. Raw bounded images re-encoded by sharp, private loopback S3 adapter, 60s ACL-gated presigned GET, requestId retries, revoke. Mobile src/repairs/attachments.jsx picker/camera/upload panel. ADR-017 and docs/stages/04.md cover capability TTL, device S3 reachability and crash orphan limitation.
+
+Repair workplace: GET /repairs/workspace (assigned TECHNICIAN scope, composable filters),
+PATCH /{id}/assignment (admin, repair lock + audit), GET /repairs/dashboard?days=7|30
+(real snapshot counts/UTC chart/urgent/actions). Legacy GET /repairs stays admin-only.
+Mobile screen/workplace/dashboard consume these endpoints, server-provided permitted
+transitions, journal and photos; home is real repair overview. No new migration.

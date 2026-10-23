@@ -32,6 +32,7 @@ function History({ org, resource, id }) {
   {!query.isPending && query.fetchStatus === 'paused' && <State kind="offline" />}
   {query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}
   {query.data?.items.length === 0 && <Label>{t('noVisits')}</Label>}
+  {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.status)}</Label><Label>{item.reportedIssue} · {item.acceptedAt}</Label></View>)}
  </View>;
 }
 function Collection({ org, resource, customerId, onSelect, writable = true }) {

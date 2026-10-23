@@ -66,13 +66,9 @@ CRM: /api/v1/customers GET/POST, /customers/:id GET/PATCH/DELETE (архив). O
 Devices: /api/v1/devices GET/POST, /devices/{id} GET/PATCH/DELETE. Shared deviceCreate/Update/List schemas; OWNER/ADMINISTRATOR, TECHNICIAN 403. Manufacturer/model/type обязательны, serialNumber optional/null; customerId UUID того же tenant. Foreign IDs/association 404, archived customer association 409 CUSTOMER_ARCHIVED, PATCH archived device 409 DEVICE_ARCHIVED. List customerId/search (manufacturer/model/type/serialNumber), sortBy model/createdAt/updatedAt, stable id tie-break, pagination и archived как customers. DELETE сохраняет запись и связь, повтор возвращает прежний archivedAt; POST создаёт при каждом повторе. Архив клиента не удаляет устройства. OpenAPI содержит точные wire schemas.
 
 CRM history: GET /api/v1/customers/{id}/history и /devices/{id}/history возвращают
-{data:{items:[]}}. OWNER/ADMINISTRATOR, live membership, foreign/missing ID 404,
-invalid UUID 400, TECHNICIAN 403. Архивные карточки доступны. В этапе 03 заказов
-нет: список действительно пустой, создание/редактирование/архив CRM не являются
-обращениями. При реализации RepairOrder в этапе 04 эти owning services должны
-читать scoped заказы вместо пустого списка; схема элементов и переход к заказу
-добавляются вместе с реальным repair API. Клиент не показывает успешную историю
-до ответа API.
+{data:{items:[{id,number,status,acceptedAt,reportedIssue}]}}: последние 100 реальных
+заказов по acceptedAt desc/id asc. OWNER/ADMINISTRATOR, live membership;
+foreign/missing ID 404, invalid UUID 400, TECHNICIAN 403. Архивные карточки доступны.
 
 Repairs intake (04-01, проверено HTTP/PostgreSQL): GET/POST /api/v1/repairs,
 GET /api/v1/repairs/{id}; exact fields OpenAPI RepairCreate/RepairOrder.
@@ -83,9 +79,24 @@ archive 409 RESOURCE_ARCHIVED. requestId optional: одинаковые key/payl
 заказ. Number UST-UTCYEAR-NNNNNN, tenant uniqueness, 409 NUMBER_EXHAUSTED.
 Money preliminaryPriceMinor в тиын, advance запрещён strict schema. List search
 number/reportedIssue, page/pageSize<=100, acceptedAt desc + id asc.
-CRM history остаётся пустым до следующей подзадачи истории.
+CRM history читает persisted RepairOrder (04-04).
 
 Repairs workflow/journal: POST /repairs/{id}/transitions and /works; GET /journal and OWNER-only /audit. Assigned TECHNICIAN may read its repair/journal and append permitted work/status. Optional expectedStatus is a 409 concurrency precondition. Public projection is authenticated and excludes internal status comments. Edges/returns/retries: docs/stages/04.md, ADR-016, OpenAPI.
 
 
 Attachments (04-03): POST/GET /api/v1/repairs/{repairId}/attachments, GET /{id}/download, DELETE /{id}. OWNER/ADMINISTRATOR или assigned TECHNICIAN, tenant/live session checks на каждом пути. POST raw JPEG/PNG/WebP <=8MiB, UUID query requestId обязателен; content checked/re-encoded JPEG <=2048px без metadata. Same bytes+MIME/key повторяет 201/id, changed/revoked key 409. List data.items/pagination; поля id/mime/size/createdAt. Download data.url/expiresIn=60, no-store, временная bearer capability; session revoke запрещает новую подпись, выданная живёт до TTL/удаления bytes. DELETE revoke, повтор 404. Foreign/nested mismatch 404; malformed 400, size 413, type/content 415, storage 503. Только private local S3. Точный OpenAPI 0.4.2; failure semantics docs/stages/04.md, ADR-017.
+
+Repair workplace (04-04): GET /repairs/workspace — pagination/search/status/priority/
+assignedMemberId(UUID|unassigned)/overdue(true|false). OWNER/ADMINISTRATOR tenant queue,
+TECHNICIAN только назначенные ему, фильтр назначения пересекается с этим scope.
+Прежний GET /repairs остаётся административным. GET /repairs/{id} дополнен безопасными
+customer(name/phone)/device/assignedMember и availableTransitions(status/requiresReason),
+рассчитанными серверным workflow для текущей роли. PATCH /repairs/{id}/assignment —
+OWNER/ADMINISTRATOR, active same-tenant TECHNICIAN или null; row lock + атомарный
+ASSIGNMENT_CHANGED audit; повтор текущего назначения без нового аудита.
+GET /repairs/dashboard?days=7|30 — repeatable-read counts по имеющимся статусам
+(отсутствующий = 0), active/overdue, до 10 urgent active и latestActions, zero-filled
+UTC calendar chart включая сегодня. TECHNICIAN получает только назначенные заказы
+и их действия; финансовых показателей нет. OpenAPI 0.4.3.
+
+Dashboard latestActions — безопасная activity projection: id/action/createdAt/repairOrderId/actorId, без details и organizationId. Полный audit endpoint остаётся OWNER-only.

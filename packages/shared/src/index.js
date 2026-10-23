@@ -101,3 +101,11 @@ export const repairWorkSchema = z.object({
  kind: z.enum(['WORK', 'NOTE']).default('WORK'),
 }).strict();
 export const repairJournalSchema = sessionListSchema.extend({ visibility: z.enum(['ALL', 'PUBLIC']).default('ALL') }).strict();
+
+export const repairWorkspaceSchema = repairListSchema.extend({
+ status: repairStatusSchema.optional(), priority: z.enum(['LOW', 'NORMAL', 'URGENT']).optional(),
+ assignedMemberId: z.union([z.uuid(), z.literal('unassigned')]).optional(),
+ overdue: z.enum(['true', 'false']).optional(),
+}).strict();
+export const repairAssignmentSchema = z.object({ assignedMemberId: z.uuid().nullable() }).strict();
+export const repairDashboardSchema = z.object({ days: z.coerce.number().int().refine(n => n === 7 || n === 30).default(7) }).strict();

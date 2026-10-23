@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
-import { validateTransition } from './workflow.js';
+import { validateTransition, forwardTransitions } from './workflow.js';
 const missing = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 export function repairView(record) {
  const item = { ...record };
@@ -31,7 +31,53 @@ export function createRepairService(prisma, secret) {
    return operation(tx, current);
   });
  }
+ const closed = ['DELIVERED', 'CANCELLED', 'DECLINED'];
+ async function workspaceScope(header) {
+  const identity = await auth.authenticate(header);
+  return { organizationId: identity.organization.id, ...(identity.membership.role === 'TECHNICIAN' ? { assignedMemberId: identity.membership.id } : {}) };
+ }
  return {
+  async workspace(header, { page, pageSize, search, status, priority, assignedMemberId, overdue }) {
+   const access = await workspaceScope(header), now = new Date();
+   const where = { ...access, ...(status ? { status } : {}), ...(priority ? { priority } : {}),
+    ...(assignedMemberId ? { AND: [{ assignedMemberId: assignedMemberId === 'unassigned' ? null : assignedMemberId }] } : {}),
+    ...(search ? { OR: ['number', 'reportedIssue'].map(field => ({ [field]: { contains: search, mode: 'insensitive' } })) } : {}) };
+   if (overdue) where.AND = [...(where.AND ?? []), overdue === 'true'
+    ? { status: { notIn: closed }, expectedAt: { lt: now } }
+    : { OR: [{ status: { in: closed } }, { expectedAt: null }, { expectedAt: { gte: now } }] }];
+   const [items, total] = await prisma.$transaction([
+    prisma.repairOrder.findMany({ where, orderBy: [{ acceptedAt: 'desc' }, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.repairOrder.count({ where }),
+   ], { isolationLevel: 'RepeatableRead' });
+   return { items: items.map(repairView), pagination: { page, pageSize, total } };
+  },
+  async assign(header, id, { assignedMemberId }) {
+   await scope(header);
+   return locked(header, id, async (tx, { organizationId, actorId, order, role }) => {
+    if (!['OWNER', 'ADMINISTRATOR'].includes(role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
+    if (assignedMemberId && !await tx.organizationMember.findFirst({ where: { id: assignedMemberId, organizationId, active: true, role: 'TECHNICIAN' } })) throw missing();
+    if (order.assignedMemberId === assignedMemberId) return repairView(order);
+    const updated = await tx.repairOrder.update({ where: { id }, data: { assignedMemberId } });
+    await tx.auditLog.create({ data: { organizationId, repairOrderId: id, actorId, action: 'ASSIGNMENT_CHANGED', details: { from: order.assignedMemberId, to: assignedMemberId } } });
+    return repairView(updated);
+   });
+  },
+  async dashboard(header, { days }) {
+   const where = await workspaceScope(header), now = new Date();
+   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days + 1));
+   return prisma.$transaction(async tx => {
+    const grouped = await tx.repairOrder.groupBy({ by: ['status'], where, _count: true });
+    const counts = Object.fromEntries(grouped.map(row => [row.status, row._count]));
+    const activeWhere = { ...where, status: { notIn: closed } };
+    const overdue = await tx.repairOrder.count({ where: { ...activeWhere, expectedAt: { lt: now } } });
+    const urgent = await tx.repairOrder.findMany({ where: { ...activeWhere, priority: 'URGENT' }, orderBy: [{ expectedAt: 'asc' }, { id: 'asc' }], take: 10 });
+    const latestActions = await tx.auditLog.findMany({ where: { organizationId: where.organizationId, repairOrder: { is: where } }, select: { id: true, action: true, createdAt: true, repairOrderId: true, actorId: true }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 10 });
+    const groupedDays = await tx.$queryRaw`SELECT to_char("acceptedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date, count(*)::int AS count FROM "RepairOrder" WHERE "organizationId" = ${where.organizationId}::uuid AND (${where.assignedMemberId ?? null}::uuid IS NULL OR "assignedMemberId" = ${where.assignedMemberId ?? null}::uuid) AND "acceptedAt" >= ${start} AND "acceptedAt" <= ${now} GROUP BY 1`;
+    const daily = new Map(groupedDays.map(row => [row.date, row.count]));
+    const chart = Array.from({ length: days }, (_, index) => { const date = new Date(start.getTime() + index * 86400000).toISOString().slice(0, 10); return { date, count: daily.get(date) ?? 0 }; });
+    return { counts, active: grouped.filter(row => !closed.includes(row.status)).reduce((sum, row) => sum + row._count, 0), overdue, urgent: urgent.map(repairView), latestActions, chart, timezone: 'UTC' };
+   }, { isolationLevel: 'RepeatableRead' });
+  },
   async transition(header, id, input) {
    return locked(header, id, async (tx, { organizationId, actorId, role, order }) => {
     const rollback = validateTransition(order.status, input, role);
@@ -81,8 +127,15 @@ export function createRepairService(prisma, secret) {
    return { items: items.map(repairView), pagination: { page, pageSize, total } };
   },
   async get(header, id) {
-   const { order } = await journalScope(header, id);
-   return repairView(order);
+   const { order, role } = await journalScope(header, id);
+   const customer = await prisma.customer.findFirst({ where: { id: order.customerId, organizationId: order.organizationId }, select: { id: true, name: true, phone: true } });
+   const device = await prisma.device.findFirst({ where: { id: order.deviceId, organizationId: order.organizationId }, select: { id: true, type: true, manufacturer: true, model: true, serialNumber: true } });
+   const assignedMember = order.assignedMemberId ? await prisma.organizationMember.findFirst({ where: { id: order.assignedMemberId, organizationId: order.organizationId }, select: { id: true, user: { select: { name: true } } } }) : null;
+   const availableTransitions = Object.keys(forwardTransitions).flatMap(status => {
+    try { return [{ status, requiresReason: validateTransition(order.status, { status, reason: 'permission check' }, role) }]; }
+    catch { return []; }
+   });
+   return { ...repairView(order), customer, device, assignedMember, availableTransitions };
   },
   async intake(header, input) {
    const organizationId = await scope(header);

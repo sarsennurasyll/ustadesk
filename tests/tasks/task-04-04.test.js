@@ -1,0 +1,54 @@
+import { beforeAll, afterAll, it, expect } from 'vitest';
+import { repairHarness } from '../integration/repair-workplace.js';
+let h;
+beforeAll(async () => { h = await repairHarness(); });
+afterAll(async () => h?.close());
+it('filters status, priority, overdue, search and assignment with actual pagination', async () => {
+ const order = (await h.create({ priority: 'URGENT', expectedAt: '2020-01-01T00:00:00Z', assignedMemberId: h.member.id })).body.data;
+ const path = '/repairs/workspace?priority=URGENT&status=ACCEPTED&overdue=true&search=' + order.number + '&assignedMemberId=' + h.member.id;
+ const response = await h.call(h.actor, 'get', path);
+ expect(response.status).toBe(200);
+ expect(response.body.data.items.map(row => row.id)).toEqual([order.id]);
+ expect(response.body.data.pagination.total).toBe(1);
+ expect((await h.call(h.actor, 'get', path + '&page=2')).body.data.items).toEqual([]);
+});
+it('limits technician workspace/dashboard to assigned orders, including forged filters', async () => {
+ const assigned = (await h.create({ assignedMemberId: h.member.id })).body.data;
+ const other = (await h.create()).body.data;
+ const list = (await h.call(h.technician, 'get', '/repairs/workspace')).body.data;
+ expect(list.items.some(row => row.id === assigned.id)).toBe(true);
+ expect(list.items.some(row => row.id === other.id)).toBe(false);
+ expect((await h.call(h.technician, 'get', '/repairs/workspace?assignedMemberId=unassigned')).body.data.items).toEqual([]);
+ expect((await h.call(h.foreign, 'get', '/repairs/workspace')).body.data.items).toEqual([]);
+ const dashboard = (await h.call(h.technician, 'get', '/repairs/dashboard')).body.data;
+ expect(dashboard.active).toBe(list.pagination.total);
+ expect(dashboard.latestActions.every(row => row.repairOrderId !== other.id)).toBe(true);
+ expect(dashboard.latestActions.every(row => !('details' in row) && !('organizationId' in row))).toBe(true);
+});
+it('assigns atomically with immutable audit and immediately revokes former technician access', async () => {
+ const order = (await h.create()).body.data, path = '/repairs/' + order.id;
+ expect((await h.call(h.actor, 'patch', path + '/assignment', { assignedMemberId: h.member.id })).body.data.assignedMemberId).toBe(h.member.id);
+ expect((await h.call(h.technician, 'get', path)).status).toBe(200);
+ expect((await h.call(h.technician, 'patch', path + '/assignment', { assignedMemberId: null })).status).toBe(403);
+ expect((await h.call(h.actor, 'patch', path + '/assignment', { assignedMemberId: null })).body.data.assignedMemberId).toBeNull();
+ expect((await h.call(h.technician, 'get', path)).status).toBe(404);
+ const audit = (await h.call(h.actor, 'get', path + '/audit')).body.data.items;
+ expect(audit.filter(row => row.action === 'ASSIGNMENT_CHANGED').map(row => row.details)).toEqual([{ from: null, to: h.member.id }, { from: h.member.id, to: null }]);
+});
+it('returns real dashboard counts/chart deltas, scoped detail and CRM repair history', async () => {
+ const before = (await h.call(h.actor, 'get', '/repairs/dashboard?days=30')).body.data;
+ const order = (await h.create({ priority: 'URGENT', expectedAt: '2020-01-01T00:00:00Z' })).body.data;
+ const after = (await h.call(h.actor, 'get', '/repairs/dashboard?days=30')).body.data;
+ expect(after.active).toBe(before.active + 1);
+ expect(after.overdue).toBe(before.overdue + 1);
+ expect(after.counts.ACCEPTED).toBe((before.counts.ACCEPTED ?? 0) + 1);
+ expect(after.chart).toHaveLength(30);
+ expect(after.chart.reduce((n, row) => n + row.count, 0)).toBe(before.chart.reduce((n, row) => n + row.count, 0) + 1);
+ expect(after.urgent.some(row => row.id === order.id)).toBe(true);
+ const detail = (await h.call(h.actor, 'get', '/repairs/' + order.id)).body.data;
+ expect(detail.customer.name).toBe(h.customer.name);
+ expect(detail.device.model).toBe(h.device.model);
+ expect(detail.availableTransitions).toContainEqual({ status: 'DIAGNOSIS', requiresReason: false });
+ expect(detail.availableTransitions.some(row => row.status === 'READY')).toBe(false);
+ for (const resource of ['customers/' + h.customer.id, 'devices/' + h.device.id]) expect((await h.call(h.actor, 'get', '/' + resource + '/history')).body.data.items.some(row => row.id === order.id)).toBe(true);
+});

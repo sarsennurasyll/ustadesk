@@ -27,9 +27,10 @@ export function createCustomerService(prisma, secret) {
    return item;
   },
   async history(header, id) {
-   // Stage 03 has no repair orders. Scope and existence are checked even for an empty history.
-   await this.get(header, id);
-   return { items: [] };
+   const item = await this.get(header, id);
+   const organizationId = await scope(header);
+   const items = await prisma.repairOrder.findMany({ where: { organizationId, customerId: item.id }, orderBy: [{ acceptedAt: 'desc' }, { id: 'asc' }], take: 100, select: { id: true, number: true, status: true, acceptedAt: true, reportedIssue: true } });
+   return { items };
   },
   async write(header, id, input, archive = false) {
    const organizationId = await scope(header);

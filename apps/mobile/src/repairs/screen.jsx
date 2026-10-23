@@ -7,7 +7,8 @@ import { useQuery } from '@tanstack/react-query';
 import { session, useSession, queryClient } from '../auth/runtime.js';
 import { Button, Label, Screen, State, useUI } from '../ui/kit.jsx';
 import { canIntake, repairFormSchema, repairListOptions } from './model.js';
-import { Attachments } from './attachments.jsx';
+import { RepairDetail, QueryFeedback } from './workplace.jsx';
+import { repairStatusSchema } from '@ustadesk/shared';
 function Picker({ resource, org, customerId, onSelect, selected }) {
  const { t } = useUI();
  const [page, setPage] = useState(1);
@@ -35,28 +36,36 @@ function Intake({ org, onSaved, onCancel }) {
  {['LOW', 'NORMAL', 'URGENT'].map(priority => <Button key={priority} selected={watch('priority') === priority} onPress={() => setValue('priority', priority)}>{t(priority)}</Button>)}
  <Button disabled>{t('advanceUnavailable')}</Button>
  {Object.keys(errors).length > 0 && <Label>{t('crmSaveError')}</Label>}
- <Button disabled={isSubmitting} onPress={handleSubmit(async data => { try { await session.request({ method: 'post', url: '/api/v1/repairs', data }); await queryClient.invalidateQueries({ queryKey: ['repairs', org] }); onSaved(); } catch { setError('root', { message: 'failed' }); } })}>{t(isSubmitting ? 'loading' : 'save')}</Button>
+ <Button disabled={isSubmitting} onPress={handleSubmit(async data => { try { await session.request({ method: 'post', url: '/api/v1/repairs', data }); await Promise.all([queryClient.invalidateQueries({ queryKey: ['repairs', org] }), queryClient.invalidateQueries({ queryKey: ['crm', org, 'customers', 'card', data.customerId] }), queryClient.invalidateQueries({ queryKey: ['crm', org, 'devices', 'card', data.deviceId] })]); onSaved(); } catch { setError('root', { message: 'failed' }); } })}>{t(isSubmitting ? 'loading' : 'save')}</Button>
  <Button disabled={isSubmitting} onPress={onCancel}>{t('cancel')}</Button>
  </View>;
 }
 function Orders({ identity }) {
- const { t } = useUI();
- const [page, setPage] = useState(1), [editor, setEditor] = useState(false), [photos, setPhotos] = useState(null);
- const options = repairListOptions(identity.organization.id, page);
+ const { t, colors } = useUI();
+ const [page, setPage] = useState(1), [editor, setEditor] = useState(false), [selected, setSelected] = useState(null), [filters, setFilters] = useState({});
+ const org = identity.organization.id;
+ const options = repairListOptions(org, page, filters.search ?? '', filters);
  const query = useQuery({ queryKey: options.queryKey, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
+ const filter = (key, value) => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1); };
  return <Screen><Label>{t('orders')}</Label>
- {query.isPending && <State kind={query.fetchStatus === 'paused' ? 'offline' : 'loading'} />}
- {query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}
+ {selected ? <RepairDetail key={selected} org={org} id={selected} identity={identity} Picker={Picker} onClose={() => setSelected(null)} /> : <>
+ <TextInput accessibilityLabel={t('search')} placeholder={t('search')} placeholderTextColor={colors.muted} value={filters.search ?? ''} onChangeText={value => filter('search', value)} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, minHeight: 48, padding: 12 }} />
+ <Button onPress={() => { setFilters({}); setPage(1); }}>{t('allOrders')}</Button>
+ {repairStatusSchema.options.map(status => <Button key={status} selected={filters.status === status} onPress={() => filter('status', filters.status === status ? undefined : status)}>{t(status)}</Button>)}
+ {['LOW', 'NORMAL', 'URGENT'].map(priority => <Button key={priority} selected={filters.priority === priority} onPress={() => filter('priority', filters.priority === priority ? undefined : priority)}>{t(priority)}</Button>)}
+ <Button selected={filters.overdue === 'true'} onPress={() => filter('overdue', filters.overdue ? undefined : 'true')}>{t('overdue')}</Button>
+ {canIntake(identity) && <><Picker resource="members" org={org} selected={filters.assignedMemberId} onSelect={id => filter('assignedMemberId', id)} /><Button selected={filters.assignedMemberId === 'unassigned'} onPress={() => filter('assignedMemberId', 'unassigned')}>{t('unassigned')}</Button></>}
+ <Button onPress={() => query.refetch()}>{t('retry')}</Button><QueryFeedback query={query} />
  {query.data?.items.length === 0 && <State kind="empty" />}
- {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.priority)} · {t(item.status)}</Label><Label>{item.reportedIssue}</Label><Button onPress={() => setPhotos(photos === item.id ? null : item.id)}>{t('repairPhotos')}</Button>{photos === item.id && <Attachments key={item.id} org={identity.organization.id} repairId={item.id} />}</View>)}
+ {query.data?.items.map(item => <View key={item.id}><Button onPress={() => setSelected(item.id)}>{item.number} · {t(item.priority)} · {t(item.status)}</Button><Label>{item.reportedIssue}</Label></View>)}
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!query.data || page * 20 >= query.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
- {editor ? <Intake org={identity.organization.id} onSaved={() => setEditor(false)} onCancel={() => setEditor(false)} /> : <Button onPress={() => setEditor(true)}>{t('create')}</Button>}
+ {canIntake(identity) && (editor ? <Intake org={org} onSaved={() => setEditor(false)} onCancel={() => setEditor(false)} /> : <Button onPress={() => setEditor(true)}>{t('create')}</Button>)}
+ </>}
  </Screen>;
 }
 export default function RepairScreen() {
- const { identity } = useSession(); const { t } = useUI();
+ const { identity } = useSession();
  if (!identity) return <Screen><State kind="loading" /></Screen>;
- if (!canIntake(identity)) return <Screen><Label>{t('crmForbidden')}</Label></Screen>;
- return <Orders key={identity.organization.id + identity.membership.role} identity={identity} />;
+ return <Orders key={identity.organization.id + identity.membership.id + identity.membership.role} identity={identity} />;
 }
