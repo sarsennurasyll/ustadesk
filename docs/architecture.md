@@ -68,4 +68,4 @@ CRM customers: modules/customers routes/shared Zod → service → Prisma Custom
 Repairs intake реализован (04-01; HTTP/PostgreSQL verification passed):
 modules/repairs owns atomic allocation and intake, shared owns schemas,
 mobile src/repairs owns list/form. Composite device/customer/tenant and member FK,
-Organization lock + RepairCounter; ADR-015. No financial effects or workflow yet.
+Organization lock + RepairCounter; ADR-015. No financial effects. workflow.js owns explicit transitions/returns; order row lock serializes status/work and atomic audit. StatusHistory/RepairWork/AuditLog use composite order/actor tenant FK; assigned technician access, OWNER-only audit (ADR-016).

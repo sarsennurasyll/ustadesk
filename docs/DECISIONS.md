@@ -93,3 +93,6 @@ UUID для безопасного повтора draft, fingerprint mismatch д
 Последствия: tenant writes сериализованы; preliminary price не финансовая операция;
 изменение customer устройства с существующим заказом ограничено FK.
 Additive migration применена на выделенной test DB; concurrent HTTP/DB gates подтверждены.
+
+## ADR-016 — Управляемый workflow и журнал ремонта
+Причина: конкурентные статусы должны иметь единую историю и явный возврат с причиной. Существующий repairs owns workflow.js; row lock заказа + history/audit в одной транзакции вместо несогласованных отдельных writes. Optional expectedStatus предотвращает потерю изменения при stale запросе. Composite order/actor/tenant FK защищают связи. Assigned technician policy применяется и к journal. PRIVATE default; PUBLIC projection allowlist исключает status comments/actors. API append-only; SQL администратор сохраняет полномочия. Терминальные состояния не открываются; исправление через новый заказ. Подробная таблица рёбер и retry semantics в docs/stages/04.md.

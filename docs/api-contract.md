@@ -84,3 +84,5 @@ archive 409 RESOURCE_ARCHIVED. requestId optional: одинаковые key/payl
 Money preliminaryPriceMinor в тиын, advance запрещён strict schema. List search
 number/reportedIssue, page/pageSize<=100, acceptedAt desc + id asc.
 CRM history остаётся пустым до следующей подзадачи истории.
+
+Repairs workflow/journal: POST /repairs/{id}/transitions and /works; GET /journal and OWNER-only /audit. Assigned TECHNICIAN may read its repair/journal and append permitted work/status. Optional expectedStatus is a 409 concurrency precondition. Public projection is authenticated and excludes internal status comments. Edges/returns/retries: docs/stages/04.md, ADR-016, OpenAPI.

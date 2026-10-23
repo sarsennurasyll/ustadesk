@@ -71,3 +71,5 @@ RepairCounter PK(organizationId,year), atomic value. RepairOrder composite
 deviceId/customerId/organizationId FK, customer tenant FK, nullable assignment tenant
 FK; unique organizationId/number and organizationId/requestId. Preliminary price
 Decimal(16,0), no advances. acceptedAt/id tenant index. ADR-015.
+
+RepairStatusHistory/RepairWork/AuditLog implemented: composite repairOrderId/organizationId and actorId/organizationId FK, restrictive deletion; tenant/order/time/id indexes. Initial history only for new intake; append-only API. ADR-016.

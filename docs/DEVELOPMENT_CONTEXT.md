@@ -49,3 +49,5 @@ RepairOrder/RepairCounter migration 202610230006_repairs; tenant/year allocation
 and requestId retry share the Organization transaction lock. Dedicated test DB
 migrate deploy and HTTP/concurrency gates pass. CRM history integration remains
 for the later history subtask. ADR-015; docs/stages/04.md.
+
+Repairs workflow/journal API: workflow.js explicit edges/reasoned returns; RepairOrder row lock and atomic StatusHistory/AuditLog. RepairWork PRIVATE/PUBLIC; public projection excludes internal status comments and actors. Assigned technician scope; OWNER-only audit. Migration 202610230007_repair_journal; ADR-016, docs/stages/04.md.

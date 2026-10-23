@@ -87,3 +87,16 @@ export const repairCreateSchema = z.object({
  preliminaryPriceMinor: moneyMinorSchema.nullable().default(null),
 }).strict();
 export const repairListSchema = sessionListSchema.extend({ search: z.string().trim().max(200).default('') }).strict();
+
+export const repairStatusSchema = z.enum(['ACCEPTED', 'DIAGNOSIS', 'AWAITING_APPROVAL', 'AWAITING_PARTS', 'IN_REPAIR', 'QUALITY_CHECK', 'READY', 'DELIVERED', 'CANCELLED', 'DECLINED']);
+export const repairTransitionSchema = z.object({
+ status: repairStatusSchema, expectedStatus: repairStatusSchema.optional(),
+ comment: z.string().trim().max(4000).default(''),
+ reason: z.string().trim().min(1).max(2000).optional(),
+}).strict();
+export const repairWorkSchema = z.object({
+ description: z.string().trim().min(1).max(4000),
+ visibility: z.enum(['PRIVATE', 'PUBLIC']).default('PRIVATE'),
+ kind: z.enum(['WORK', 'NOTE']).default('WORK'),
+}).strict();
+export const repairJournalSchema = sessionListSchema.extend({ visibility: z.enum(['ALL', 'PUBLIC']).default('ALL') }).strict();

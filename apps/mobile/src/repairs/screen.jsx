@@ -47,7 +47,7 @@ function Orders({ identity }) {
  {query.isPending && <State kind={query.fetchStatus === 'paused' ? 'offline' : 'loading'} />}
  {query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}
  {query.data?.items.length === 0 && <State kind="empty" />}
- {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.priority)}</Label><Label>{item.reportedIssue}</Label></View>)}
+ {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.priority)} · {t(item.status)}</Label><Label>{item.reportedIssue}</Label></View>)}
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!query.data || page * 20 >= query.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  {editor ? <Intake org={identity.organization.id} onSaved={() => setEditor(false)} onCancel={() => setEditor(false)} /> : <Button onPress={() => setEditor(true)}>{t('create')}</Button>}

@@ -54,6 +54,9 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ statusHistory RepairStatusHistory[]
+ repairWorks RepairWork[]
+ auditLogs AuditLog[]
  assignedRepairs RepairOrder[]
  id String @id @default(uuid()) @db.Uuid
  userId String @db.Uuid
@@ -154,6 +157,9 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ statusHistory RepairStatusHistory[]
+ works RepairWork[]
+ auditLogs AuditLog[]
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  customerId String @db.Uuid
@@ -175,8 +181,49 @@ model RepairOrder {
  device Device @relation(fields: [deviceId, customerId, organizationId], references: [id, customerId, organizationId], onDelete: Restrict, onUpdate: NoAction)
  assignedMember OrganizationMember? @relation(fields: [assignedMemberId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@unique([organizationId, number])
+ @@unique([id, organizationId])
  @@unique([organizationId, requestId])
  @@index([organizationId, acceptedAt, id])
  @@index([organizationId, customerId])
  @@index([organizationId, deviceId])
+}
+
+model RepairStatusHistory {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ fromStatus String? @db.VarChar(30)
+ toStatus String @db.VarChar(30)
+ comment String @db.VarChar(4000)
+ reason String? @db.VarChar(2000)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+model RepairWork {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ description String @db.VarChar(4000)
+ visibility String @default("PRIVATE") @db.VarChar(10)
+ kind String @db.VarChar(10)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+model AuditLog {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ action String @db.VarChar(40)
+ details Json
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@index([organizationId, repairOrderId, createdAt, id])
 }
