@@ -49,7 +49,8 @@ def main():
         code=pipeline.sandbox_preflight()
         report['preflight_exit']=code
         if code:
-            raise RuntimeError(f'Sandbox preflight exit {code}; see sandbox-preflight.log. No write probe or unsafe fallback executed.')
+            raise RuntimeError(f'Sandbox preflight exit {code}; see sandbox-preflight.log and sandbox-shell.log. No write probe or unsafe fallback executed.')
+        report['zsh_heredoc'] = True
         # Unlike inherited TMPDIR, this controlled directory is outside the repo.
         with tempfile.TemporaryDirectory(prefix='ustadesk-sandbox-control-',dir='/private/tmp' if sys.platform=='darwin' else '/tmp') as temporary:
             external=Path(temporary).resolve()

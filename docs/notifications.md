@@ -3,7 +3,7 @@
 08-01 реализует внутренний inbox сотрудников. `NotificationEvent` — transactional
 outbox на получателя, `Notification` — единственная локальная квитанция события,
 `NotificationAttempt` — сохранённые попытки. Доставка здесь означает запись в БД,
-а не email, Expo push или WhatsApp. Каналы и адаптеры относятся к 08-02.
+а не email, Expo push или WhatsApp. Каналы 08-02 описаны ниже.
 
 Источники: назначение при приёме/смене исполнителя, смена статуса, решение по
 согласованию. Producer вызывается с той же Prisma transaction, что изменение
@@ -52,3 +52,41 @@ backoff, retry ceiling; реальный CHECK fault после вставки �
 
 Миграция `202610230019_notifications` additive, без backfill. SQL сгенерирован
 из двух schema datamodels без URL/shadow DB. Применение — migrate deploy.
+
+## Локальные каналы (08-02)
+
+В существующих organization settings добавлены notificationEmail/notificationPush
+(false по умолчанию); запись только OWNER, scope и блокировка организации прежние.
+Включение действует на новые inbox receipts; старые события не backfill. В той же
+транзакции создаются unique eventId/channel NotificationDelivery и snapshot locale.
+При отключении канала ожидающие записи становятся SKIPPED при следующей проверке
+перед отправкой; уже начатый SMTP вызов отменить нельзя.
+Неактивный membership также SKIPPED. Inbox DELIVERED не означает успех SMTP.
+
+Worker после inbox обрабатывает один канал через SKIP LOCKED/30s fenced lease.
+SMTP вызывается вне транзакции; результат фиксируется только с живым token.
+Пять попыток, backoff 1/2/4/8s, затем DEAD. Истёкшая lease даёт ABANDONED/
+LEASE_EXPIRED и тот же backoff; история ограничена пятью записями. Mailpit
+acceptance -> channel DELIVERED, ошибка -> RETRY/MAIL_UNAVAILABLE. Только
+literal loopback SMTP_HOST и валидный SMTP_PORT из runner ENV, без DNS aliases,
+TLS/credentials/external service. Runner должен направлять порт на локальный
+Mailpit (mapped host port допустим); адаптер не умеет идентифицировать SMTP-сервер
+по протоколу. MAILPIT_URL нужен тестам для проверки фактического письма через
+локальный HTTP API. Отсутствие конфигурации -> terminal UNCONFIGURED.
+
+SMTP at-least-once: при падении после приёма письма возможен повтор. Стабильный
+Message-ID `<delivery-id@notifications.example.test>` помогает сопоставлению,
+но не обещает exactly-once. Нет автоматического сброса DEAD/UNCONFIGURED.
+Экспоненциальные задержки и состояние не смешиваются с inbox retry budget.
+EXPO всегда UNCONFIGURED/EXPO_UNCONFIGURED, даже если ключи заданы; SDK/внешнего
+запроса нет. Тексты generic по kind на ru/kk/en, без customer PII/внутренних заметок.
+
+GET history сохраняет старые поля и добавляет messages.ru/kk/en {subject,text},
+channels [{channel,state,attempts,history}]. Не возвращаются email, lease или
+transport error details. POST `/notifications/{id}/whatsapp`, strict {phone: E.164,
+locale?: ru|kk|en}, возвращает {url,state: LINK_ONLY}. Тот же own-recipient tenant
+ACL; чужой ID 404, anonymous 401, invalid input 400. Не пишет delivery, не отправляет.
+Mobile «Ещё» показывает history/settings, локализованные состояния, retry/refetch,
+pagination, offline/error/empty и форму номера, открывающую только подготовленный
+WhatsApp текст по явному действию пользователя. Отправку подтверждает сам пользователь
+в WhatsApp. Темы сохранены. Socket/reconnect resync относится к 08-03.

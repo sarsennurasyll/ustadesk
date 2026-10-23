@@ -121,3 +121,9 @@ Notifications implemented in modules/notifications: producer uses caller domain
 transaction; independent local worker claims recipient events, atomically commits
 inbox receipt/history, and exposes own-member tenant REST history. ADR-030 covers
 lease/retry/dedup boundaries; external transports are not implemented in 08-01.
+
+08-02 adds NotificationDelivery intents atomically with inbox receipt. Channel
+worker sends through loopback Mailpit outside transactions, then fenced completion;
+bounded retries/lease recovery preserve history separately from inbox state.
+Expo always UNCONFIGURED, WhatsApp link-only, owner-controlled organization flags
+default off; own-member mobile history displays channel outcomes. ADR-031.

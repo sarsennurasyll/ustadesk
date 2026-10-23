@@ -204,4 +204,11 @@ recipient derive from auth; foreign ID 404, malformed/extra query 400, anonymous
 401, no-store. data.items/pagination or data event with local receipt and bounded
 attempt history; no credentials, dedupKey or lease token. DELIVERED means local DB
 inbox only. Producer retry/domain rollback and crash semantics: ADR-030,
-docs/notifications.md; exact wire schema in OpenAPI. No write endpoint.
+docs/notifications.md; exact wire schema in OpenAPI. Event includes localized
+messages.ru/kk/en and channels (EMAIL/EXPO state/attempts/bounded history), without
+recipient email or lease fields. Channel DELIVERED means local Mailpit acceptance;
+Expo always UNCONFIGURED. POST /notifications/{id}/whatsapp accepts strict
+{phone: E.164, locale?: ru|kk|en}, returns {url, state: LINK_ONLY}, same own-recipient
+ACL and no-store, no external action/delivery write. Organization settings add
+optional notificationEmail/notificationPush booleans (default false), OWNER mutation
+through existing endpoint; locale/timeZone remain required. ADR-031.

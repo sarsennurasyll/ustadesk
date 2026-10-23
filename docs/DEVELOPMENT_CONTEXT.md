@@ -37,6 +37,8 @@ API: docs/api-contract.md и точный контракт в плане. PRODUC
 Локальная среда подготовки: Node 24 доступен через Homebrew node@24/bin; обычный
 PATH может выбирать старый неисправный Node. CLI 0.163.0; каждое run имеет preflight.
 Глобальные config/auth не изменять. Доступность Docker/GitHub проверяется runner.
+Runner задаёт TMPDIR и zsh TMPPREFIX внутри .codex-progress/tmp; одного TMPDIR
+недостаточно для heredoc. Preflight проверяет реальный zsh heredoc, без доступа к общему /tmp.
 
 Память хранит только устойчивые технические факты, ссылки и незавершённые технические
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
@@ -114,5 +116,8 @@ nullable settings migration 202610230018. ADR-029; docs/customer-portal.md.
 Notifications: modules/notifications — recipient transactional outbox from repair
 assignment/status and approval decisions; local inbox worker starts with API,
 30s fenced lease/5 attempts, atomic receipt/history, own-member tenant REST.
-Migration 202610230019; ADR-030, docs/notifications.md. No external delivery or
-socket/mobile resync yet; DEADLINE/LOW_STOCK producers remain unimplemented.
+Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
+202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
+Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner
+channel settings and mobile history (ADR-031). SMTP is at-least-once across crash;
+no external sending or socket/resync yet; DEADLINE/LOW_STOCK producers remain unimplemented.

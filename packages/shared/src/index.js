@@ -51,6 +51,8 @@ export const sessionListSchema = z.object({
 }).strict();
 
 export const organizationSettingsSchema = z.object({
+ notificationEmail: z.boolean().optional(),
+ notificationPush: z.boolean().optional(),
  requisites: z.string().trim().max(2000).nullable().optional(),
  publicContact: z.string().trim().max(500).nullable().optional(),
  locale: localeSchema,
@@ -160,3 +162,4 @@ export const notificationQuerySchema = z.object({
  pageSize: z.coerce.number().int().min(1).max(100).default(20),
 }).strict();
 export const notificationIdSchema = z.uuid();
+export const notificationWhatsAppSchema = z.object({ phone: z.string().regex(/^\+[1-9]\d{7,14}$/), locale: localeSchema.default('ru') }).strict();

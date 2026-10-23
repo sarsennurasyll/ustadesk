@@ -3,6 +3,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -128,6 +129,36 @@ class ProfilesTests(unittest.TestCase):
         self.assertEqual(p.exec_count,0)
         self.assertNotIn('services',p.calls)
         self.assertEqual(runner.state_for(self.root,'01')['attempts_total'],0)
+
+    def test_heredoc_failure_never_starts_services_or_development(self):
+        class DeniedShell(legacy.FakePipeline):
+            def command(self,args,log_path,timeout,stdin=None,env=None):
+                if args[-1] == runner.HEREDOC_PROBE:
+                    Path(log_path).write_text("zsh: can't create temp file for here document: operation not permitted\n")
+                    return 1
+                return super().command(args,log_path,timeout,stdin,env)
+        p=DeniedShell(self.root,self.stages)
+        self.assertEqual(self.execute_current(p),1)
+        self.assertEqual(p.exec_count,0)
+        self.assertNotIn('services',p.calls)
+        self.assertEqual(runner.state_for(self.root,'01')['attempts_total'],0)
+
+    def test_filtered_task_environment_supports_real_zsh_heredoc(self):
+        p=tasks.TaskPipeline(self.root,tasks.tasks_for(self.root))
+        Path(p.env['TMPDIR']).mkdir(parents=True,exist_ok=True)
+        settings=p.exec_args(self.root)
+        allowed=json.loads(next(x.split('=',1)[1] for x in settings
+            if x.startswith('shell_environment_policy.include_only=')))
+        filtered={key:value for key,value in p.env.items() if key in allowed}
+        result=subprocess.run(['/bin/zsh','-fc',runner.HEREDOC_PROBE],env=filtered,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('PASS: zsh heredoc inside workspace',result.stdout)
+        self.assertEqual(filtered['TMPPREFIX'],str(self.root/'.codex-progress/tmp/zsh'))
+
+    def test_inherited_outside_tmp_prefix_is_overridden(self):
+        with mock.patch.dict(os.environ,{'TMPPREFIX':'/private/tmp/untrusted-zsh'}):
+            p=self.pipeline()
+        self.assertEqual(p.env['TMPPREFIX'],str(self.root/'.codex-progress/tmp/zsh'))
 
     def test_write_probe_rejects_unconfined_execution_as_success(self):
         evidence=self.root/'probe'

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { runDeliveryOnce } from './delivery-worker.js';
 export const MAX_ATTEMPTS = 5;
 export const LEASE_MS = 30000;
 export const retryDelay = attempt => Math.min(60000, 1000 * 2 ** (attempt - 1));
@@ -36,7 +37,14 @@ export async function deliverClaim(prisma, claim) {
    if (!row || row.state !== 'PROCESSING' || row.leaseToken !== claim.leaseToken || row.leaseUntil <= new Date()) return false;
    const member = await tx.organizationMember.findFirst({ where: { id: row.recipientId, organizationId: row.organizationId, active: true } });
    // Only local inbox delivery. Receipt and terminal state commit atomically.
-   if (member) await tx.notification.upsert({ where: { eventId: row.id }, create: { eventId: row.id }, update: {} });
+   if (member) {
+    await tx.notification.upsert({ where: { eventId: row.id }, create: { eventId: row.id }, update: {} });
+    const settings = await tx.organizationSettings.findUniqueOrThrow({ where: { organizationId: row.organizationId } });
+    for (const [channel, enabled] of [['EMAIL', settings.notificationEmail], ['EXPO', settings.notificationPush]]) {
+     if (enabled) await tx.notificationDelivery.upsert({ where: { eventId_channel: { eventId: row.id, channel } },
+      create: { eventId: row.id, channel, locale: settings.locale }, update: {} });
+    }
+   }
    const state = member ? 'DELIVERED' : 'SKIPPED';
    await tx.notificationAttempt.update({ where: { eventId_number: { eventId: row.id, number: row.attempts } }, data: { state, finishedAt: new Date() } });
    await tx.notificationEvent.update({ where: { id: row.id }, data: { state, leaseUntil: null, leaseToken: null } });
@@ -60,7 +68,7 @@ export async function runOnce(prisma) {
 export function startNotificationWorker(prisma, logger) {
  let stopped = false, timer, pending;
  const tick = () => {
-  pending = runOnce(prisma).catch(() => logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed')).finally(() => {
+  pending = runOnce(prisma).then(() => runDeliveryOnce(prisma)).catch(() => logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed')).finally(() => {
    if (!stopped) { timer = setTimeout(tick, 250); timer.unref(); }
   });
  };

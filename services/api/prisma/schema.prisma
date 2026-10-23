@@ -139,6 +139,8 @@ model AuthRateLimit {
 }
 
 model OrganizationSettings {
+ notificationEmail Boolean @default(false)
+ notificationPush Boolean @default(false)
  publicContact String? @db.VarChar(500)
  requisites String? @db.VarChar(2000)
  organizationId String @id @db.Uuid
@@ -560,6 +562,7 @@ model NotificationEvent {
  recipient OrganizationMember @relation(fields: [recipientId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  repairOrder RepairOrder? @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  deliveries NotificationAttempt[]
+ channels NotificationDelivery[]
  notification Notification?
  @@unique([organizationId, recipientId, dedupKey])
  @@index([state, availableAt, leaseUntil])
@@ -581,4 +584,20 @@ model NotificationAttempt {
  finishedAt DateTime? @db.Timestamptz(3)
  event NotificationEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
  @@unique([eventId, number])
+}
+
+model NotificationDelivery {
+ id String @id @default(uuid()) @db.Uuid
+ eventId String @db.Uuid
+ channel String @db.VarChar(10)
+ locale String @db.VarChar(2)
+ state String @default("PENDING") @db.VarChar(20)
+ attempts Int @default(0)
+ availableAt DateTime @default(now()) @db.Timestamptz(3)
+ leaseUntil DateTime? @db.Timestamptz(3)
+ leaseToken String? @db.Uuid
+ history Json @default("[]")
+ event NotificationEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+ @@unique([eventId, channel])
+ @@index([state, availableAt, leaseUntil])
 }

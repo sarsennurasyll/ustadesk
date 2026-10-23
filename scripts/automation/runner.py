@@ -24,6 +24,7 @@ MAX_ATTEMPTS = 3
 STAGE_TIMEOUT = 5400
 VERIFY_TIMEOUT = 2400
 PERMISSION_PROFILE = 'ustadesk-automation'
+HEREDOC_PROBE = "set -eu\ncat <<'USTADESK_HEREDOC_PROBE'\nPASS: zsh heredoc inside workspace\nUSTADESK_HEREDOC_PROBE\n"
 # Inherit :workspace's protected .git/.agents/.codex/.aws carveouts. Keep the
 # previous repo-only writes; npm/Expo use our explicit in-repo TMPDIR instead.
 PERMISSION_CONFIG = ('permissions = {"ustadesk-automation" = {"extends" = ":workspace", '
@@ -265,6 +266,7 @@ class Pipeline:
         self.env = os.environ.copy()
         self.env.update(CI='1', npm_config_cache=str(root / '.codex-progress/cache/npm'),
                         TMPDIR=str(root / '.codex-progress/tmp'),
+                        TMPPREFIX=str(root / '.codex-progress/tmp/zsh'),
                         XDG_CACHE_HOME=str(root / '.codex-progress/cache'),
                         BUILDX_CONFIG=str(root / '.codex-progress/cache/docker-buildx'),
                         EXPO_NO_TELEMETRY='1', NO_COLOR='1')
@@ -556,7 +558,7 @@ class Pipeline:
                 '-c', 'shell_environment_policy.experimental_use_profile=false',
                 '-c', 'shell_environment_policy.inherit="all"',
                 '-c', 'shell_environment_policy.include_only=' + json.dumps([
-                    'PATH','HOME','USER','LOGNAME','SHELL','LANG','TERM','TMPDIR','CI','npm_config_cache',
+                    'PATH','HOME','USER','LOGNAME','SHELL','LANG','TERM','TMPDIR','TMPPREFIX','CI','npm_config_cache',
                     'XDG_CACHE_HOME','EXPO_NO_TELEMETRY','NO_COLOR','DATABASE_URL','TEST_DATABASE_URL',
                     'JWT_ACCESS_SECRET','JWT_REFRESH_SECRET','S3_ENDPOINT','S3_ACCESS_KEY_ID',
                     'S3_SECRET_ACCESS_KEY','S3_BUCKET','S3_REGION','SMTP_HOST','SMTP_PORT','SMTP_SECURE',
@@ -573,7 +575,11 @@ class Pipeline:
         return [*command, '--cd', str(self.root), *self.sandbox_config(), '--', *args]
 
     def sandbox_preflight(self):
-        return self.command(self.sandbox_command(['/usr/bin/true']), self.directory / 'sandbox-preflight.log', 30)
+        code = self.command(self.sandbox_command(['/usr/bin/true']), self.directory / 'sandbox-preflight.log', 30)
+        if code:
+            return code
+        return self.command(self.sandbox_command(['/bin/zsh', '-lc', HEREDOC_PROBE]),
+                            self.directory / 'sandbox-shell.log', 30)
 
     def verification_args(self, stage, evidence):
         return self.sandbox_command(['python3', str(self.root / 'scripts/automation/verify.py'),
@@ -582,7 +588,7 @@ class Pipeline:
     def verify(self, stage, directory):
         evidence = directory / 'verification'
         evidence.mkdir()
-        safe_keys = {'PATH','HOME','USER','LOGNAME','SHELL','LANG','TERM','TMPDIR','CI','npm_config_cache',
+        safe_keys = {'PATH','HOME','USER','LOGNAME','SHELL','LANG','TERM','TMPDIR','TMPPREFIX','CI','npm_config_cache',
                      'XDG_CACHE_HOME','EXPO_NO_TELEMETRY','NO_COLOR','DATABASE_URL','TEST_DATABASE_URL',
                      'JWT_ACCESS_SECRET','JWT_REFRESH_SECRET','S3_ENDPOINT','S3_ACCESS_KEY_ID',
                      'S3_SECRET_ACCESS_KEY','S3_BUCKET','S3_REGION','SMTP_HOST','SMTP_PORT','SMTP_SECURE',
@@ -689,7 +695,7 @@ Disposable shadow DB не предоставлена; --shadow-database-url и m
             # Ensure the independent verifier can actually use the sandbox, never fall back to host execution.
             rc = self.sandbox_preflight()
             if rc:
-                raise RuntimeError('Sandbox preflight failed; see sandbox-preflight.log. No unsafe fallback.')
+                raise RuntimeError('Sandbox preflight failed; see sandbox-preflight.log and sandbox-shell.log. No unsafe fallback.')
             self.caffeine = subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())], start_new_session=True)
             self.prepare_services()
             all_complete = all(state_for(self.root, s['id'])['status'] == 'completed' for s in self.stages)

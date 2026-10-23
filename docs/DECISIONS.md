@@ -288,3 +288,21 @@ NotificationAttempt и уникальный Notification.eventId. Claim чере
 неопределённого результата при сбое. Последствие: API показывает queued/failed
 историю, DELIVERED относится только к inbox; внешние каналы потребуют собственных
 идемпотентных адаптеров/квитанций и не должны вызываться внутри DB transaction.
+
+## ADR-031 — Локальные каналы отдельно от inbox
+
+NotificationDelivery создаётся атомарно с inbox receipt, unique eventId/channel.
+Альтернатива email внутри inbox transaction отвергнута: SMTP нельзя откатить.
+Отдельный worker имеет 30s lease/token, пять попыток и backoff 1/2/4/8s;
+перехват просроченной аренды фиксирует ABANDONED. Результат транспорта сохраняется
+только владельцем живой аренды. SMTP at-least-once: падение после приёма Mailpit
+может дать повтор, стабильный Message-ID не является exactly-once гарантией.
+Raw transport errors не сохраняются; только MAIL_UNAVAILABLE. Доставка означает
+приём локальным Mailpit, а не прочтение письма или внешнюю доставку.
+
+Оба канала default false в OrganizationSettings; OWNER меняет настройки через
+существующий tenant endpoint. При создании intent фиксируется locale, при отправке
+повторно проверяются канал и active recipient; отключение даёт SKIPPED. Старые inbox
+не backfill. Expo всегда terminal UNCONFIGURED, даже с ключами. WhatsApp endpoint
+проверяет own-recipient ACL и возвращает только generic localized deep link;
+не добавляет доставку. Mobile показывает отдельные состояния inbox/каналов.

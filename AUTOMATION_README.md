@@ -752,9 +752,17 @@ execpolicy rules не изменяются. `--ignore-user-config`, `--ephemeral
 approval-policy=never сохранены. Старый CLI с macos subcommand или прежним native
 интерфейсом продолжает использовать старые безопасные параметры.
 
-Проверка остаётся реальной: внутри выбранного sandbox выполняется `/usr/bin/true`,
-и любой отказ останавливает runner до Docker services и вызовов модели.
+Проверка остаётся реальной: внутри выбранного sandbox выполняются `/usr/bin/true`
+и zsh heredoc с `set -eu`; любой отказ останавливает runner до Docker services
+и вызовов модели. Shell-диагностика сохраняется в `sandbox-shell.log`.
 Ошибки запуска не превращаются в успешный exit и не обходятся host execution.
+
+zsh использует `TMPPREFIX` (по умолчанию `/tmp/zsh`), а не только `TMPDIR`.
+Runner принудительно задаёт `TMPPREFIX=<repo>/.codex-progress/tmp/zsh` и передаёт
+его через фильтр окружения Codex exec и verifier. Изменение одного TMPDIR не
+устраняло `can't create temp file for here document: operation not permitted`.
+Общий `/tmp` остаётся закрыт для записи; профиль и writable roots не расширяются.
+Основание: [документация zsh о TMPPREFIX](https://zsh.sourceforge.io/Doc/Release/Parameters.html#Parameters-Used-By-The-Shell).
 
 Отдельная проверка запуска и изоляции, **без разработки, модели, Docker и push**:
 

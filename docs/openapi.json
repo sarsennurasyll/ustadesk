@@ -6770,7 +6770,7 @@
     "/api/v1/notifications": {
       "get": {
         "summary": "Own membership notification history",
-        "description": "Active authenticated membership, server-derived tenant and recipient, all roles. DELIVERED means local database inbox, not external delivery. No-store. No mutation endpoint. Unknown query fields rejected on list.",
+        "description": "Active authenticated own membership only. Event DELIVERED means local inbox. channels report SMTP Mailpit acceptance / Expo UNCONFIGURED separately. No-store; unknown query fields rejected.",
         "security": [
           {
             "bearerAuth": []
@@ -6860,7 +6860,7 @@
     "/api/v1/notifications/{id}": {
       "get": {
         "summary": "Own membership notification history item",
-        "description": "Active authenticated membership, server-derived tenant and recipient, all roles. DELIVERED means local database inbox, not external delivery. No-store. No mutation endpoint. Unknown query fields rejected on list.",
+        "description": "Active authenticated own membership only. Event DELIVERED means local inbox. channels report SMTP Mailpit acceptance / Expo UNCONFIGURED separately. No-store; unknown query fields rejected.",
         "security": [
           {
             "bearerAuth": []
@@ -6890,6 +6890,102 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/NotificationEvent"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "NOT_FOUND; foreign tenant or recipient"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{id}/whatsapp": {
+      "post": {
+        "summary": "Prepare own notification WhatsApp link without sending",
+        "description": "Own active membership only; no delivery record or external request. Generic event text only, no internal notes or capabilities.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "phone"
+                ],
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "pattern": "^\\+[1-9]\\d{7,14}$"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "ru",
+                      "kk",
+                      "en"
+                    ],
+                    "default": "ru"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prepared link only; no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "url",
+                        "state"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "LINK_ONLY"
+                          ]
+                        }
+                      }
                     }
                   }
                 }
@@ -7287,6 +7383,16 @@
             ],
             "maxLength": 500,
             "description": "Explicit public workshop contact text. Null by default; never derived from staff/customer PII."
+          },
+          "notificationEmail": {
+            "type": "boolean",
+            "default": false,
+            "description": "Owner-managed local notification channel; applies to future inbox deliveries and disables pending sends."
+          },
+          "notificationPush": {
+            "type": "boolean",
+            "default": false,
+            "description": "Owner-managed local notification channel; applies to future inbox deliveries and disables pending sends."
           }
         },
         "required": [
@@ -10111,7 +10217,9 @@
           "state",
           "createdAt",
           "notification",
-          "attempts"
+          "attempts",
+          "channels",
+          "messages"
         ],
         "properties": {
           "id": {
@@ -10216,6 +10324,147 @@
                   "type": "string",
                   "format": "date-time",
                   "nullable": true
+                }
+              }
+            }
+          },
+          "channels": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/NotificationChannel"
+            }
+          },
+          "messages": {
+            "type": "object",
+            "required": [
+              "ru",
+              "kk",
+              "en"
+            ],
+            "properties": {
+              "ru": {
+                "type": "object",
+                "required": [
+                  "subject",
+                  "text"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kk": {
+                "type": "object",
+                "required": [
+                  "subject",
+                  "text"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              "en": {
+                "type": "object",
+                "required": [
+                  "subject",
+                  "text"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotificationChannel": {
+        "type": "object",
+        "required": [
+          "channel",
+          "state",
+          "attempts",
+          "history"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "EMAIL",
+              "EXPO"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "RETRY",
+              "DELIVERED",
+              "DEAD",
+              "SKIPPED",
+              "UNCONFIGURED"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "state"
+              ],
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "PROCESSING",
+                    "RETRY",
+                    "DELIVERED",
+                    "DEAD",
+                    "SKIPPED",
+                    "UNCONFIGURED",
+                    "ABANDONED"
+                  ]
+                },
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "MAIL_UNCONFIGURED",
+                    "MAIL_UNAVAILABLE",
+                    "EXPO_UNCONFIGURED",
+                    "LEASE_EXPIRED"
+                  ]
+                },
+                "finishedAt": {
+                  "type": "string",
+                  "format": "date-time"
                 }
               }
             }
