@@ -10485,5 +10485,30 @@
         "description": "Separate approval-only capability; never a tracking/session token. Do not put in query strings or logs."
       }
     }
+  },
+  "x-socket-io": {
+    "path": "/socket.io",
+    "auth": {
+      "accessToken": "<JWT access token>; verified active DB session and membership"
+    },
+    "serverEvents": {
+      "sync:ready": {
+        "resync": true,
+        "sequence": 0
+      },
+      "sync:invalidate": {
+        "sequence": "connection-local increasing integer",
+        "eventId": "uuid",
+        "kind": "NotificationKind",
+        "topics": [
+          "repairs",
+          "notifications"
+        ]
+      }
+    },
+    "clientEvents": "Forbidden; no room subscriptions or mutations",
+    "recovery": "Mandatory REST resync on each connect; latest 100 recipient records, not durable replay",
+    "revocation": "JWT expiry timer; DB session/membership rechecked each poll and before emit",
+    "documentation": "docs/synchronization.md"
   }
 }

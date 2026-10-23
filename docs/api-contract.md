@@ -212,3 +212,5 @@ Expo always UNCONFIGURED. POST /notifications/{id}/whatsapp accepts strict
 ACL and no-store, no external action/delivery write. Organization settings add
 optional notificationEmail/notificationPush booleans (default false), OWNER mutation
 through existing endpoint; locale/timeZone remain required. ADR-031.
+
+Socket.IO: `/socket.io`, handshake auth.accessToken; server-only sync:ready / sync:invalidate, recipient scope, bounded hints and mandatory reconnect REST resync. See docs/synchronization.md and OpenAPI x-socket-io.

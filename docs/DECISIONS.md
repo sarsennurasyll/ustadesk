@@ -306,3 +306,7 @@ Raw transport errors не сохраняются; только MAIL_UNAVAILABLE.
 не backfill. Expo всегда terminal UNCONFIGURED, даже с ключами. WhatsApp endpoint
 проверяет own-recipient ACL и возвращает только generic localized deep link;
 не добавляет доставку. Mobile показывает отдельные состояния inbox/каналов.
+
+## ADR-032 — Recipient Socket.IO invalidation hints
+
+Use existing committed notification outbox as bounded recipient change source, without another event table or domain socket side effects. Server assigns tenant/role/member rooms but emits only to the authenticated recipient socket after DB revalidation. Alternative tenant broadcasts risk technician data leakage; durable global replay would require a separate commit-ordered log. Consequence: latest 100 snapshots, per-connection sequence/dedup, mandatory REST resync on reconnect; no global ordering/replay guarantee. Mobile consumer belongs to 08-04.

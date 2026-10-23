@@ -127,3 +127,5 @@ worker sends through loopback Mailpit outside transactions, then fenced completi
 bounded retries/lease recovery preserve history separately from inbox state.
 Expo always UNCONFIGURED, WhatsApp link-only, owner-controlled organization flags
 default off; own-member mobile history displays channel outcomes. ADR-031.
+
+Socket transport: modules/synchronization/socket.js reads committed recipient NotificationEvent snapshots, sends data-free REST invalidation hints and rechecks DB session/membership. Server owns tenant/role/member rooms; no client subscriptions. Recovery contract: docs/synchronization.md.

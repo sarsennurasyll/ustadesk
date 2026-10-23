@@ -1,3 +1,4 @@
+import { attachSynchronization } from './modules/synchronization/socket.js';
 import { startNotificationWorker } from './modules/notifications/worker.js';
 import { pathToFileURL } from 'node:url';
 import { PrismaClient } from '@prisma/client';
@@ -13,13 +14,15 @@ export async function startServer(env = process.env) {
   try {
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   } catch (err) { await prisma.$disconnect(); throw err; }
+  const stopSynchronization = attachSynchronization(server, { prisma, secret: env.JWT_ACCESS_SECRET });
   const stopWorker = startNotificationWorker(prisma, logger);
   let closing;
   const shutdown = () => closing ??= (async () => {
     const timeout = setTimeout(() => server.closeAllConnections(), 5000);
     timeout.unref();
     try {
-      await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+      await stopSynchronization();
+      if (server.listening) await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
     } finally {
       clearTimeout(timeout);
       await stopWorker();
