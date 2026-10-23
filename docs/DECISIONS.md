@@ -82,3 +82,14 @@ module владеет запросами/изменением сотрудник
 
 ## ADR-014 — Устройства и tenant-safe связь с клиентом
 Device принадлежит обязательному Customer того же tenant: composite FK закрепляет запрет cross-tenant независимо от HTTP. Альтернатива с одиночным customerId FK оставляла бы инвариант только приложению. Общий Organization lock сериализует association с customer archive; новые связи с архивом отвергаются, существующие сохраняются. Архивирование вместо удаления сохраняет данные для будущих обращений (03-04); PATCH архива конфликтует. Type — ограниченная непустая строка (включая SMARTPHONE), serialNumber необязателен и не unique: без бизнес-требования уникальности нельзя блокировать повторяющиеся/неизвестные номера.
+
+## ADR-015 — Транзакционный приём ремонта
+RepairOrder использует composite device/customer/tenant FK и tenant member FK.
+Альтернатива одиночным FK оставляла бы tenant consistency только в приложении.
+Приём использует существующий Organization lock, общий с CRM/member mutations,
+и tenant/year RepairCounter; count()+1 отвергнут из-за гонки. UTC определяет год.
+Необязательный requestId сохраняет прежний POST contract probe; mobile отправляет
+UUID для безопасного повтора draft, fingerprint mismatch даёт 409.
+Последствия: tenant writes сериализованы; preliminary price не финансовая операция;
+изменение customer устройства с существующим заказом ограничено FK.
+Additive migration применена на выделенной test DB; concurrent HTTP/DB gates подтверждены.

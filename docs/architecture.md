@@ -64,3 +64,8 @@ Organization lock сериализует owner mutations/accept; User lock — s
 См. ADR-010/011/012, docs/auth.md и docs/stages/02.md.
 
 CRM customers: modules/customers routes/shared Zod → service → Prisma Customer. Scope из auth membership, OWNER/ADMINISTRATOR. Tenant writes сериализуются row lock Organization для duplicate warnings; списки читаются в RepeatableRead. Devices: modules/devices routes/shared Zod → service → Prisma Device; composite customerId/organizationId FK. Общий Organization lock сериализует связь с архивированием Customer. Mobile CRM: src/crm/{model.js,screen.jsx}, RHF/shared Zod, tenant Query keys. History routes используют те же scoped services; items=[] до реализации RepairOrder этапа 04, без синтетических обращений.
+
+Repairs intake реализован (04-01; HTTP/PostgreSQL verification passed):
+modules/repairs owns atomic allocation and intake, shared owns schemas,
+mobile src/repairs owns list/form. Composite device/customer/tenant and member FK,
+Organization lock + RepairCounter; ADR-015. No financial effects or workflow yet.

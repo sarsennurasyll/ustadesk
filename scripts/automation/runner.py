@@ -632,6 +632,10 @@ Acceptance suite tests/acceptance/stage-{stage['id']}.test.js: минимум {s
 Значения можно прочитать из .codex-progress/runtime.env, но не печатай и не копируй их в отчёт/исходники.
 npm cache и TMPDIR уже направлены в репозиторий. Нужна генерация Prisma и additive migrations;
 разрешено prisma migrate deploy только на предоставленные localhost dev/test DB. Нельзя reset/drop/truncate.
+Не используй DATABASE_URL/TEST_DATABASE_URL как shadow DB: Prisma пересоздаёт схему даже для migrate diff.
+Disposable shadow DB не предоставлена; --shadow-database-url и migrate dev запрещены.
+Генерируй SQL diff между предыдущей и текущей schema.prisma (--from-schema-datamodel/--to-schema-datamodel), без URL.
+При P3005/утрате migration history остановись, не делай baseline из агента.
 Все настоящие external deliveries отключены. Не выполняй git add/commit/push: это делает только runner
 после независимых gates в codex/ustadesk-development. Никаких других публикаций/deploy, production и удаления данных.
 Не используй внешние MCP/приложения, не отправляй сообщения. Не запускай вложенный Codex.

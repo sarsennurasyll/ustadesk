@@ -6,6 +6,8 @@ datasource db {
   url = env("DATABASE_URL")
 }
 model Organization {
+ repairs RepairOrder[]
+ repairCounters RepairCounter[]
  devices Device[]
   customers Customer[]
   id String @id @default(uuid()) @db.Uuid
@@ -18,6 +20,7 @@ model Organization {
 }
 
 model Customer {
+ repairs RepairOrder[]
  devices Device[]
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
@@ -51,6 +54,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ assignedRepairs RepairOrder[]
  id String @id @default(uuid()) @db.Uuid
  userId String @db.Uuid
  organizationId String @db.Uuid
@@ -121,6 +125,7 @@ model Invitation {
 }
 
 model Device {
+ repairs RepairOrder[]
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  customerId String @db.Uuid
@@ -133,9 +138,45 @@ model Device {
  archivedAt DateTime? @db.Timestamptz(3)
  createdAt DateTime @default(now()) @db.Timestamptz(3)
  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ @@unique([id, customerId, organizationId])
  @@unique([id, organizationId])
  @@index([organizationId, customerId])
  @@index([organizationId, archivedAt, model, id])
  @@index([organizationId, createdAt, id])
  @@index([organizationId, updatedAt, id])
+}
+
+model RepairCounter {
+ organizationId String @db.Uuid
+ year Int
+ value Int
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+ @@id([organizationId, year])
+}
+model RepairOrder {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ customerId String @db.Uuid
+ deviceId String @db.Uuid
+ assignedMemberId String? @db.Uuid
+ requestId String @db.Uuid
+ fingerprint String
+ number String @db.VarChar(15)
+ status String @default("ACCEPTED") @db.VarChar(30)
+ reportedIssue String @db.VarChar(4000)
+ priority String @default("NORMAL") @db.VarChar(10)
+ accessories String @default("") @db.VarChar(2000)
+ condition String @default("") @db.VarChar(2000)
+ expectedAt DateTime? @db.Timestamptz(3)
+ preliminaryPriceMinor Decimal? @db.Decimal(16,0)
+ acceptedAt DateTime @default(now()) @db.Timestamptz(3)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+ customer Customer @relation(fields: [customerId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ device Device @relation(fields: [deviceId, customerId, organizationId], references: [id, customerId, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ assignedMember OrganizationMember? @relation(fields: [assignedMemberId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, number])
+ @@unique([organizationId, requestId])
+ @@index([organizationId, acceptedAt, id])
+ @@index([organizationId, customerId])
+ @@index([organizationId, deviceId])
 }

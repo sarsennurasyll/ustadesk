@@ -33,6 +33,13 @@
 - Локальные сервисы и DATABASE_URL/TEST_DATABASE_URL предоставляет runner.
   Не используй production URL; не выполняй migrate reset, db push --accept-data-loss,
   DROP/TRUNCATE, docker down -v, prune или изменение чужих контейнеров.
+- Не используй DATABASE_URL/TEST_DATABASE_URL как shadow database: Prisma может
+  пересоздать схему даже при migrate diff. Runner не предоставляет disposable
+  shadow DB: --shadow-database-url и migrate dev запрещены. Для генерации SQL
+  сравнивай предыдущую schema.prisma из Git и текущую через
+  --from-schema-datamodel/--to-schema-datamodel без URL. Применение — migrate deploy.
+  P3005/утрата migration history — blocked; baseline/resolve выполняет только
+  явная maintenance-процедура после backup и доказанного совпадения схемы.
 - Не делай git add/commit/push из сессии Codex. Только доверенный runner после всех
   gates выполняет commit и push в sarsennurasyll/ustadesk, ветка
   codex/ustadesk-development, с проверкой точного SHA на remote. main/master,

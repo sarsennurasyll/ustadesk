@@ -43,3 +43,9 @@ PATH может выбирать старый неисправный Node. CLI 0
 или перечень всех выполненных задач. После задачи менять только затронутые сведения.
 
 CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. Карточки запрашивают scoped /{id}/history: items=[] до RepairOrder этапа 04; тогда заменить пустой список чтением заказов.
+
+Repairs intake/list/get: modules/repairs; mobile src/repairs form/list.
+RepairOrder/RepairCounter migration 202610230006_repairs; tenant/year allocation
+and requestId retry share the Organization transaction lock. Dedicated test DB
+migrate deploy and HTTP/concurrency gates pass. CRM history integration remains
+for the later history subtask. ADR-015; docs/stages/04.md.

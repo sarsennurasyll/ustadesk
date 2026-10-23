@@ -211,6 +211,11 @@ integration с 01-02, Expo export с 01-03, Vite build с 07-03. Root Vitest д�
 ru/kk/en, API contracts и инварианты из плана обязательны. Проверяй реализацию, исправляй причину сбоя.
 ENV предоставляет runner: DATABASE_URL(dev), TEST_DATABASE_URL(выделенная localhost test DB), S3/SMTP/JWT.
 Не печатай secrets, не копируй runtime.env. Только additive migrations: никаких reset/drop/truncate/удалений.
+Никогда не используй DATABASE_URL или TEST_DATABASE_URL как shadow database: Prisma пересоздаёт её схему.
+Runner не предоставляет disposable shadow DB; --shadow-database-url и migrate dev запрещены.
+Для генерации SQL используй migrate diff --from-schema-datamodel <предыдущая схема из Git в tmp>
+--to-schema-datamodel services/api/prisma/schema.prisma --script, без URL и подключения к БД.
+Применение — только migrate deploy; P3005/утрата migration history требуют остановки, не baseline из агента.
 Только текущий репозиторий и workspace-write; никакого вложенного Codex и внешних MCP/сообщений/deploy.
 Не редактируй automation/verifiers/criteria/state/PROGRESS.md. Не выполняй git add/commit/push;
 публикацию делает runner после gates только в codex/ustadesk-development.

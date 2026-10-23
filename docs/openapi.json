@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "UstaDesk API",
-    "version": "0.3.1"
+    "version": "0.4.1"
   },
   "paths": {
     "/health": {
@@ -2495,6 +2495,217 @@
           }
         }
       ]
+    },
+    "/api/v1/repairs": {
+      "get": {
+        "summary": "List current organization repairs",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "OWNER or ADMINISTRATOR required"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "Archived resource, idempotency conflict or exhausted numbering"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RepairOrder"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Accept device for repair",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "OWNER or ADMINISTRATOR required"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "Archived resource, idempotency conflict or exhausted numbering"
+          },
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RepairOrder"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "OWNER/ADMINISTRATOR. Tenant from live membership. Customer/device must match and be active. Assignment: active same-tenant TECHNICIAN. Atomic UTC year numbering; no advances accepted. Identical requestId and payload returns original order (201); changed payload 409. Omitted requestId creates a new order.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{id}": {
+      "get": {
+        "summary": "Read current organization repair",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "OWNER or ADMINISTRATOR required"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "Archived resource, idempotency conflict or exhausted numbering"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RepairOrder"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3469,6 +3680,163 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "RepairCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "customerId",
+          "deviceId",
+          "reportedIssue"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional tenant-scoped idempotency key. Omit for a new order each request."
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportedIssue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "URGENT"
+            ],
+            "default": "NORMAL"
+          },
+          "assignedMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Active TECHNICIAN membership in the current organization."
+          },
+          "accessories": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "condition": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "expectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "preliminaryPriceMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": true
+          }
+        }
+      },
+      "RepairOrder": {
+        "type": "object",
+        "required": [
+          "customerId",
+          "deviceId",
+          "reportedIssue",
+          "priority",
+          "assignedMemberId",
+          "accessories",
+          "condition",
+          "expectedAt",
+          "preliminaryPriceMinor",
+          "id",
+          "organizationId",
+          "number",
+          "status",
+          "acceptedAt"
+        ],
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportedIssue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "URGENT"
+            ],
+            "default": "NORMAL"
+          },
+          "assignedMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Active TECHNICIAN membership in the current organization."
+          },
+          "accessories": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "condition": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "expectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "preliminaryPriceMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "pattern": "^UST-[0-9]{4}-[0-9]{6}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED"
+            ]
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     },
     "securitySchemes": {

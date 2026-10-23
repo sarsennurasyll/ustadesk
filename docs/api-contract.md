@@ -73,3 +73,14 @@ invalid UUID 400, TECHNICIAN 403. Архивные карточки доступ
 читать scoped заказы вместо пустого списка; схема элементов и переход к заказу
 добавляются вместе с реальным repair API. Клиент не показывает успешную историю
 до ответа API.
+
+Repairs intake (04-01, проверено HTTP/PostgreSQL): GET/POST /api/v1/repairs,
+GET /api/v1/repairs/{id}; exact fields OpenAPI RepairCreate/RepairOrder.
+OWNER/ADMINISTRATOR; tenant из live membership. Customer/device активны и совпадают,
+assignedMemberId только активный TECHNICIAN текущего tenant. Foreign/mismatch 404,
+archive 409 RESOURCE_ARCHIVED. requestId optional: одинаковые key/payload повторяют
+201 с прежним заказом, изменённый payload 409 IDEMPOTENCY_CONFLICT; без key новый
+заказ. Number UST-UTCYEAR-NNNNNN, tenant uniqueness, 409 NUMBER_EXHAUSTED.
+Money preliminaryPriceMinor в тиын, advance запрещён strict schema. List search
+number/reportedIssue, page/pageSize<=100, acceptedAt desc + id asc.
+CRM history остаётся пустым до следующей подзадачи истории.

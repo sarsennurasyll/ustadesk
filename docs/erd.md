@@ -65,3 +65,9 @@ tokenHash unique, expiry/consumed/revoked). Creator FK → OrganizationMember
 Customer реализован: organizationId FK RESTRICT, composite unique(id, organizationId) для будущих tenant relations, phone non-unique +digits CHECK. Индексы tenant/phone, tenant/archive/name/id, tenant/createdAt/id, tenant/updatedAt/id. Nullable archivedAt/email/notes. Additive migration 202610230004_customers.
 
 Device реализован: обязательные customerId/type/manufacturer/model, nullable serialNumber/archivedAt; composite FK (customerId, organizationId) → Customer, FK RESTRICT/NO ACTION. Unique(id, organizationId), tenant/customer, tenant/archive/model/id и timestamp indexes. Migration 202610230005_devices.
+
+04-01 schema addition (migrate deploy и PostgreSQL tests подтверждены):
+RepairCounter PK(organizationId,year), atomic value. RepairOrder composite
+deviceId/customerId/organizationId FK, customer tenant FK, nullable assignment tenant
+FK; unique organizationId/number and organizationId/requestId. Preliminary price
+Decimal(16,0), no advances. acceptedAt/id tenant index. ADR-015.

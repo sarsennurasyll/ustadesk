@@ -1,3 +1,4 @@
+import { repairRoutes } from './modules/repairs/routes.js';
 import express from 'express';
 import { deviceRoutes } from './modules/devices/routes.js';
 import { customerRoutes } from './modules/customers/routes.js';
@@ -22,6 +23,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret, invitationMailer));
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', deviceRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', repairRoutes(prisma, jwtAccessSecret));
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);

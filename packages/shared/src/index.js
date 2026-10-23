@@ -75,3 +75,15 @@ export const deviceListSchema = customerListSchema.extend({
  customerId: organizationIdSchema.optional(),
  sortBy: z.enum(['model', 'createdAt', 'updatedAt']).default('model'),
 }).strict();
+
+export const repairCreateSchema = z.object({
+ requestId: z.uuid().optional(), customerId: z.uuid(), deviceId: z.uuid(),
+ reportedIssue: z.string().trim().min(1).max(4000),
+ priority: z.enum(['LOW', 'NORMAL', 'URGENT']).default('NORMAL'),
+ assignedMemberId: z.uuid().nullable().default(null),
+ accessories: z.string().trim().max(2000).default(''),
+ condition: z.string().trim().max(2000).default(''),
+ expectedAt: z.iso.datetime({ offset: true }).nullable().default(null),
+ preliminaryPriceMinor: moneyMinorSchema.nullable().default(null),
+}).strict();
+export const repairListSchema = sessionListSchema.extend({ search: z.string().trim().max(200).default('') }).strict();

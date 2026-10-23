@@ -453,6 +453,26 @@ task/unit/integration/full-stage reports. Без этого blocked report не 
 сначала опубликует проверенную 02-01, а затем продолжит план. Сама команда перепроверки
 не запускает разработку 02-02 и не публикует код.
 
+### P3005 после ошибочного использования test DB как shadow database
+
+`prisma migrate diff --from-migrations ... --shadow-database-url ...` может
+пересоздать схему указанной shadow DB. DATABASE_URL и TEST_DATABASE_URL никогда
+нельзя передавать туда: эти базы сохраняют данные и migration history.
+Runner не предоставляет disposable shadow DB; автоматическим агентам запрещены
+`--shadow-database-url` и `migrate dev`. SQL можно генерировать без подключения:
+`migrate diff --from-schema-datamodel <предыдущая schema.prisma из Git в tmp>`
+`--to-schema-datamodel services/api/prisma/schema.prisma --script`.
+
+P3005 не разрешается автоматически через reset или слепой baseline. При maintenance
+сначала сохраните проверяемый pg_dump в игнорируемом `.codex-progress/cache`, затем
+сравните текущую схему с историческими SQL в отдельной новой reference DB.
+Проверьте неизменность SQL относительно подтверждённого Git commit. Только при
+полном структурном совпадении допустим явный `migrate resolve --applied` для
+доказанно существующих миграций, затем обычный additive `migrate deploy`.
+После этого сверяются checksums истории и контрольные суммы существующих строк.
+Несовпадение схемы блокирует восстановление; задача остаётся blocked до реальных
+gates. Reference DB, backup и исходные reports сохраняются; журналы Git не меняются.
+
 ### Git diff exit 2 перед публикацией
 
 `git diff --cached --check` сообщает whitespace-ошибки в **stdout**. Runner сохраняет
