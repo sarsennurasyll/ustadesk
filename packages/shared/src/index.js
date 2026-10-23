@@ -141,3 +141,5 @@ export const paymentCreateSchema = z.object({ repairOrderId: z.uuid(), amountMin
 export const refundCreateSchema = z.object({ paymentId: z.uuid(), amountMinor: moneyMinorSchema.positive(), reason: z.string().trim().min(1).max(1000) }).strict();
 export const discountCreateSchema = z.object({ repairOrderId: z.uuid(), amountMinor: moneyMinorSchema.positive(), reason: z.string().trim().min(1).max(1000) }).strict();
 export const paymentListSchema = sessionListSchema.extend({ repairOrderId: z.uuid() }).strict();
+export const financialReportQuerySchema = z.object({}).strict();
+export const reconciliationQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(20) }).strict();

@@ -184,3 +184,31 @@ occur on retry. UI retains original body/key until confirmed or a definite rejec
 Migration 202610230014_payments includes DB immutability triggers. Automatic migration
 policy rejects procedural SQL and therefore requires runner maintenance review;
 agent must not bypass the gate or rewrite an already test-applied migration.
+
+## ADR-025 — Lifetime reports and stock reconciliation
+
+Reports are read-only projections in modules/reports. Active OWNER/ADMINISTRATOR
+membership determines tenant scope; RepeatableRead covers each complete response.
+Existing ledgers persist the required values; no migration is needed.
+
+Revenue is latest estimate (fallback intake price/zero) less immutable discounts
+for DELIVERED orders only. Advances/receipts are cash. Refunds reduce cash and
+increase debt/consume credit; they do not reverse earned revenue or return parts.
+Commercial price reductions use explicit discounts. Debt and credit are summed
+per order without offset across customers. CANCELLED/DECLINED have zero receivable;
+retained net cash is refundable credit. The order finance endpoint remains a
+provisional price/payment balance.
+
+Cost uses saved CONSUME valueDeltaMinor, never current catalog prices.
+Delivered and cancelled/declined consumed parts are expensed; other consumption
+is work in progress. Gross profit = revenue minus expensed parts cost.
+Labor is workshop work with zero recorded direct payroll cost in this model:
+no wage/overhead ledger exists. This is parts-based gross profit, not net profit.
+Cash-based revenue was rejected because advances are not earned revenue.
+Period/general-ledger accounting needs its own model; this report is lifetime.
+
+Reconciliation reconstructs physical/value from StockMovement plus CONSUME and
+reserved quantity from active StockReservation. Signed differences are read-only.
+Corrections use existing reasoned idempotent movements. Rows are paginated;
+lifetime financial reads and nested ledger histories can grow and may require
+measured SQL aggregation at larger scale. BigInt arithmetic, JSON tiyn strings.

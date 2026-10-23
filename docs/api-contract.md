@@ -149,3 +149,20 @@ price → DISCOUNT_EXCEEDS_TOTAL. New estimate below discounts → ESTIMATE_BELO
 Append-only, atomic audit and common Organization → Repair lock; no external charge.
 Exact schemas/responses: docs/openapi.json. Mobile repairs/payments.jsx retains
 body/key across uncertain failures; explicit retry cannot create a second receipt.
+
+### Reports (06-04, ADR-025)
+
+GET /reports/financial accepts no query parameters. OWNER/ADMINISTRATOR only,
+active membership tenant. Lifetime KZT tiyn strings: revenueMinor, costMinor,
+grossProfitMinor, workInProgressCostMinor, receiptsMinor, refundsMinor,
+netCashMinor, debtMinor, creditMinor. Revenue uses delivered orders less discounts;
+cash/refunds are independent. Saved consumed-parts cost, no payroll/overhead.
+Cancelled orders have no receivable; retained cash is refundable credit.
+
+GET /reports/stock-reconciliation?page=1&pageSize=20 (max 100) compares each
+physical/value/reserved balance with movement/consumption/reserve journals.
+Signed deltas and reconciled boolean; read-only, scoped pagination. Both return
+the data envelope, Cache-Control: no-store, strict shared query validation (400),
+live finance RBAC (403), RepeatableRead snapshots. Exact schemas in OpenAPI.
+Mobile admin dashboard: repairs/reports.jsx, ru/kk/en, exact tiyn display,
+retry and loading/error/empty/offline states.

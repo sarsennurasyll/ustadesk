@@ -5889,6 +5889,295 @@
           }
         }
       }
+    },
+    "/api/v1/reports/financial": {
+      "get": {
+        "summary": "Lifetime financial snapshot",
+        "description": "OWNER/ADMINISTRATOR, active membership tenant only, RepeatableRead snapshot. Strict query. See ADR-025 for recognition and costing; cash refunds never erase earned revenue. No external payment processing.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Tenant snapshot; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "revenueMinor",
+                        "costMinor",
+                        "workInProgressCostMinor",
+                        "receiptsMinor",
+                        "refundsMinor",
+                        "debtMinor",
+                        "creditMinor",
+                        "netCashMinor",
+                        "grossProfitMinor",
+                        "currency",
+                        "scope",
+                        "model"
+                      ],
+                      "properties": {
+                        "revenueMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "costMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "workInProgressCostMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "receiptsMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "refundsMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "debtMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "creditMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "netCashMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "grossProfitMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Integer KZT tiyn; exact decimal string"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "KZT"
+                          ]
+                        },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "LIFETIME"
+                          ]
+                        },
+                        "model": {
+                          "type": "string",
+                          "enum": [
+                            "DELIVERED_REVENUE_PARTS_COST"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or unknown query"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Finance access denied"
+          }
+        }
+      }
+    },
+    "/api/v1/reports/stock-reconciliation": {
+      "get": {
+        "summary": "Read-only paginated stock ledger reconciliation",
+        "description": "OWNER/ADMINISTRATOR, active membership tenant only, RepeatableRead snapshot. Strict query. See ADR-025 for recognition and costing; cash refunds never erase earned revenue. No external payment processing.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant snapshot; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "sku",
+                              "quantity",
+                              "reservedQuantity",
+                              "stockValueMinor",
+                              "ledgerQuantity",
+                              "ledgerValueMinor",
+                              "ledgerReservedQuantity",
+                              "quantityDelta",
+                              "valueDeltaMinor",
+                              "reservedDelta",
+                              "reconciled"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "sku": {
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "integer"
+                              },
+                              "reservedQuantity": {
+                                "type": "integer"
+                              },
+                              "stockValueMinor": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "ledgerQuantity": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "ledgerValueMinor": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "ledgerReservedQuantity": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "quantityDelta": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "valueDeltaMinor": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "reservedDelta": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$",
+                                "description": "Integer KZT tiyn; exact decimal string"
+                              },
+                              "reconciled": {
+                                "type": "boolean"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "required": [
+                            "page",
+                            "pageSize",
+                            "total"
+                          ],
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or unknown query"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Finance access denied"
+          }
+        }
+      }
     }
   },
   "components": {

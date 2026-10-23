@@ -1,10 +1,11 @@
+import { Reports } from './reports.jsx';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { repairStatusSchema } from '@ustadesk/shared';
 import { useSession } from '../auth/runtime.js';
 import { Screen, State, Label, Button, useUI } from '../ui/kit.jsx';
 import { useRepairQuery, QueryFeedback } from './workplace.jsx';
-function Overview({ org }) {
+function Overview({ org, admin }) {
  const { t, colors } = useUI(), [days, setDays] = useState(7);
  const query = useRepairQuery(org, ['dashboard', days], '/api/v1/repairs/dashboard?days=' + days);
  const data = query.data, maximum = Math.max(1, ...(data?.chart.map(row => row.count) ?? []));
@@ -17,11 +18,11 @@ function Overview({ org }) {
  {data.chart.map(row => <View key={row.date} accessibilityLabel={row.date + ': ' + row.count}><Label>{row.date}: {row.count}</Label><View style={{ height: 8, backgroundColor: colors.primary, width: (row.count / maximum * 100) + '%' }} /></View>)}
  <Label>{t('urgentOrders')}</Label>{data.urgent.length === 0 && <State kind="empty" />}{data.urgent.map(row => <Label key={row.id}>{row.number} · {row.reportedIssue}</Label>)}
  <Label>{t('latestActions')}</Label>{data.latestActions.length === 0 && <State kind="empty" />}{data.latestActions.map(row => <Label key={row.id}>{row.createdAt} · {t(row.action)} · {t('actor')}: {row.actorId}</Label>)}
- <Label>{t('financeUnavailable')}</Label></>}
+ {admin && <Reports org={org} />}</>}
  </Screen>;
 }
 export default function Dashboard() {
  const { identity } = useSession();
  if (!identity) return <Screen><State kind="loading" /></Screen>;
- return <Overview key={identity.organization.id + identity.membership.id} org={identity.organization.id} />;
+ return <Overview key={identity.organization.id + identity.membership.id} org={identity.organization.id} admin={['OWNER', 'ADMINISTRATOR'].includes(identity.membership.role)} />;
 }

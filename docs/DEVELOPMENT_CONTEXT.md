@@ -86,3 +86,9 @@ Latest estimate (else intake/zero) is provisional price; estimates below recorde
 discounts conflict. Migration 202610230014_payments has immutability triggers;
 maintenance reviewed the full SQL and pinned its exact SHA-256 in verify.py.
 Any byte change or other procedural SQL still requires review. Do not rewrite applied SQL.
+
+Reports: modules/reports, admin-only GET /reports/financial and
+/reports/stock-reconciliation, RepeatableRead, exact tiyn. Mobile repairs/reports.jsx
+on dashboard; ADR-025 defines lifetime delivered revenue vs cash, saved parts cost,
+WIP and cancelled-order treatment. No payroll/overhead or period reporting.
+Reconciliation compares physical/value/active reserves to journals without writes.
