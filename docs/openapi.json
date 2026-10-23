@@ -2,7 +2,11 @@
   "openapi": "3.0.3",
   "info": {
     "title": "UstaDesk API",
-    "version": "0.8.1"
+    "version": "0.8.1",
+    "x-regression-tests": {
+      "workflow": "tests/tasks/task-09-01.test.js",
+      "scope": "Two-organization repair lifecycle; explicit approval; stock, payment and refund invariants; tracking revocation; lost-response payment replay. Existing REST contracts unchanged."
+    }
   },
   "paths": {
     "/health": {
