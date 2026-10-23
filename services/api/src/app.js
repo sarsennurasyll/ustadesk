@@ -1,3 +1,4 @@
+import { estimateRoutes } from './modules/estimates/routes.js';
 import { repairRoutes } from './modules/repairs/routes.js';
 import { diagnosticRoutes } from './modules/diagnostics/routes.js';
 import { attachmentRoutes } from './modules/attachments/routes.js';
@@ -28,6 +29,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', deviceRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', repairRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', estimateRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', diagnosticRoutes(prisma, jwtAccessSecret));
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use((err, req, res, next) => {

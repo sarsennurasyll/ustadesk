@@ -8,6 +8,7 @@ import { journalEntries } from './model.js';
 import { session, queryClient } from '../auth/runtime.js';
 import { Button, Label, State, useUI } from '../ui/kit.jsx';
 import { Attachments } from './attachments.jsx';
+import { Estimates } from './estimates.jsx';
 import { Diagnostics } from './diagnostics.jsx';
 export function useRepairQuery(org, key, url) {
  return useQuery({ queryKey: ['repairs', org, ...key], queryFn: async ({ signal }) => (await session.request({ url, signal })).data.data });
@@ -46,6 +47,7 @@ export function RepairDetail({ org, id, identity, Picker, onClose }) {
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button><Button disabled={!journal.data || Math.max(journal.data.works.length, journal.data.statusHistory.length) < 20} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  <EntryForm schema={repairWorkSchema} defaults={{ description: '', kind: 'WORK', visibility: 'PRIVATE' }} fields={['description']} choices={{ kind: ['WORK', 'NOTE'], visibility: ['PRIVATE', 'PUBLIC'] }} url={'/api/v1/repairs/' + id + '/works'} org={org} />
  <Diagnostics key={org + id} org={org} order={order} />
+ <Estimates key={org + id + "estimate"} org={org} order={order} />
  <Attachments org={org} repairId={id} /></>}
  </View>;
 }

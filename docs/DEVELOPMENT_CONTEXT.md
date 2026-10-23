@@ -65,3 +65,5 @@ Diagnostics: modules/diagnostics — append-only POST /diagnostics (DIAGNOSIS on
 Vitest isolates each invocation in a fresh test_run_* schema of the runner's
 loopback ustadesk_test DB (ADR-019); config env propagates that URL to all workers.
 Global setup applies real migrations; no schema/data teardown or rate-limit bypass.
+
+Estimates: modules/estimates, migration 202610230010_estimates, immutable versions and scoped history; server BigInt totals/Decimal(16,0), mobile estimates.jsx. ADR-020; approval remains future work.

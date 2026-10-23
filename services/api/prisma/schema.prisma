@@ -75,6 +75,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ estimates Estimate[]
  diagnostics Diagnostic[]
  attachments Attachment[]
  statusHistory RepairStatusHistory[]
@@ -180,6 +181,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ estimates Estimate[]
  diagnostics Diagnostic[]
  attachments Attachment[]
  statusHistory RepairStatusHistory[]
@@ -269,4 +271,38 @@ model AuditLog {
  repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@index([organizationId, repairOrderId, createdAt, id])
+}
+
+model Estimate {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ requestId String @db.Uuid
+ fingerprint String @db.VarChar(64)
+ version Int
+ risk String @db.VarChar(4000)
+ expiresAt DateTime @db.Timestamptz(3)
+ totalMinor Decimal @db.Decimal(16,0)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ items EstimateItem[]
+ @@unique([id, organizationId])
+ @@unique([organizationId, requestId])
+ @@unique([repairOrderId, version])
+ @@index([organizationId, repairOrderId, version])
+}
+model EstimateItem {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ estimateId String @db.Uuid
+ position Int
+ type String @db.VarChar(10)
+ description String @db.VarChar(500)
+ quantity Int
+ unitPriceMinor Decimal @db.Decimal(16,0)
+ totalMinor Decimal @db.Decimal(16,0)
+ estimate Estimate @relation(fields: [estimateId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([estimateId, position])
 }

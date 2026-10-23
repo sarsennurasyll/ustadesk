@@ -1,4 +1,6 @@
 import { z } from 'zod';
+export const estimateItemSchema = z.object({ type: z.enum(['LABOR', 'PART']), description: z.string().trim().min(1).max(500), quantity: z.number().int().min(1).max(100000), unitPriceMinor: z.number().int().min(0).max(1000000000) }).strict();
+export const estimateCreateSchema = z.object({ repairOrderId: z.uuid(), items: z.array(estimateItemSchema).min(1).max(100), risk: z.string().trim().max(4000).default(''), expiresAt: z.iso.datetime({ offset: true }), requestId: z.uuid().optional() }).strict().refine(value => value.items.reduce((sum, row) => sum + BigInt(row.quantity) * BigInt(row.unitPriceMinor), 0n) <= BigInt(Number.MAX_SAFE_INTEGER), { message: 'Total exceeds safe integer range', path: ['items'] });
 export const diagnosticOutcomeSchema = z.enum(['REPAIRABLE', 'NOT_WORTH_REPAIRING', 'NEEDS_MORE_TESTS', 'CUSTOMER_DECLINED']);
 export const diagnosticCreateSchema = z.object({ repairOrderId: z.uuid(), findings: z.string().trim().min(1).max(4000), outcome: diagnosticOutcomeSchema, requestId: z.uuid().optional() }).strict();
 export const attachmentUploadSchema = z.object({ requestId: z.uuid() }).strict();

@@ -80,4 +80,4 @@ CRM owning services project latest 100 persisted repairs after their existing AC
 Mobile home uses dashboard.jsx; workplace.jsx composes shared RHF schemas, server
 permitted transitions, chronological journal and existing private photo panel.
 
-Diagnostics owner: modules/diagnostics (ADR-018), composite order/actor tenant FK. Organization and repair locks serialize requestId and status-sensitive append; Diagnostic + AuditLog atomic. Internal history only; mobile repair detail embeds diagnostics.jsx. Estimates/approvals remain planned.
+Diagnostics owner: modules/diagnostics (ADR-018), composite order/actor tenant FK. Organization and repair locks serialize requestId and status-sensitive append; Diagnostic + AuditLog atomic. Internal history only; mobile repair detail embeds diagnostics.jsx. Estimates: modules/estimates owns immutable Estimate/EstimateItem versions, same scoped policy and lock order, atomic ESTIMATE_CREATED audit. BigInt totals → Decimal(16,0), safe integer response; mobile estimates.jsx editor/history. Approval remains planned.

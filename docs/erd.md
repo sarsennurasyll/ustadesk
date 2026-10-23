@@ -73,3 +73,5 @@ FK; unique organizationId/number and organizationId/requestId. Preliminary price
 Decimal(16,0), no advances. acceptedAt/id tenant index. ADR-015.
 
 RepairStatusHistory/RepairWork/AuditLog implemented: composite repairOrderId/organizationId and actorId/organizationId FK, restrictive deletion; tenant/order/time/id indexes. Initial history only for new intake; append-only API. ADR-016.
+
+Estimate → RepairOrder/OrganizationMember via composite tenant FK; unique repair/version and tenant/requestId. EstimateItem → Estimate via composite tenant FK; ordered immutable LABOR/PART rows with integer quantity and exact Decimal prices/totals. Migration 202610230010_estimates.

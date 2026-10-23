@@ -114,3 +114,7 @@ loopback ustadesk_test. Global setup создаёт только новую сх
 Удаление limiter rows и отключение throttling отвергнуты: они скрывали бы дефекты.
 Схемы не удаляются автоматически; test DB может расти, retention требует отдельного
 решения. Без TEST_DATABASE_URL unit-only запуск не создаёт схемы.
+
+## ADR-020 — Неизменяемые версии смет и точные суммы
+
+05-02: owning module estimates; новый POST создаёт новую версию вместо PATCH строк. Это сохраняет прежнюю стоимость для последующего согласования; mutable draft в БД не нужен. Organization → RepairOrder locks повторяют существующий порядок diagnostics и сериализуют version/requestId вместе со сменой статуса/назначения. Audit записывается в той же транзакции. LABOR/PART, целые количества, BigInt расчёт → Decimal(16,0); ответ ограничен MAX_SAFE_INTEGER. Альтернатива float отклонена из-за округлений, BigInt в JSON — из-за несовместимости клиентов. Новые версии только DIAGNOSIS, статус не меняется; approval/challenge отдельно в 05-03.
