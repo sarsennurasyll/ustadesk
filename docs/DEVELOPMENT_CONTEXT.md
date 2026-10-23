@@ -125,3 +125,8 @@ no external sending; Socket.IO server in modules/synchronization uses recipient 
 REST security headers применяются до всех parsers/routes; CORS grants отсутствуют,
 portal same-origin proxy. Security review/остаточные dependency findings: docs/SECURITY.md.
 Vitest 4.1.12 устраняет critical tinypool chain; root include tests/tasks сохранён.
+
+Рабочий список ремонтов: migration 202610240023_workspace_performance — mixed-order
+B-tree и public.pg_trgm GIN; rollout требует extension privilege и окна CREATE INDEX.
+Mobile repair search debounce 350ms/list staleTime 15s; mutation/reconnect invalidation
+сохранены. Замеры и GIN pending-list caveat: docs/stages/09.md.

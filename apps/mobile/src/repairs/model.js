@@ -7,5 +7,5 @@ export function journalEntries(journal) {
 }
 export function repairListOptions(org, page = 1, search = '', filters = {}) {
  const params = Object.fromEntries(Object.entries({ ...filters, page, pageSize: 20, search }).filter(([, value]) => value !== undefined && value !== ''));
- return { queryKey: ['repairs', org, params], url: '/api/v1/repairs/workspace?' + new URLSearchParams(params) };
+ return { staleTime: 15000, queryKey: ['repairs', org, params], url: '/api/v1/repairs/workspace?' + new URLSearchParams(params) };
 }

@@ -233,6 +233,9 @@ model RepairOrder {
  @@unique([id, organizationId])
  @@unique([organizationId, requestId])
  @@index([organizationId, acceptedAt, id])
+ @@index([organizationId, acceptedAt(sort: Desc), id], map: "RepairOrder_workspace_order_idx")
+ @@index([number(ops: raw("public.gin_trgm_ops"))], type: Gin, map: "RepairOrder_number_search_idx")
+ @@index([reportedIssue(ops: raw("public.gin_trgm_ops"))], type: Gin, map: "RepairOrder_issue_search_idx")
  @@index([organizationId, customerId])
  @@index([organizationId, deviceId])
 }

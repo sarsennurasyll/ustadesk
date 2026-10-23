@@ -7,6 +7,9 @@
       "workflow": "tests/tasks/task-09-01.test.js",
       "scope": "Two-organization repair lifecycle; explicit approval; stock, payment and refund invariants; tracking revocation; lost-response payment replay. Existing REST contracts unchanged.",
       "security": "tests/tasks/task-09-02.test.js"
+    },
+    "x-performance": {
+      "workspace": "Bounded page/pageSize, stable acceptedAt DESC/id ASC ordering; tenant/assigned scope unchanged. Substring ILIKE search uses pg_trgm; tests/tasks/task-09-03.test.js."
     }
   },
   "paths": {

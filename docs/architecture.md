@@ -133,3 +133,7 @@ default off; own-member mobile history displays channel outcomes. ADR-031.
 Socket transport: modules/synchronization/socket.js reads committed recipient NotificationEvent snapshots, sends data-free REST invalidation hints and rechecks DB session/membership. Server owns tenant/role/member rooms; no client subscriptions. Recovery contract: docs/synchronization.md.
 
 Mobile synchronization: apps/mobile/src/synchronization uses authenticated Socket.IO credentials from the existing single-flight session refresh; reconnect/foreground invalidates tenant queries and refetches active REST observers. Sequence dedup is connection-scoped; drafts stay in mounted forms, mutations have no offline queue. Scheduled reminders use the existing notification worker/outbox (ADR-033).
+
+Repair workspace indexes: migration 202610240023_workspace_performance adds mixed-order
+B-tree and GIN public.pg_trgm for existing substring search. No service boundary or
+transaction semantics changed; measured workload/rollout limits: docs/stages/09.md.

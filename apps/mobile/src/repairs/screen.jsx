@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { Controller, useForm } from 'react-hook-form';
@@ -42,15 +42,17 @@ function Intake({ org, onSaved, onCancel }) {
 }
 function Orders({ identity }) {
  const { t, colors } = useUI();
+ const [search, setSearch] = useState('');
  const [page, setPage] = useState(1), [editor, setEditor] = useState(false), [selected, setSelected] = useState(null), [filters, setFilters] = useState({});
  const org = identity.organization.id;
+ useEffect(() => { const timer = setTimeout(() => { setFilters(previous => ({ ...previous, search })); setPage(1); }, 350); return () => clearTimeout(timer); }, [search]);
  const options = repairListOptions(org, page, filters.search ?? '', filters);
- const query = useQuery({ queryKey: options.queryKey, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
+ const query = useQuery({ queryKey: options.queryKey, staleTime: options.staleTime, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
  const filter = (key, value) => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1); };
  return <Screen><Label>{t('orders')}</Label>
  {selected ? <RepairDetail key={selected} org={org} id={selected} identity={identity} Picker={Picker} onClose={() => setSelected(null)} /> : <>
- <TextInput accessibilityLabel={t('search')} placeholder={t('search')} placeholderTextColor={colors.muted} value={filters.search ?? ''} onChangeText={value => filter('search', value)} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, minHeight: 48, padding: 12 }} />
- <Button onPress={() => { setFilters({}); setPage(1); }}>{t('allOrders')}</Button>
+ <TextInput accessibilityLabel={t('search')} placeholder={t('search')} placeholderTextColor={colors.muted} value={search} onChangeText={setSearch} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, minHeight: 48, padding: 12 }} />
+ <Button onPress={() => { setSearch(''); setFilters({}); setPage(1); }}>{t('allOrders')}</Button>
  {repairStatusSchema.options.map(status => <Button key={status} selected={filters.status === status} onPress={() => filter('status', filters.status === status ? undefined : status)}>{t(status)}</Button>)}
  {['LOW', 'NORMAL', 'URGENT'].map(priority => <Button key={priority} selected={filters.priority === priority} onPress={() => filter('priority', filters.priority === priority ? undefined : priority)}>{t(priority)}</Button>)}
  <Button selected={filters.overdue === 'true'} onPress={() => filter('overdue', filters.overdue ? undefined : 'true')}>{t('overdue')}</Button>

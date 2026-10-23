@@ -369,3 +369,9 @@ Installed Gitleaks и built-in path/content scan — 0 findings. Hash comparison
 - 2026-10-24T02:13:50+05:00 — этап 09-02: **running**. Attempt 1/3 Run: `20261024-020131-a2ffcf06`.
 
 - 2026-10-24T02:20:34+05:00 — этап 09-02: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261024-020131-a2ffcf06`.
+
+- 2026-10-24T02:20:52+05:00 — этап 09-02: **completed**. Local gates passed; exact stage commit confirmed on GitHub. Run: `20261024-020131-a2ffcf06`.
+
+- 2026-10-24T02:20:52+05:00 — этап 09-03: **running**. Attempt 1/3 Run: `20261024-020131-a2ffcf06`.
+
+- 2026-10-24T02:26:51+05:00 — этап 09-03: **verified**. Independent checks and mandatory tests passed; GitHub publication pending. Run: `20261024-020131-a2ffcf06`.
