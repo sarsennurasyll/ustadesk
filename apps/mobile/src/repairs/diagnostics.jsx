@@ -1,3 +1,4 @@
+import { createDraftRequest } from './estimate-flow.js';
 import { useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
@@ -15,9 +16,8 @@ export function Diagnostics({ org, order }) {
  const history = useQuery({ queryKey: ['repairs', org, 'diagnostics', order.id, page], queryFn: async ({ signal }) => (await session.request({ url: '/api/v1/repairs/' + order.id + '/diagnostics?page=' + page + '&pageSize=20', signal })).data.data });
  const save = useMutation({
   mutationFn: data => {
-   const payload = JSON.stringify(data);
-   if (attempt.current?.payload !== payload) attempt.current = { payload, requestId: randomUUID() };
-   return session.request({ method: 'post', url: '/api/v1/diagnostics', data: { ...data, requestId: attempt.current.requestId } });
+   attempt.current ??= createDraftRequest(config => session.request(config), randomUUID);
+   return attempt.current.send('/api/v1/diagnostics', data);
   },
   onSuccess: async () => { attempt.current = null; reset(defaults); setPage(1); await queryClient.invalidateQueries({ queryKey: ['repairs', org] }); },
  });

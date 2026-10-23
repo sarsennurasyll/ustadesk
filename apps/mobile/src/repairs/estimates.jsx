@@ -1,3 +1,4 @@
+import { createDraftRequest } from './estimate-flow.js';
 import { Approvals } from './approvals.jsx';
 import { useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
@@ -15,11 +16,11 @@ export function Estimates({ org, order, identity }) {
  const { control, handleSubmit, reset, formState: { errors } } = useForm({ resolver: zodResolver(estimateCreateSchema), defaultValues: defaults });
  const { fields, append, remove } = useFieldArray({ control, name: 'items' });
  const history = useQuery({ queryKey: ['repairs', org, 'estimates', order.id, page], queryFn: async ({ signal }) => (await session.request({ url: '/api/v1/repairs/' + order.id + '/estimates?page=' + page + '&pageSize=20', signal })).data.data });
+ const latest = useQuery({ queryKey: ['repairs', org, 'estimates', order.id, 1], queryFn: async ({ signal }) => (await session.request({ url: '/api/v1/repairs/' + order.id + '/estimates?page=1&pageSize=20', signal })).data.data });
  const save = useMutation({
   mutationFn: data => {
-   const payload = JSON.stringify(data);
-   if (attempt.current?.payload !== payload) attempt.current = { payload, requestId: randomUUID() };
-   return session.request({ method: 'post', url: '/api/v1/estimates', data: { ...data, requestId: attempt.current.requestId } });
+   attempt.current ??= createDraftRequest(config => session.request(config), randomUUID);
+   return attempt.current.send('/api/v1/estimates', data);
   },
   onSuccess: async () => { attempt.current = null; reset(defaults); setPage(1); await queryClient.invalidateQueries({ queryKey: ['repairs', org] }); },
  });
@@ -29,7 +30,7 @@ export function Estimates({ org, order, identity }) {
  {history.isError && <State kind={history.data ? 'cachedError' : 'error'} onRetry={() => history.refetch()} />}
  {history.data?.items.length === 0 && <State kind="empty" />}
  {history.data?.items.map(row => <View key={row.id} style={{ gap: 4 }}><Label>{t('version')}: {row.version} · {t('totalMinor')}: {row.totalMinor}</Label><Label>{t('expiresAt')}: {row.expiresAt} · {t('risk')}: {row.risk}</Label>{row.items.map(item => <Label key={item.id}>{t(item.type)} · {item.description} · {item.quantity} × {item.unitPriceMinor} = {item.totalMinor}</Label>)}{order.status === 'DIAGNOSIS' && <Button disabled={save.isPending} onPress={() => reset({ repairOrderId: order.id, risk: row.risk, expiresAt: defaults.expiresAt, items: row.items.map(({ type, description, quantity, unitPriceMinor }) => ({ type, description, quantity, unitPriceMinor })) })}>{t('reviseEstimate')}</Button>}</View>)}
- <Approvals org={org} order={order} identity={identity} estimate={page === 1 ? history.data?.items[0] : null} />
+ <Approvals org={org} order={order} identity={identity} estimate={latest.data?.items[0]} />
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!history.data || page * 20 >= history.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  {order.status === 'DIAGNOSIS' && <>

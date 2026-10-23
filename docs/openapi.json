@@ -4189,7 +4189,7 @@
     "/api/v1/repairs/{id}/approvals": {
       "get": {
         "summary": "Approval history; admin or assigned technician",
-        "description": "",
+        "description": "Mobile: show decisions with their estimate version and decidedAt; expired/revoked/superseded outstanding challenges are not pending. Refresh history after mutations and on reconnect. Decision never changes repair status; staff uses the existing expectedStatus transition endpoint explicitly.",
         "security": [
           {
             "bearerAuth": []

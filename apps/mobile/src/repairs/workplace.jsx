@@ -1,3 +1,4 @@
+import { EstimateWorkflow } from './estimate-workflow.jsx';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
@@ -46,6 +47,7 @@ export function RepairDetail({ org, id, identity, Picker, onClose }) {
  {journal.data && journal.data.works.length === 0 && journal.data.statusHistory.length === 0 && <State kind="empty" />}
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button><Button disabled={!journal.data || Math.max(journal.data.works.length, journal.data.statusHistory.length) < 20} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  <EntryForm schema={repairWorkSchema} defaults={{ description: '', kind: 'WORK', visibility: 'PRIVATE' }} fields={['description']} choices={{ kind: ['WORK', 'NOTE'], visibility: ['PRIVATE', 'PUBLIC'] }} url={'/api/v1/repairs/' + id + '/works'} org={org} />
+ <EstimateWorkflow key={org + id + 'flow'} org={org} order={order} />
  <Diagnostics key={org + id} org={org} order={order} />
  <Estimates key={org + id + "estimate"} org={org} order={order} identity={identity} />
  <Attachments org={org} repairId={id} /></>}
