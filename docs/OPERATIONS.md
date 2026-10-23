@@ -1,0 +1,82 @@
+# UstaDesk — локальная эксплуатация
+
+Node 24 LTS, npm lockfile, PostgreSQL 17, PostgreSQL client >= server version,
+локальные MinIO и Mailpit. Runner владеет сервисами/volumes и передаёт ENV;
+не запускать второй Compose project. См. infrastructure/README.md и .env.example.
+Никогда не копировать runtime.env, пароли, токены или дампы в Git/логи/CI artifacts.
+
+## Старт и обновление
+
+1. Проверить Node (`node --version`), `git status`, доступность локальных сервисов.
+   На этой машине Node 24: `/opt/homebrew/opt/node@24/bin`; PostgreSQL client 17:
+   `/opt/homebrew/opt/libpq/bin` (обычный PATH выбирал pg_dump 14).
+2. `npm ci`, затем `npm run prisma:generate -w services/api` и
+   `npm run prisma:validate -w services/api`.
+3. Проверить назначение DATABASE_URL, сделать защищённый backup перед обновлением.
+   Применить только `npm run migrate:deploy -w services/api`.
+   Не использовать migrate dev/reset, shadow database, baseline/resolve или db push.
+   P3005/утрата истории — остановка и отдельная maintenance-процедура.
+4. `npm run start -w services/api`; проверить `/health` (реальный SELECT 1).
+   Для UI: `npm run start -w apps/mobile`, `npm run dev -w apps/customer-web`.
+   API loopback по умолчанию; device networking требует отдельной ручной настройки.
+5. После обновления: `npm run lint`, `npm run test:unit`,
+   `npm run test:integration`, `npm run test:acceptance`,
+   `npm run export:android -w apps/mobile`, `npm run build -w apps/customer-web`,
+   `npm audit --audit-level=critical`. Полный `npm audit` показывает также
+   noncritical findings: решение и остатки в docs/SECURITY.md.
+
+TEST_DATABASE_URL — только localhost/ustadesk_test. Vitest создаёт свежую
+`test_run_*` schema и применяет миграции; данные прежних запусков не очищаются.
+JWT_ACCESS_SECRET/JWT_REFRESH_SECRET задаёт runner; не менее 32 символов для access.
+S3_ENDPOINT/credentials/bucket/region — private loopback S3; SMTP_HOST/PORT и
+MAILPIT_URL — только локальный Mailpit. Expo UNCONFIGURED, WhatsApp link-only,
+Kaspi — ручная отметка; внешняя доставка не включается.
+
+## Проверяемый restore drill
+
+`npm test -- tests/tasks/task-09-04.test.js` создаёт синтетические tenant/customer/
+device/repair через настоящий API. `scripts/operations/restore-drill.js` разрешает
+только isolated test_run schema в localhost/ustadesk_test, делает pg_dump custom
+этой schema и pg_restore --exit-on-error в **новую** `ustadesk_restore_<uuid>` DB.
+Нужны CREATEDB и право установки pg_trgm; отсутствие прав — ошибка без fallback.
+Перед CREATE DATABASE проверяются версии pg_dump и pg_restore относительно сервера.
+По умолчанию проверяется PATH, затем установленный Homebrew libpq на macOS.
+`PG_BIN_DIR` явно выбирает каталог обоих клиентов; несовместимый или недоступный
+клиент останавливает drill до создания БД. Настройки пользователя не изменяются.
+Клиентские пароли передаются через окружение дочернего процесса, не argv.
+Архив хранится только в `.codex-progress/tmp/ustadesk_restore_*/snapshot.dump`
+(directory 0700, archive 0600); не загружать его во внешние сервисы.
+
+Проверяются реальные записи и связи, unique/FK (включая cross-tenant rejection),
+авторизация через восстановленный API и сохранность исходной записи. Исходная БД
+и данные не удаляются, restore не использует --clean. Новая DB/архив остаются для
+диагностики; retention и удаление выполняются отдельно уполномоченным оператором.
+Это проверка PostgreSQL schema/data, не восстановление S3: PDF/фото bytes требуют
+отдельной согласованной копии private object store и сверки SHA-256.
+
+## Наблюдение, остановка, восстановление
+
+`/health` проверяет DB, но не готовность S3/SMTP. Проверять ошибки API, возраст
+outbox/DEAD и UNCONFIGURED delivery в истории; не считать их успешной отправкой.
+Состояние миграций: `npm exec -w services/api -- prisma migrate status`.
+SIGTERM/SIGINT закрывают API и Prisma; не удалять volumes. После перезапуска workers
+восстанавливают lease, REST resync перечитывает источник истины. SMTP at-least-once:
+при crash возможен повтор. Повтор финансовой операции — только с прежним ключом.
+При инциденте остановить записи, сохранить безопасную диагностику и копию;
+не откатывать применённый SQL редактированием. Исправление — additive migration.
+Миграция workspace indexes требует pg_trgm privilege и окна блокировки CREATE INDEX;
+контролировать GIN pending list/autovacuum, см. docs/stages/09.md.
+
+## Будущая VPS схема (не развёрнута)
+
+TLS reverse proxy → API/portal; PostgreSQL и private S3 вне публичной сети,
+минимальные DB roles, secrets вне Git, encrypted off-host backups с retention,
+мониторинг и согласованные RPO/RTO. Перед запуском определить владельца backup,
+расписание/retention, хранение ключей, копирование объектов и регулярный restore
+в отдельную среду с проверкой ledger/tenant/FK/SHA-256 и измерением RTO.
+Проверить требования Казахстана к персональным данным. Production restore,
+TLS/domain, firewall, capacity и disaster recovery здесь не проверялись.
+
+CI `.github/workflows/ci.yml`: read-only contents, без secrets/publish/deploy;
+изолированные PostgreSQL/Mailpit/MinIO, lint/tests/Prisma/audit/Expo/Vite.
+CI не загружает дампы, ENV или artifacts. GitHub запуск проверяется после runner push.

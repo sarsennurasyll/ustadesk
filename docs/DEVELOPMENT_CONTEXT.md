@@ -130,3 +130,8 @@ Vitest 4.1.12 устраняет critical tinypool chain; root include tests/tas
 B-tree и public.pg_trgm GIN; rollout требует extension privilege и окна CREATE INDEX.
 Mobile repair search debounce 350ms/list staleTime 15s; mutation/reconnect invalidation
 сохранены. Замеры и GIN pending-list caveat: docs/stages/09.md.
+
+Локальная эксплуатация: docs/OPERATIONS.md, PILOT_CHECKLIST.md; restore-drill.js
+восстанавливает только синтетическую isolated test schema в новую localhost DB,
+не очищает исходные данные. CI lint/tests/build без deploy; S3 recovery/device
+и production остаются отдельными ручными проверками.

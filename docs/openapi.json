@@ -10,6 +10,11 @@
     },
     "x-performance": {
       "workspace": "Bounded page/pageSize, stable acceptedAt DESC/id ASC ordering; tenant/assigned scope unchanged. Substring ILIKE search uses pg_trgm; tests/tasks/task-09-03.test.js."
+    },
+    "x-operations": {
+      "runbook": "docs/OPERATIONS.md",
+      "pilot": "docs/PILOT_CHECKLIST.md",
+      "restore": "Synthetic isolated PostgreSQL restore drill; REST contracts unchanged."
     }
   },
   "paths": {
