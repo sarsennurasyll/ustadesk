@@ -29,6 +29,10 @@ worker/event. Клиентский cache и Socket.IO не являются ис
 
 Транзакционные границы склада/денег/статусов описаны в исходном плане; суммы — KZT
 minor units или точный Decimal. Tracking не равен разрешению согласовать смету.
+Реализованный modules/public выдаёт scoped random tracking capability с hash-at-rest,
+expiry/revoke и PostgreSQL IP limiter; публичный select не читает CRM PII/финансы.
+Административные мутации проверяют live membership tenant и пишут audit атомарно.
+ADR-026; portal UI и documents остаются планируемыми.
 
 Карта владельцев: [MODULE_MAP.md](MODULE_MAP.md). Принятые решения:
 [DECISIONS.md](DECISIONS.md). Стабильные API: [api-contract.md](api-contract.md).

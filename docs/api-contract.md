@@ -20,6 +20,12 @@ Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal 
 - Деньги KZT в целых минимальных единицах; 10000 = 100.00 ₸.
 - Idempotency-Key и conflict semantics обязательны для stock/payment операций по плану.
 - Public tracking — allowlist полей, отдельная capability от явного approval challenge.
+- Tracking реализован: POST /repairs/{id}/tracking-links {expiresInDays?:1..30},
+  201 {data:{token,url}}; DELETE /repairs/{id}/tracking-links/{token} → 204,
+  повтор 204. OWNER/ADMINISTRATOR, live tenant. POST всегда новая ссылка.
+  GET /public/tracking/{token} → data {orderNumber,status,device:{type,manufacturer,model}}.
+  Guess/expired/revoked/wrong scope → 404; 120/IP/min → 429, no-store/no-referrer.
+  Относительный url /tracking/{token}; UI пока планируется. ADR-026, OpenAPI.
 - docs/openapi.json описывает GET /health: 200 {status:"ok",database:"ok"}, 503 error DATABASE_UNAVAILABLE.
 - Неизвестный маршрут: 404 NOT_FOUND; malformed JSON: 400 INVALID_JSON; payload >1 MiB: 413 PAYLOAD_TOO_LARGE.
 - Health — публичная проверка без tenant данных; Organization create — только register,

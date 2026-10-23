@@ -1,3 +1,4 @@
+import { trackingRoutes } from './modules/public/routes.js';
 import { reportRoutes } from './modules/reports/routes.js';
 import { paymentRoutes } from './modules/payments/routes.js';
 import { inventoryRoutes } from './modules/inventory/routes.js';
@@ -28,6 +29,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
       res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } });
     }
   });
+  app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', authRoutes(prisma, jwtAccessSecret, recoveryMailer));
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret, invitationMailer));
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));

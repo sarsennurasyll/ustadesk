@@ -117,6 +117,8 @@ export const repairDashboardSchema = z.object({ days: z.coerce.number().int().re
 export const approvalCreateSchema = z.object({ repairOrderId: z.uuid(), estimateId: z.uuid(), version: z.number().int().positive(), requestId: z.uuid(), requiresIdentityVerification: z.boolean().default(false) }).strict();
 export const approvalDecisionSchema = z.object({ version: z.number().int().positive(), requestId: z.uuid(), decision: z.enum(['APPROVE', 'REJECT', 'CLARIFICATION']), comment: z.string().trim().max(2000).default(''), confirmed: z.literal(true) }).strict();
 export const approvalTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
+export const trackingCreateSchema = z.object({ expiresInDays: z.number().int().min(1).max(30).default(30) }).strict();
+export const trackingTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 
 export const inventoryCreateSchema = z.object({
  name: z.string().trim().min(1).max(200), sku: z.string().trim().min(1).max(100),

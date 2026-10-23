@@ -92,3 +92,8 @@ Reports: modules/reports, admin-only GET /reports/financial and
 on dashboard; ADR-025 defines lifetime delivered revenue vs cash, saved parts cost,
 WIP and cancelled-order treatment. No payroll/overhead or period reporting.
 Reconciliation compares physical/value/active reserves to journals without writes.
+
+Tracking: modules/public, PublicTrackingToken migration 202610230015_tracking;
+admin tenant issue/revoke, random 32-byte hash-at-rest capability, 1–30d scope,
+PostgreSQL IP limiter. Public allowlist only number/status/device; ADR-026.
+Portal UI/PDF/QR remain planned; URL is relative /tracking/{token}.

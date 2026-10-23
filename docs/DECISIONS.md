@@ -212,3 +212,17 @@ reserved quantity from active StockReservation. Signed differences are read-only
 Corrections use existing reasoned idempotent movements. Rows are paginated;
 lifetime financial reads and nested ledger histories can grow and may require
 measured SQL aggregation at larger scale. BigInt arithmetic, JSON tiyn strings.
+
+## ADR-026 — отдельная read-only tracking capability
+
+Tracking живёт в modules/public: 32 криптографически случайных bytes, в БД только
+SHA-256, scope TRACKING_READ и 1–30d expiry/revoke. Composite repair/tenant FK.
+Последовательный номер и staff JWT как публичная ссылка отвергнуты: номер угадываем,
+JWT даёт лишние полномочия. Approval — отдельная capability, GET никогда не согласие.
+Public select ограничен number/status/device; не сериализует внутренние relations.
+Issue/revoke доступны tenant OWNER/ADMINISTRATOR, audit атомарен. POST создаёт новую
+ссылку, raw token невосстановим; DELETE повторяем и не дублирует audit.
+PostgreSQL limiter 120/IP/min учитывает malformed guesses и сохраняется при restart.
+Express не доверяет forwarded IP; trusted proxy потребует отдельной настройки.
+URL относительный /tracking/{token}, портал появится отдельно. No-store/no-referrer;
+не логировать URL с capability на будущих proxy/portal границах.
