@@ -63,3 +63,10 @@ Prisma validate/generate и migrate deploy запускаются на выде�
 Автоматическая очистка истёкших сессий/reset/limiter keys ещё не реализована;
 плановый retention должен сохранять replay evidence до expiresAt.
 Device/emulator/native, внешний SMTP и production не проверялись.
+
+Тестовые прогоны изолированы схемами test_run_* в runner ustadesk_test (ADR-019).
+Vitest globalSetup применяет настоящие миграции перед workers; новый прогон
+не наследует IP-счётчики предыдущего. Внутри схемы лимиты остаются общими и
+сохраняются между подключениями/API restart. Регрессионный тест
+tests/integration/auth-rate-isolation.test.js проверяет HTTP 429 после 300
+запросов, сохранение блокировки и недоверие X-Forwarded-For.

@@ -79,3 +79,5 @@ dashboard uses a repeatable-read snapshot and PostgreSQL UTC day aggregation.
 CRM owning services project latest 100 persisted repairs after their existing ACL.
 Mobile home uses dashboard.jsx; workplace.jsx composes shared RHF schemas, server
 permitted transitions, chronological journal and existing private photo panel.
+
+Diagnostics owner: modules/diagnostics (ADR-018), composite order/actor tenant FK. Organization and repair locks serialize requestId and status-sensitive append; Diagnostic + AuditLog atomic. Internal history only; mobile repair detail embeds diagnostics.jsx. Estimates/approvals remain planned.

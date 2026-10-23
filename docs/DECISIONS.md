@@ -100,3 +100,17 @@ Additive migration применена на выделенной test DB; concurr
 
 ## ADR-017 — Приватные фотографии ремонта
 Причина: MIME клиента и имя файла не доказывают безопасность содержимого. API принимает ограниченный raw image, sharp декодирует и пересжимает без EXIF/GPS перед приватным local S3 PUT; альтернатива прямой presigned upload оставляла бы непроверенные bytes в bucket. Metadata и аудит атомарны в PostgreSQL, composite tenant FK; external PUT вне транзакции, компенсация loser/rollback, crash orphan возможен. Короткий 60s presigned GET выдаётся только после live repair/attachment ACL (assigned technician policy); session revoke не отзывает уже выданную bearer URL до TTL. DELETE удаляет объект и отзывает metadata. Детали retry и partial failure — docs/stages/04.md.
+
+## ADR-018 — Неизменяемая история диагностики
+Причина: исправления findings/outcome должны сохранять автора и прежние результаты. Выбран append-only Diagnostic вместо перезаписи текущего результата; каждая запись является полной версией. Organization lock сериализует tenant requestId (включая повтор ключа для другого заказа), repair lock согласует статус/назначение с repairs workflow; audit в той же транзакции. Альтернатива отдельной таблицы revisions увеличивала бы объём для полного append-only результата без выигрыша. Следствие: исправление создаёт новую запись, история доступна назначенному мастеру; OWNER читает полный audit. DIAGNOSIS-only запись, outcome не вызывает переход автоматически.
+
+## ADR-019 — Изоляция PostgreSQL между тестовыми прогонами
+Накопительные проверки и повторы исчерпывали общий IP-лимит регистрации в public.
+Каждый запуск Vitest получает уникальную схему test_run_* внутри выделенной
+loopback ustadesk_test. Global setup создаёт только новую схему и выполняет
+существующие migrate deploy; URL передаётся всем workers через test.env.
+Соединения и перезапуски API в одном прогоне разделяют сохранённый limiter.
+Лимиты production/API, доверие proxy headers и порог 300 не меняются.
+Удаление limiter rows и отключение throttling отвергнуты: они скрывали бы дефекты.
+Схемы не удаляются автоматически; test DB может расти, retention требует отдельного
+решения. Без TEST_DATABASE_URL unit-only запуск не создаёт схемы.

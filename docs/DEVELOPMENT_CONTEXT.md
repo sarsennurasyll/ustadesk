@@ -59,3 +59,9 @@ PATCH /{id}/assignment (admin, repair lock + audit), GET /repairs/dashboard?days
 (real snapshot counts/UTC chart/urgent/actions). Legacy GET /repairs stays admin-only.
 Mobile screen/workplace/dashboard consume these endpoints, server-provided permitted
 transitions, journal and photos; home is real repair overview. No new migration.
+
+Diagnostics: modules/diagnostics — append-only POST /diagnostics (DIAGNOSIS only), GET /repairs/{id}/diagnostics; tenant/admin or assigned TECHNICIAN, atomic audit, optional requestId retry. Migration 202610230009_diagnostics, ADR-018; mobile src/repairs/diagnostics.jsx.
+
+Vitest isolates each invocation in a fresh test_run_* schema of the runner's
+loopback ustadesk_test DB (ADR-019); config env propagates that URL to all workers.
+Global setup applies real migrations; no schema/data teardown or rate-limit bypass.

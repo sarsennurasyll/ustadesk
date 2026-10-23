@@ -1,4 +1,6 @@
 import { z } from 'zod';
+export const diagnosticOutcomeSchema = z.enum(['REPAIRABLE', 'NOT_WORTH_REPAIRING', 'NEEDS_MORE_TESTS', 'CUSTOMER_DECLINED']);
+export const diagnosticCreateSchema = z.object({ repairOrderId: z.uuid(), findings: z.string().trim().min(1).max(4000), outcome: diagnosticOutcomeSchema, requestId: z.uuid().optional() }).strict();
 export const attachmentUploadSchema = z.object({ requestId: z.uuid() }).strict();
 export const deviceCreateSchema = z.object({
  customerId: z.uuid(),

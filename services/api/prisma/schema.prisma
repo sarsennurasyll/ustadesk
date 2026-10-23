@@ -1,6 +1,27 @@
 generator client {
   provider = "prisma-client-js"
 }
+
+model Diagnostic {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ findings String @db.VarChar(4000)
+ outcome DiagnosticOutcome
+ requestId String @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestId])
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+enum DiagnosticOutcome {
+ REPAIRABLE
+ NOT_WORTH_REPAIRING
+ NEEDS_MORE_TESTS
+ CUSTOMER_DECLINED
+}
 datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")
@@ -54,6 +75,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ diagnostics Diagnostic[]
  attachments Attachment[]
  statusHistory RepairStatusHistory[]
  repairWorks RepairWork[]
@@ -158,6 +180,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ diagnostics Diagnostic[]
  attachments Attachment[]
  statusHistory RepairStatusHistory[]
  works RepairWork[]

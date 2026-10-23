@@ -100,3 +100,5 @@ UTC calendar chart включая сегодня. TECHNICIAN получает т
 и их действия; финансовых показателей нет. OpenAPI 0.4.3.
 
 Dashboard latestActions — безопасная activity projection: id/action/createdAt/repairOrderId/actorId, без details и organizationId. Полный audit endpoint остаётся OWNER-only.
+
+Diagnostics (05-01): POST /diagnostics + GET /repairs/{id}/diagnostics, exact schemas OpenAPI 0.5.0. OWNER/ADMINISTRATOR or assigned TECHNICIAN, live tenant membership. Append only in DIAGNOSIS; correction is a new immutable entry. Read history in any status, createdAt desc/id desc, page/pageSize<=100. requestId optional: same actor/order/findings/outcome repeats 201/id even after status advances; mismatch 409 IDEMPOTENCY_CONFLICT, wrong status 409 INVALID_STATUS, foreign/unassigned 404, invalid input 400. Atomic DIAGNOSTIC_ADDED audit references entry; full audit remains OWNER-only. Outcome does not change repair status.
