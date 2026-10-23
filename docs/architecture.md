@@ -55,7 +55,9 @@ notifications — outbox/delivery. Подробности ограничений
 бизнес-endpoints добавляются позже.
 
 Реализован API foundation: services/api/src/server.js (Express 5), app.js (health/errors),
-config.js (Zod), logger.js (Pino). Prisma 6: Organization, additive migration.
+config.js (Zod), logger.js (Pino). app.js ставит REST security/no-store headers
+до parsers/routes; CORS grants отсутствуют (portal same-origin proxy).
+Redaction credential fields и границы проверки: docs/SECURITY.md. Prisma 6: Organization, additive migration.
 Health исполняет SELECT 1; SIGTERM/SIGINT закрывают HTTP и Prisma.
 
 Identity API реализован в modules/auth: routes валидируют shared schemas, service

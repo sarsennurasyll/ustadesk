@@ -5,7 +5,8 @@
     "version": "0.8.1",
     "x-regression-tests": {
       "workflow": "tests/tasks/task-09-01.test.js",
-      "scope": "Two-organization repair lifecycle; explicit approval; stock, payment and refund invariants; tracking revocation; lost-response payment replay. Existing REST contracts unchanged."
+      "scope": "Two-organization repair lifecycle; explicit approval; stock, payment and refund invariants; tracking revocation; lost-response payment replay. Existing REST contracts unchanged.",
+      "security": "tests/tasks/task-09-02.test.js"
     }
   },
   "paths": {
@@ -10524,5 +10525,15 @@
         "inventory"
       ]
     }
+  },
+  "x-http-security": {
+    "responses": {
+      "Cache-Control": "no-store (private attachment routes: private, no-store)",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+      "X-Frame-Options": "DENY"
+    },
+    "cors": "No Access-Control-Allow-Origin or credentials grants. Portal uses same-origin /api proxy; native clients send bearer tokens. Applies before parsers, including errors and uploads."
   }
 }

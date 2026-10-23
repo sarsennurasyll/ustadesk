@@ -22,6 +22,7 @@ Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal 
 разделы «Обязательные инженерные контракты» и «Контракты независимого HTTP probe».
 Проверяющий код: scripts/automation/probe.py. Не менять его под реализацию.
 
+- HTTP REST: no-store, nosniff, no-referrer, CSP default-src/frame-ancestors/base-uri none, X-Frame-Options DENY; включая parser errors и uploads. CORS grants отсутствуют; portal использует same-origin /api proxy.
 - REST base: /api/v1; health: /health с реальной проверкой PostgreSQL.
 - Ответы: data либо error с code/message; список — data.items с pagination.
 - Роли OWNER/ADMINISTRATOR/TECHNICIAN; tenant принадлежит подтверждённому membership.

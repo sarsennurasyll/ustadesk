@@ -19,6 +19,18 @@ import { healthResponseSchema } from '@ustadesk/shared';
 export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer, invitationMailer }) {
   const app = express();
   app.disable('x-powered-by');
+  // The portal uses a same-origin /api proxy; no cross-origin grants.
+  // Apply before every parser/router, including binary uploads and errors.
+  app.use((req, res, next) => {
+    res.set({
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+      'X-Frame-Options': 'DENY',
+    });
+    next();
+  });
   // Authenticate and bound binary uploads before the generic JSON parser.
   app.use('/api/v1', attachmentRoutes(prisma, jwtAccessSecret));
   app.use(express.json({ limit: '1mb' }));
