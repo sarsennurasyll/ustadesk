@@ -78,3 +78,11 @@ in inventory/reservations.js, migration 202610230013_reservations: tenant lock t
 repair lock; reserve/consume/release + operation/audit atomic. Closing orders rejects
 active reservations; explicit release/consume required. Mobile repairs/parts.jsx.
 All stock writers must share the tenant lock and respect reservedQuantity.
+
+Manual finances: modules/payments, mobile repairs/payments.jsx; ADR-024.
+Payment/Refund/RepairDiscount, exact tiyn string balances, admin-only, immutable
+ledger + audit + operation-scoped retries under Organization → Repair lock.
+Latest estimate (else intake/zero) is provisional price; estimates below recorded
+discounts conflict. Migration 202610230014_payments has immutability triggers;
+maintenance reviewed the full SQL and pinned its exact SHA-256 in verify.py.
+Any byte change or other procedural SQL still requires review. Do not rewrite applied SQL.

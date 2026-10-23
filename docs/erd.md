@@ -83,4 +83,8 @@ InventoryItem stores nonnegative quantity/stockValueMinor with DB CHECK bounds.
 StockReservation → InventoryItem/RepairOrder and ReservationOperation → reservation/actor
 use composite tenant FK (migration 202610230013_reservations). InventoryItem reservedQuantity
 is constrained to [0,quantity]; operations retain exact consumed valueDeltaMinor.
-Financial entities on the target ERD remain planned.
+Payment/Refund/RepairDiscount implemented in 202610230014_payments: composite
+order/actor/tenant FK; Refund also references original payment/order/tenant.
+Unique tenant/requestKey per operation, order/time/id indexes, Decimal(16,0),
+positive amounts, nonempty reason, payment method CHECK. DB append-only triggers
+require procedural SQL review by runner. Reports remain planned.

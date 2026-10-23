@@ -1,3 +1,4 @@
+import { paymentRoutes } from './modules/payments/routes.js';
 import { inventoryRoutes } from './modules/inventory/routes.js';
 import { approvalRoutes } from './modules/approvals/routes.js';
 import { estimateRoutes } from './modules/estimates/routes.js';
@@ -34,6 +35,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', approvalRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', estimateRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', diagnosticRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', paymentRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', inventoryRoutes(prisma, jwtAccessSecret));
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use((err, req, res, next) => {

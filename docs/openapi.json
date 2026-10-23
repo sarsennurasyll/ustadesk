@@ -5300,6 +5300,595 @@
           }
         }
       }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "summary": "Record manual payments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Payment"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      },
+      "get": {
+        "summary": "Read payments ledger",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR, tenant-scoped order. Newest first, bounded pagination. No update/delete routes.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "repairOrderId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Payment"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "page",
+                            "pageSize",
+                            "total"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pagination"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      }
+    },
+    "/api/v1/refunds": {
+      "post": {
+        "summary": "Record manual refunds",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Refund"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      },
+      "get": {
+        "summary": "Read refunds ledger",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR, tenant-scoped order. Newest first, bounded pagination. No update/delete routes.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "repairOrderId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Refund"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "page",
+                            "pageSize",
+                            "total"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pagination"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      }
+    },
+    "/api/v1/discounts": {
+      "post": {
+        "summary": "Record manual discounts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairDiscountCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RepairDiscount"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      },
+      "get": {
+        "summary": "Read discounts ledger",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR, tenant-scoped order. Newest first, bounded pagination. No update/delete routes.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "repairOrderId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RepairDiscount"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "page",
+                            "pageSize",
+                            "total"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pagination"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{id}/finances": {
+      "get": {
+        "summary": "Exact manual payment balance",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "OWNER/ADMINISTRATOR, tenant-scoped order. Repeatable-read snapshot. Price is latest estimate total or intake preliminaryPriceMinor or zero, and is provisional until final estimate. Discount ledger reduces price. Net paid = payments - refunds; debt = max(total - net paid,0); credit = max(net paid - total,0). Advances work before an estimate exists. This is not recognized revenue or profit. All monetary response values are integer tiyn strings. New estimate below recorded discounts returns ESTIMATE_BELOW_DISCOUNT.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FinancialBalance"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT / REFUND_EXCEEDS_PAYMENT / DISCOUNT_EXCEEDS_TOTAL"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8037,6 +8626,308 @@
             }
           }
         }
+      },
+      "PaymentCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK_TRANSFER",
+              "KASPI_MANUAL",
+              "OTHER"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "repairOrderId",
+          "amountMinor",
+          "method"
+        ]
+      },
+      "Payment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestKey": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK_TRANSFER",
+              "KASPI_MANUAL",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "repairOrderId",
+          "actorId",
+          "requestKey",
+          "amountMinor",
+          "reason",
+          "createdAt",
+          "method"
+        ]
+      },
+      "RefundCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "paymentId",
+          "amountMinor",
+          "reason"
+        ]
+      },
+      "Refund": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestKey": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "repairOrderId",
+          "actorId",
+          "requestKey",
+          "amountMinor",
+          "reason",
+          "createdAt",
+          "paymentId"
+        ]
+      },
+      "RepairDiscountCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "repairOrderId",
+          "amountMinor",
+          "reason"
+        ]
+      },
+      "RepairDiscount": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestKey": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "repairOrderId",
+          "actorId",
+          "requestKey",
+          "amountMinor",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "FinancialBalance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "priceMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "discountMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "totalMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "paidMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "refundedMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "netPaidMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "debtMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          },
+          "creditMinor": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Exact integer KZT tiyn"
+          }
+        },
+        "required": [
+          "priceMinor",
+          "discountMinor",
+          "totalMinor",
+          "paidMinor",
+          "refundedMinor",
+          "netPaidMinor",
+          "debtMinor",
+          "creditMinor"
+        ]
       }
     },
     "securitySchemes": {

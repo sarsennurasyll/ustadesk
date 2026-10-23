@@ -2,6 +2,7 @@
 """Independent, runner-owned gates. Called under Codex workspace-write sandbox."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -70,10 +71,27 @@ def migration_tokens(sql):
             i += 1
 
 
+# Explicit maintenance review of the ENTIRE immutable SQL file, not a general
+# exception for functions/triggers. Any byte change requires a new review.
+# This migration only creates three ledger tables, indexes, restrictive FKs and
+# bounds; its trigger function always RAISEs 23514, with no writes/dynamic SQL,
+# SECURITY DEFINER, or external effects. Three BEFORE UPDATE OR DELETE triggers
+# reject changes to Payment, Refund and RepairDiscount. Existing data is untouched.
+REVIEWED_MIGRATIONS = {
+    '202610230014_payments': '64eb84b46e4f6ef1df62aa68a05d2675c9e9f7bd544d88fdf9fb8fa64f5f151d',
+}
+
+
 def assert_safe_migrations(migrations):
     for path in migrations:
+        data = path.read_bytes()
+        reviewed = REVIEWED_MIGRATIONS.get(path.parent.name) if path.name == 'migration.sql' else None
+        if reviewed:
+            require(hashlib.sha256(data).hexdigest() == reviewed,
+                    'Reviewed migration checksum changed; manual review required: ' + str(path))
+            continue
         statement = []
-        tokens = list(migration_tokens(path.read_text())) + [('SYMBOL', ';')]
+        tokens = list(migration_tokens(data.decode())) + [('SYMBOL', ';')]
         for token in tokens:
             if token != ('SYMBOL', ';'):
                 statement.append(token)

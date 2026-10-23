@@ -165,3 +165,22 @@ Assigned TECHNICIAN может работать со своими заказам
 правило carrying value и хранит фактическую стоимость в ReservationOperation.
 Reserve возвращает operation с reservationId, replay возвращает исходный receipt,
 даже после завершения резерва; ключ scoped tenant+reservation operations.
+
+## ADR-024 — Manual financial ledger and order balance
+
+Payments belong to modules/payments, with separate Payment, linked Refund and
+RepairDiscount append-only tables, composite order/actor/tenant FK and restrictive
+relations. Manual CASH/BANK_TRANSFER/KASPI_MANUAL/OTHER bookkeeping only; no gateway.
+OWNER/ADMINISTRATOR read/write; technicians have no finance permission. Each
+operation uses tenant+operation key and actor/payload fingerprint, with atomic audit,
+Organization → RepairOrder lock. Refunds are bounded by original payment minus refunds.
+Discounts append a reasoned reduction bounded by remaining price. Current price is
+latest estimate total, otherwise intake price or zero; this is a provisional balance,
+not recognized revenue/profit (reports remain 06-04). New estimates below existing
+discounts conflict. BigInt calculations and Decimal(16,0), integer tiyn string responses.
+An advance above current price is credit, never negative debt. Unlike overwriting
+payment totals, ledger entries preserve every receipt and refund. No external effects
+occur on retry. UI retains original body/key until confirmed or a definite rejection.
+Migration 202610230014_payments includes DB immutability triggers. Automatic migration
+policy rejects procedural SQL and therefore requires runner maintenance review;
+agent must not bypass the gate or rewrite an already test-applied migration.

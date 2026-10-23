@@ -1,0 +1,105 @@
+import { randomUUID } from 'node:crypto';
+import { beforeAll, afterAll, it, expect } from 'vitest';
+import { repairHarness } from '../integration/repair-workplace.js';
+import { testClient } from '../integration/database.js';
+import { createPaymentService } from '../../services/api/src/modules/payments/service.js';
+let h, independent;
+beforeAll(async () => { h = await repairHarness(); independent = testClient(); });
+afterAll(async () => { await independent?.$disconnect(); await h?.close(); });
+const post = (path, body, key = randomUUID(), actor = h.actor, app) => h.call(actor, 'post', path, body, app).set('Idempotency-Key', key);
+const summary = async id => (await h.call(h.actor, 'get', '/repairs/' + id + '/finances')).body.data;
+const pay = (id, amountMinor = 300, method = 'CASH') => ({ repairOrderId: id, amountMinor, method });
+it('records advances, partial payments, discounts, linked refunds and exact debt', async () => {
+ const order = (await h.create({ preliminaryPriceMinor: 1001 })).body.data;
+ const advance = await post('/payments', pay(order.id));
+ expect(advance.status).toBe(201);
+ expect(advance.body.data.amountMinor).toBe('300');
+ expect((await post('/payments', pay(order.id, 200, 'KASPI_MANUAL'))).status).toBe(201);
+ expect((await post('/discounts', { repairOrderId: order.id, amountMinor: 101, reason: 'Synthetic discount' })).status).toBe(201);
+ expect(await summary(order.id)).toMatchObject({ priceMinor: '1001', totalMinor: '900', paidMinor: '500', debtMinor: '400' });
+ expect((await post('/refunds', { paymentId: advance.body.data.id, amountMinor: 100, reason: 'Synthetic refund' })).status).toBe(201);
+ expect(await summary(order.id)).toMatchObject({ refundedMinor: '100', netPaidMinor: '400', debtMinor: '500' });
+ expect((await post('/payments', pay(order.id, 600, 'BANK_TRANSFER'))).status).toBe(201);
+ expect(await summary(order.id)).toMatchObject({ debtMinor: '0', creditMinor: '100' });
+ expect((await post('/payments', pay(order.id, 1, 'OTHER'))).status).toBe(201);
+ expect((await h.call(h.actor, 'get', '/payments?repairOrderId=' + order.id + '&pageSize=2')).body.data).toMatchObject({ pagination: { total: 4, pageSize: 2 } });
+ expect(await h.prisma.auditLog.count({ where: { repairOrderId: order.id, action: { in: ['PAYMENT_RECORDED', 'REFUND_RECORDED', 'DISCOUNT_RECORDED'] } } })).toBe(6);
+});
+it('serializes concurrent payment retries across independent connections and rejects key changes', async () => {
+ const order = (await h.create()).body.data, body = pay(order.id, 101), key = randomUUID();
+ const results = await Promise.all([post('/payments', body, key), post('/payments', body, key, h.actor, h.restart(independent))]);
+ expect(results.map(r => r.status)).toEqual([201, 201]);
+ expect(results[0].body.data).toEqual(results[1].body.data);
+ expect(await h.prisma.payment.count({ where: { repairOrderId: order.id } })).toBe(1);
+ expect((await post('/payments', { ...body, amountMinor: 102 }, key)).body.error.code).toBe('IDEMPOTENCY_CONFLICT');
+ expect(await summary(order.id)).toMatchObject({ debtMinor: '0', creditMinor: '101' });
+ const second = (await h.create()).body.data;
+ expect((await post('/payments', pay(second.id), key)).status).toBe(409);
+});
+it('limits concurrent refunds to original payment, replays receipts and preserves immutable history', async () => {
+ const order = (await h.create({ preliminaryPriceMinor: 500 })).body.data, payment = (await post('/payments', pay(order.id, 100))).body.data;
+ const body = { paymentId: payment.id, amountMinor: 60, reason: 'Synthetic partial refund' }, key = randomUUID();
+ const results = await Promise.all([post('/refunds', body, key), post('/refunds', body, randomUUID(), h.actor, h.restart(independent))]);
+ expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+ const success = results.find(r => r.status === 201), saved = await h.prisma.refund.findUnique({ where: { id: success.body.data.id } });
+ expect((await post('/refunds', body, saved.requestKey)).body.data).toEqual(success.body.data);
+ expect((await post('/refunds', { ...body, amountMinor: 1 }, saved.requestKey)).status).toBe(409);
+ expect(await summary(order.id)).toMatchObject({ paidMinor: '100', refundedMinor: '60', debtMinor: '460' });
+ await expect(h.prisma.payment.update({ where: { id: payment.id }, data: { amountMinor: '1' } })).rejects.toThrow();
+ await expect(h.prisma.refund.delete({ where: { id: saved.id } })).rejects.toThrow();
+ expect((await h.prisma.payment.findUnique({ where: { id: payment.id } })).amountMinor.toString()).toBe('100');
+});
+it('enforces tenant/RBAC, malformed values and rollback after a ledger insert', async () => {
+ const order = (await h.create({ preliminaryPriceMinor: 100 })).body.data;
+ expect((await post('/payments', pay(order.id), randomUUID(), h.foreign)).status).toBe(404);
+ expect((await post('/payments', pay(order.id), randomUUID(), h.technician)).status).toBe(403);
+ expect((await h.call(h.foreign, 'get', '/repairs/' + order.id + '/finances')).status).toBe(404);
+ expect((await h.call(h.technician, 'get', '/payments?repairOrderId=' + order.id)).status).toBe(403);
+ for (const amountMinor of [0, -1, 1.5]) expect((await post('/payments', pay(order.id, amountMinor))).status).toBe(400);
+ expect((await h.call(h.actor, 'post', '/payments', pay(order.id))).status).toBe(400);
+ expect((await post('/payments', { ...pay(order.id), organizationId: h.foreign.organization.id })).status).toBe(400);
+ expect((await post('/discounts', { repairOrderId: order.id, amountMinor: 101, reason: 'Too large' })).status).toBe(409);
+ // Execute the real service in a real enclosing transaction, then fail after
+ // both ledger and audit have been persisted within that transaction.
+ const key = randomUUID();
+ await expect(h.prisma.$transaction(async tx => {
+  const receipt = await createPaymentService(tx, process.env.JWT_ACCESS_SECRET).create('Bearer ' + h.actor.accessToken, 'PAYMENT', { ...pay(order.id), reason: 'Rollback probe' }, key);
+  expect(await tx.payment.count({ where: { id: receipt.id } })).toBe(1);
+  expect(await tx.auditLog.count({ where: { repairOrderId: order.id, action: 'PAYMENT_RECORDED' } })).toBe(1);
+  throw new Error('Synthetic transaction failure');
+ })).rejects.toThrow('Synthetic transaction failure');
+ expect(await h.prisma.auditLog.count({ where: { repairOrderId: order.id, action: 'PAYMENT_RECORDED' } })).toBe(0);
+ expect(await h.prisma.payment.count({ where: { organizationId: h.actor.organization.id, requestKey: key } })).toBe(0);
+ const payment = (await post('/payments', pay(order.id, 100))).body.data;
+ expect((await post('/refunds', { paymentId: payment.id, amountMinor: 1, reason: 'Foreign refund' }, randomUUID(), h.foreign)).status).toBe(404);
+});
+it('serializes discounts and prevents new estimates below immutable discounts', async () => {
+ const order = (await h.create({ preliminaryPriceMinor: 100 })).body.data;
+ const body = { repairOrderId: order.id, amountMinor: 60, reason: 'Synthetic discount' };
+ const results = await Promise.all([post('/discounts', body), post('/discounts', body, randomUUID(), h.actor, h.restart(independent))]);
+ expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+ const row = results.find(r => r.status === 201).body.data;
+ expect((await post('/discounts', body, row.requestKey)).body.data).toEqual(row);
+ await expect(h.prisma.repairDiscount.update({ where: { id: row.id }, data: { amountMinor: '1' } })).rejects.toThrow();
+ expect((await h.call(h.actor, 'post', '/repairs/' + order.id + '/transitions', { status: 'DIAGNOSIS' })).status).toBe(200);
+ const estimate = amount => ({ repairOrderId: order.id, items: [{ type: 'LABOR', description: 'Synthetic work', quantity: 1, unitPriceMinor: amount }], expiresAt: new Date(Date.now() + 86400000).toISOString() });
+ expect((await h.call(h.actor, 'post', '/estimates', estimate(50))).body.error.code).toBe('ESTIMATE_BELOW_DISCOUNT');
+ expect((await h.call(h.actor, 'post', '/estimates', estimate(200))).status).toBe(201);
+ expect(await summary(order.id)).toMatchObject({ priceMinor: '200', discountMinor: '60', debtMinor: '140' });
+});
+it('keeps aggregate values exact above safe JS integers and denies foreign ledger reads', async () => {
+ const order = (await h.create()).body.data, amount = Number.MAX_SAFE_INTEGER;
+ const key = randomUUID(), body = pay(order.id, amount);
+ const original = await post('/payments', body, key);
+ expect(original.status).toBe(201);
+ expect((await post('/payments', body)).status).toBe(201);
+ expect(await summary(order.id)).toMatchObject({ paidMinor: '18014398509481982', creditMinor: '18014398509481982', debtMinor: '0' });
+ const refund = await post('/refunds', { paymentId: original.body.data.id, amountMinor: amount, reason: 'Synthetic full refund' });
+ expect(refund.status).toBe(201);
+ expect((await post('/payments', body, key)).body.data).toEqual(original.body.data);
+ expect(await summary(order.id)).toMatchObject({ refundedMinor: '9007199254740991', creditMinor: '9007199254740991' });
+ for (const path of ['payments', 'refunds', 'discounts']) expect((await h.call(h.foreign, 'get', '/' + path + '?repairOrderId=' + order.id)).status).toBe(404);
+ expect((await h.call(h.actor, 'get', '/refunds?repairOrderId=' + order.id)).body.data.items).toHaveLength(1);
+ expect((await h.call(h.actor, 'patch', '/payments/' + original.body.data.id, { amountMinor: 1 })).status).toBe(404);
+ expect((await h.call(h.actor, 'delete', '/refunds/' + refund.body.data.id)).status).toBe(404);
+});

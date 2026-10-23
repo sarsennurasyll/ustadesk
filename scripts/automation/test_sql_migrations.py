@@ -121,3 +121,44 @@ class MigrationPolicyTests(unittest.TestCase):
         paths = list((ROOT / 'services/api/prisma/migrations').glob('*/migration.sql'))
         self.assertIn(ROOT / 'services/api/prisma/migrations/202610230001_owner_auth/migration.sql', paths)
         verify.assert_safe_migrations(paths)
+
+    def reviewed_copy(self, content=None):
+        source = ROOT / 'services/api/prisma/migrations/202610230014_payments/migration.sql'
+        path = Path(self.temp.name) / source.parent.name / 'migration.sql'
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(source.read_bytes() if content is None else content)
+        return path
+
+    def test_exact_reviewed_ledger_migration_is_accepted(self):
+        verify.assert_safe_migrations([self.reviewed_copy()])
+
+    def test_review_does_not_authorize_appended_destructive_sql(self):
+        path = self.reviewed_copy()
+        original = path.read_bytes()
+        for sql in [b'DELETE FROM "Payment";', b'DROP TABLE "Payment";', b'TRUNCATE "Payment";']:
+            with self.subTest(sql=sql), self.assertRaisesRegex(verify.GateFailure, 'checksum changed'):
+                verify.assert_safe_migrations([self.reviewed_copy(original + sql)])
+
+    def test_review_rejects_changed_body_or_trigger_and_even_formatting(self):
+        original = self.reviewed_copy().read_bytes()
+        variants = [original.replace(b'RAISE EXCEPTION', b'EXECUTE'),
+                    original.replace(b'BEFORE UPDATE OR DELETE', b'AFTER INSERT'),
+                    original.replace(b'23514', b'00000'), original + b'\n',
+                    original.replace(b'\n', b'\r\n')]
+        for sql in variants:
+            with self.subTest(variant=sql[:30]), self.assertRaisesRegex(verify.GateFailure, 'checksum changed'):
+                verify.assert_safe_migrations([self.reviewed_copy(sql)])
+
+    def test_review_does_not_authorize_renamed_or_extracted_procedures(self):
+        source = self.reviewed_copy()
+        self.path.write_bytes(source.read_bytes())
+        with self.assertRaisesRegex(verify.GateFailure, 'manual review'):
+            verify.assert_safe_migrations([self.path])
+        with self.assertRaisesRegex(verify.GateFailure, 'checksum changed'):
+            verify.assert_safe_migrations([self.reviewed_copy(b'CREATE FUNCTION x() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END; $$;')])
+
+    def test_other_migrations_are_still_scanned_after_a_reviewed_one(self):
+        source = self.reviewed_copy()
+        self.path.write_text('DELETE FROM "Payment";')
+        with self.assertRaisesRegex(verify.GateFailure, 'destructive SQL'):
+            verify.assert_safe_migrations([source, self.path])

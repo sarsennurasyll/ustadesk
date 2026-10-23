@@ -428,6 +428,18 @@ DELETE/DROP/TRUNCATE остаются запрещены, в том числе �
 meta-commands и изменение интерпретации строк требуют ручного рассмотрения;
 строковые тела DO/функций не могут скрыть запрещённые команды. Это консервативный
 предварительный gate, а не замена PostgreSQL/Prisma validation.
+
+Процедурный SQL не разрешается общим правилом. После maintenance-review полного
+файла `202610230014_payments/migration.sql` verifier закрепляет его точные bytes
+SHA-256 `64eb84b46e4f6ef1df62aa68a05d2675c9e9f7bd544d88fdf9fb8fa64f5f151d`.
+Review: только новые таблицы Payment/Refund/RepairDiscount, индексы, restrictive
+FK и CHECK; функция без SECURITY DEFINER/dynamic SQL/записей всегда выбрасывает
+23514. Три BEFORE UPDATE OR DELETE triggers запрещают изменение ledger.
+Любая правка файла, даже пробел, требует нового review и блокирует gates;
+остальные миграции проходят прежний SQL-анализ. Pin защищён как часть verifier,
+не записывается агентом задачи в report/state. PostgreSQL regression проверяет
+UPDATE и DELETE каждой из трёх таблиц и неизменность записей после отказа.
+Это не заменяет остальные gates, Gitleaks, snapshot и Git recovery.
 Основание: [лексические правила PostgreSQL](https://www.postgresql.org/docs/17/sql-syntax-lexical.html)
 и [действия внешних ключей](https://www.postgresql.org/docs/17/ddl-constraints.html#DDL-CONSTRAINTS-FK).
 

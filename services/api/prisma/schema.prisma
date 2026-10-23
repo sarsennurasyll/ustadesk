@@ -77,6 +77,9 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ payments Payment[]
+ refunds Refund[]
+ discounts RepairDiscount[]
  stockMovements StockMovement[]
  reservationOperations ReservationOperation[]
  approvals CustomerApproval[]
@@ -186,6 +189,9 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ payments Payment[]
+ refunds Refund[]
+ discounts RepairDiscount[]
  reservations StockReservation[]
  approvals CustomerApproval[]
  estimates Estimate[]
@@ -420,4 +426,57 @@ model StockMovement {
  actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@unique([organizationId, requestKey])
  @@index([organizationId, inventoryItemId, createdAt, id])
+}
+
+model Payment {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ requestKey String @db.VarChar(128)
+ fingerprint String @db.VarChar(64)
+ amountMinor Decimal @db.Decimal(16,0)
+ reason String @db.VarChar(1000)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ method String @db.VarChar(20)
+ refunds Refund[]
+ @@unique([id, repairOrderId, organizationId])
+ @@unique([organizationId, requestKey])
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+
+model Refund {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ requestKey String @db.VarChar(128)
+ fingerprint String @db.VarChar(64)
+ amountMinor Decimal @db.Decimal(16,0)
+ reason String @db.VarChar(1000)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ paymentId String @db.Uuid
+ payment Payment @relation(fields: [paymentId, repairOrderId, organizationId], references: [id, repairOrderId, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestKey])
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+
+model RepairDiscount {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ requestKey String @db.VarChar(128)
+ fingerprint String @db.VarChar(64)
+ amountMinor Decimal @db.Decimal(16,0)
+ reason String @db.VarChar(1000)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestKey])
+ @@index([organizationId, repairOrderId, createdAt, id])
 }

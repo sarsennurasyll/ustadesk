@@ -135,3 +135,9 @@ export const idempotencyKeySchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 
 export const reservationCreateSchema = z.object({ repairOrderId: z.uuid(), quantity: z.number().int().min(1).max(1000000), reason: z.string().trim().min(1).max(1000).default('Repair parts reservation') }).strict();
 export const reservationActionSchema = z.object({ reason: z.string().trim().min(1).max(1000) }).strict();
+
+export const paymentMethodSchema = z.enum(['CASH', 'BANK_TRANSFER', 'KASPI_MANUAL', 'OTHER']);
+export const paymentCreateSchema = z.object({ repairOrderId: z.uuid(), amountMinor: moneyMinorSchema.positive(), method: paymentMethodSchema, reason: z.string().trim().min(1).max(1000).default('Manual payment') }).strict();
+export const refundCreateSchema = z.object({ paymentId: z.uuid(), amountMinor: moneyMinorSchema.positive(), reason: z.string().trim().min(1).max(1000) }).strict();
+export const discountCreateSchema = z.object({ repairOrderId: z.uuid(), amountMinor: moneyMinorSchema.positive(), reason: z.string().trim().min(1).max(1000) }).strict();
+export const paymentListSchema = sessionListSchema.extend({ repairOrderId: z.uuid() }).strict();

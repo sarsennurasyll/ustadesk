@@ -116,7 +116,7 @@ RECEIPT positive, ADJUSTMENT signed nonzero delta, reason required. Idempotency-
 required, tenant stock scope + actor/payload fingerprint: original 201 or changed
 payload 409. Decimal money serializes as integer tiyn strings; stockValueMinor and
 valueDeltaMinor are authoritative, proportional negative rounding per ADR-022.
-No mutation/deletion of past movements. Reservation contracts follow below; payments remain planned.
+No mutation/deletion of past movements. Reservation contracts follow below; payments are described in the 06-03 contract below.
 # Reservations (06-02)
 
 POST /inventory/{id}/reservations {repairOrderId,quantity,reason?}; POST
@@ -131,3 +131,21 @@ receipt, changed payload 409 IDEMPOTENCY_CONFLICT. Повтор завершен
 с причиной разрешает отмену. Quantity = physical; availableQuantity = quantity -
 reservedQuantity. Consume cost хранится в ReservationOperation.valueDeltaMinor,
 receipt/adjustment cost — в StockMovement. OpenAPI содержит точные схемы.
+
+### 06-03 manual payments (ADR-024)
+
+POST /payments {repairOrderId,amountMinor,method,reason?}, POST /refunds
+{paymentId,amountMinor,reason}, POST /discounts {repairOrderId,amountMinor,reason}.
+Amounts: positive safe integer KZT tiyn; methods CASH/BANK_TRANSFER/KASPI_MANUAL/OTHER.
+Idempotency-Key required (tenant+operation); identical normalized payload/actor
+returns original 201 receipt, changed payload/actor → IDEMPOTENCY_CONFLICT.
+GET /payments|refunds|discounts?repairOrderId=&page=&pageSize= returns bounded history.
+GET /repairs/{id}/finances returns integer string price/discount/total/paid/refunded/
+netPaid/debt/credit *Minor. OWNER/ADMINISTRATOR only, foreign order/payment → 404.
+Price = latest estimate, else intake price or zero; debt/credit split the signed
+balance. Provisional price is distinct from revenue/profit. Refunds link original
+payment and inherit its method; over-refund → REFUND_EXCEEDS_PAYMENT, discount over
+price → DISCOUNT_EXCEEDS_TOTAL. New estimate below discounts → ESTIMATE_BELOW_DISCOUNT.
+Append-only, atomic audit and common Organization → Repair lock; no external charge.
+Exact schemas/responses: docs/openapi.json. Mobile repairs/payments.jsx retains
+body/key across uncertain failures; explicit retry cannot create a second receipt.

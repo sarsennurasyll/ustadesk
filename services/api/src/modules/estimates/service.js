@@ -30,6 +30,8 @@ export function createEstimateService(prisma, secret) {
     const latest = await tx.estimate.findFirst({ where: { organizationId, repairOrderId: order.id }, orderBy: { version: 'desc' } });
     const items = input.items.map((item, position) => ({ ...item, position, totalMinor: (BigInt(item.quantity) * BigInt(item.unitPriceMinor)).toString() }));
     const totalMinor = items.reduce((sum, item) => sum + BigInt(item.totalMinor), 0n).toString();
+    const discounts = (await tx.repairDiscount.aggregate({ where: { organizationId, repairOrderId: order.id }, _sum: { amountMinor: true } }))._sum.amountMinor;
+    if (BigInt(totalMinor) < BigInt(discounts?.toString() ?? '0')) throw new AuthError(409, 'ESTIMATE_BELOW_DISCOUNT', 'Estimate cannot be lower than recorded discounts');
     const estimate = await tx.estimate.create({ data: { repairOrderId: order.id, organizationId, actorId, requestId, fingerprint, version: (latest?.version ?? 0) + 1, risk: input.risk, expiresAt: new Date(input.expiresAt), totalMinor, items: { create: items } }, include: { items: { orderBy: { position: 'asc' } } } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId, action: 'ESTIMATE_CREATED', details: { estimateId: estimate.id, version: estimate.version } } });
     return project(estimate);
