@@ -108,3 +108,11 @@ Documents belong to modules/documents (ADR-027): RepeatableRead source capture,
 PDFKit/Noto Sans rendering, private loopback S3, then atomic Document/audit insert.
 Saved snapshots and PDF bytes are immutable through the API; downloads validate
 live admin membership, tenant and SHA-256. No public storage capability is issued.
+
+Portal approval reuses modules/approvals via separate fragment capability route,
+never the tracking capability. Stable per-payload requestId and explicit consent
+checkbox; server transaction still owns version/expiry/replay/audit. Public approval
+limiter uses persisted IP hashes. Staff Camera accepts opaque document locator,
+resolves live admin tenant metadata; no authorization from QR contents. Public
+tracking details expose deadline/status events and only explicit publicContact,
+never staff/customer contacts or journal comments. ADR-029.

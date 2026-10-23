@@ -44,7 +44,7 @@ export function createApprovalService(prisma, secret) {
     const previous = await tx.customerApproval.findUnique({ where: { organizationId_requestId: { organizationId, requestId: input.requestId } } });
     if (previous) {
      if (previous.repairOrderId !== order.id || previous.estimateId !== input.estimateId || previous.version !== input.version || previous.actorId !== actorId) fail('IDEMPOTENCY_CONFLICT');
-     return { ...project(previous), token: tokenFor(previous.id) };
+     return { ...project(previous), token: tokenFor(previous.id), url: '/approval/' + previous.id + '#' + tokenFor(previous.id) };
     }
     const estimate = await tx.estimate.findFirst({ where: { id: input.estimateId, organizationId, repairOrderId: order.id } });
     if (!estimate) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
@@ -57,7 +57,7 @@ export function createApprovalService(prisma, secret) {
     const id = randomUUID(), token = tokenFor(id);
     const row = await tx.customerApproval.create({ data: { id, organizationId, repairOrderId: order.id, actorId, estimateId: estimate.id, version: estimate.version, requestId: input.requestId, tokenHash: hash(token), expiresAt: new Date(Math.min(estimate.expiresAt.getTime(), Date.now() + 86400000)) } });
     await audit(tx, row, 'APPROVAL_ISSUED');
-    return { ...project(row), token };
+    return { ...project(row), token, url: '/approval/' + row.id + '#' + token };
    });
   },
   async history(header, repairOrderId, { page, pageSize }) {

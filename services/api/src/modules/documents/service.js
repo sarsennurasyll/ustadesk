@@ -14,6 +14,12 @@ export function createDocumentService(prisma, secret) {
   return { organizationId: identity.organization.id, actorId: identity.membership.id };
  }
  return {
+  async locate(header, id) {
+   const { organizationId } = await access(header);
+   const row = await prisma.document.findFirst({ where: { id, organizationId } });
+   if (!row) throw missing();
+   return project(row);
+  },
   async create(header, input) {
    const { organizationId, actorId } = await access(header);
    const requestId = input.requestId ?? randomUUID(), fingerprint = digest(JSON.stringify([actorId, input.repairOrderId, input.type, input.locale]));

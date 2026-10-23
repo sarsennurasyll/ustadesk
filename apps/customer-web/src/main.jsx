@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { messages, trackingToken, trackingQr, responseState, money } from './model.js';
 import './style.css';
 import { Notice } from './notice.jsx';
+import { ApprovalPortal } from './approval.jsx';
 import { statusLabel } from './status.js';
 function Portal() {
  const [locale, setLocale] = useState('ru'), [state, setState] = useState('loading'), [data, setData] = useState(null), [qr, setQr] = useState(null), [revision, refresh] = useState(0);
@@ -22,6 +23,9 @@ function Portal() {
     const response = await fetch(base, { signal: controller.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!response.ok) { if (active) setState(responseState(response.status)); return; }
     const body = await response.json();
+    const detailsResponse = await fetch(base + '/details', { signal: controller.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!detailsResponse.ok) { if (active) setState(responseState(detailsResponse.status)); return; }
+    body.data.details = (await detailsResponse.json()).data;
     if (active) { setData(body.data); setState('ready'); }
     const image = await trackingQr(window.location.origin, token);
     if (active) setQr(image);
@@ -36,6 +40,7 @@ function Portal() {
   <Notice state={state} locale={locale} />
   {state === 'ready' && data && <>
    <section><h2>{data.orderNumber}</h2><p>{[data.device.type, data.device.manufacturer, data.device.model].join(' ')}</p><p>{t.status}: {statusLabel(data.status, locale)}</p></section>
+   <section><h2>{data.details.workshop.name}</h2><p>{data.details.workshop.contact || t.empty}</p><p>{t.expectedAt}: {data.details.expectedAt || t.empty}</p><h3>{t.history}</h3>{data.details.history.map((item, index) => <p key={index}>{statusLabel(item.toStatus, locale)} · {item.createdAt}</p>)}</section>
    <section><h2>{t.estimate}</h2>{data.estimate ? <><p>{data.estimate.approved ? t.approved : t.proposed} · v{data.estimate.version}</p><strong>{money(data.estimate.totalMinor, locale)}</strong><ul>{data.estimate.items.map((item, index) => <li key={index}>{item.description} × {item.quantity}: {money(item.totalMinor, locale)}</li>)}</ul></> : <p>{t.empty}</p>}</section>
    <section><h2>{t.photos}</h2><div className="photos">{data.photos.map(item => <img key={item.id} src={base + '/photos/' + item.id} alt={t.photos} referrerPolicy="no-referrer" loading="lazy" />)}</div>{!data.photos.length && <p>{t.empty}</p>}</section>
    <section><h2>{t.documents}</h2>{data.documents.map(item => <p key={item.id}><a href={base + '/documents/' + item.id} referrerPolicy="no-referrer">{item.type} ({item.locale}) · PDF</a></p>)}{!data.documents.length && <p>{t.empty}</p>}</section>
@@ -43,4 +48,4 @@ function Portal() {
   </>}
  </main>;
 }
-createRoot(document.getElementById('root')).render(React.createElement(Portal));
+createRoot(document.getElementById('root')).render(React.createElement(window.location.pathname.startsWith('/approval/') ? ApprovalPortal : Portal));

@@ -1,11 +1,13 @@
 import { usePreferences, localeLabels } from '../../src/preferences.js';
 import { Button, Label, Screen, useUI } from '../../src/ui/kit.jsx';
 import { AccessPanel } from '../../src/auth/access-panel.jsx';
+import { DocumentScanner } from '../../src/repairs/document-scanner.jsx';
 export default function More() {
   const { locale, theme, setLocale, setTheme } = usePreferences();
   const { t } = useUI();
   return <Screen>
     <AccessPanel />
+    <DocumentScanner />
     <Label>{t('language')}</Label>
     {['ru', 'kk', 'en'].map((value) => <Button key={value} selected={locale === value} onPress={() => setLocale(value)}>{localeLabels[value]}</Button>)}
     <Label>{t('theme')}</Label>

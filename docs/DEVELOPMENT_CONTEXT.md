@@ -66,7 +66,7 @@ Vitest isolates each invocation in a fresh test_run_* schema of the runner's
 loopback ustadesk_test DB (ADR-019); config env propagates that URL to all workers.
 Global setup applies real migrations; no schema/data teardown or rate-limit bypass.
 
-Estimates: modules/estimates, migration 202610230010_estimates, immutable versions and scoped history; server BigInt totals/Decimal(16,0), mobile estimates.jsx. ADR-020. Approvals: modules/approvals, CustomerApproval migration 202610230011_approvals, ADR-021. Admin issue/revoke, assigned history, separate header capability, explicit decision/version/retry/audit; GET never consents. Additional identity verification unconfigured, public UI deferred to stage 07.
+Estimates: modules/estimates, migration 202610230010_estimates, immutable versions and scoped history; server BigInt totals/Decimal(16,0), mobile estimates.jsx. ADR-020. Approvals: modules/approvals, CustomerApproval migration 202610230011_approvals, ADR-021. Admin issue/revoke, assigned history, separate header capability, explicit decision/version/retry/audit; GET never consents. Additional identity verification unconfigured; portal approval UI описан ниже.
 
 Mobile diagnostic/estimate flow: src/repairs/estimate-workflow.jsx composes real histories, current-version decision and server-permitted explicit status transitions; estimate-flow.js owns presentation and transport retry keys. Clarification returns require a shared-schema reason; no staff impersonation of customer decisions. Stage-05 acceptance covers the complete flow.
 
@@ -104,3 +104,9 @@ Documents: modules/documents, six PDF types/ru-kk-en embedded Noto Sans;
 Document migration 202610230016_documents, RepeatableRead immutable API snapshot,
 private S3 bytes+SHA-256 and live admin tenant download, optional requestId retry.
 Organization settings support optional requisites; docs/documents.md, ADR-027.
+
+Portal approval: `/approval/{id}#capability`, issued relative URL in approvals;
+explicit version-bound action/stable retry key/public IP limiter. Camera staff
+locator uses authenticated GET /documents/{id}; customer QR stays separate.
+Portal `/details`: deadline/status events/explicit workshop publicContact;
+nullable settings migration 202610230018. ADR-029; docs/customer-portal.md.

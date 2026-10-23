@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "UstaDesk API",
-    "version": "0.7.0"
+    "version": "0.7.3"
   },
   "paths": {
     "/health": {
@@ -937,7 +937,7 @@
       },
       "patch": {
         "summary": "Replace organization settings",
-        "description": "OWNER only; locale/timeZone and optional nullable requisites (max 2000 characters).",
+        "description": "OWNER only; locale/timeZone, optional nullable requisites (max 2000) and explicit publicContact (max 500). publicContact is exposed to live tracking links; default null.",
         "security": [
           {
             "bearerAuth": []
@@ -4324,7 +4324,7 @@
     "/api/v1/public/approvals/{id}": {
       "get": {
         "summary": "Read approval-bound estimate without recording consent",
-        "description": "No writes. Valid approval capability in X-Approval-Token required. Validates revocation, expiry, latest version and AWAITING_APPROVAL status. Whitelisted estimate only; no customer contacts, notes, actors or private files. Cache-Control: no-store; Referrer-Policy: no-referrer.",
+        "description": "No writes. Valid approval capability in X-Approval-Token required. Validates revocation, expiry, latest version and AWAITING_APPROVAL status. Whitelisted estimate only; no customer contacts, notes, actors or private files. Cache-Control: no-store; Referrer-Policy: no-referrer. PostgreSQL persisted IP limit: 120 requests/minute including malformed guesses. Cache-Control no-store; Referrer-Policy no-referrer.",
         "security": [
           {
             "approvalCapability": []
@@ -4358,6 +4358,9 @@
           },
           "409": {
             "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          },
+          "429": {
+            "description": "Unavailable or invalid input"
           }
         },
         "parameters": [
@@ -4376,7 +4379,7 @@
     "/api/v1/public/approvals/{id}/decision": {
       "post": {
         "summary": "Record explicit approve/reject/clarification",
-        "description": "confirmed=true required. Repair lock serializes decisions, revocations, versions and status changes. Decision/time plus audit atomic; no automatic repair transition. Exact version/requestId/decision/comment retry returns original receipt even after expiry/status change, without writing again. Changed request conflicts. Capability possession proves explicit action, not verified identity or legal signature. Cache-Control: no-store.",
+        "description": "confirmed=true required. Repair lock serializes decisions, revocations, versions and status changes. Decision/time plus audit atomic; no automatic repair transition. Exact version/requestId/decision/comment retry returns original receipt even after expiry/status change, without writing again. Changed request conflicts. Capability possession proves explicit action, not verified identity or legal signature. Cache-Control: no-store. PostgreSQL persisted IP limit: 120 requests/minute including malformed guesses. Cache-Control no-store; Referrer-Policy no-referrer.",
         "security": [
           {
             "approvalCapability": []
@@ -4410,6 +4413,9 @@
           },
           "409": {
             "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          },
+          "429": {
+            "description": "Unavailable or invalid input"
           }
         },
         "requestBody": {
@@ -6659,6 +6665,107 @@
           }
         }
       }
+    },
+    "/api/v1/documents/{id}": {
+      "get": {
+        "tags": [
+          "Documents"
+        ],
+        "summary": "Resolve authenticated staff document QR locator",
+        "description": "Live OWNER/ADMINISTRATOR and tenant scope; no storage URL or capability. Customer tracking QR is never a staff locator.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unavailable or invalid input"
+          },
+          "403": {
+            "description": "Unavailable or invalid input"
+          },
+          "404": {
+            "description": "Unavailable or invalid input"
+          }
+        }
+      }
+    },
+    "/api/v1/public/tracking/{token}/portal/details": {
+      "get": {
+        "tags": [
+          "Public tracking"
+        ],
+        "summary": "Allowlisted workshop contact, deadline and latest 100 status events",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PortalDetails"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable or invalid input"
+          },
+          "429": {
+            "description": "Unavailable or invalid input"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7031,6 +7138,14 @@
             "type": "string",
             "nullable": true,
             "maxLength": 2000
+          },
+          "publicContact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Explicit public workshop contact text. Null by default; never derived from staff/customer PII."
           }
         },
         "required": [
@@ -8757,6 +8872,10 @@
           "token": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
+          },
+          "url": {
+            "type": "string",
+            "description": "Relative /approval/{id}#capability link; prefix trusted portal origin. Fragment is sent only as X-Approval-Token."
           }
         },
         "required": [
@@ -8769,7 +8888,8 @@
           "decision",
           "comment",
           "decidedAt",
-          "token"
+          "token",
+          "url"
         ]
       },
       "ApprovalView": {
@@ -9779,6 +9899,65 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PortalDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedAt",
+          "workshop",
+          "history"
+        ],
+        "properties": {
+          "expectedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "workshop": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "contact"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "contact": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 500
+              }
+            }
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "toStatus",
+                "createdAt"
+              ],
+              "properties": {
+                "toStatus": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
           }
         }
       }

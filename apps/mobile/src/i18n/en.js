@@ -1,4 +1,9 @@
 export default {
+ documentQrScan: "Scan document QR",
+ documentQrPermission: "Allow camera access",
+ documentQrInvalid: "This is not a UstaDesk document QR",
+ documentQrUnavailable: "Document unavailable for your role or organization",
+
  financialReports: "Financial reports",
  reportModel: "Lifetime · delivered revenue; parts cost. Payroll and overhead excluded. Amounts in KZT tiyn.",
  revenueMinor: "Revenue",

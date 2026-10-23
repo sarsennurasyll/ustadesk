@@ -262,3 +262,17 @@ Attachment/Document customerVisible default false. Только tenant admin я�
 Полученные байты отозвать нельзя. Latest estimate явно помечена proposed/approved;
 просмотр не предоставляет APPROVAL capability и не пишет решения. Customer QR
 содержит только random tracking URL. Staff scanner/approval UI не входят в 07-03.
+
+## ADR-029 — Portal approval capability and completion of public projection
+
+Approval page uses `/approval/{id}#token` and sends X-Approval-Token only to the
+existing approvals API. Reusing tracking scope would grant monetary consent to
+read-only links; query tokens would enter server URLs. Fragment links remain
+sensitive and must be shared deliberately; no delivery adapter or identity/legal
+signature assertion. Exact retries retain requestId; edits start a new action.
+
+Keep existing strict portal/tracking responses unchanged; add `/portal/details`
+for deadline and allowlisted latest 100 status events. Workshop contact is an
+explicit nullable OWNER setting, not inferred from private identities/requisites.
+One additive column migration. Staff QR resolves only an opaque document locator
+through live admin tenant lookup; Camera never follows arbitrary decoded URLs.

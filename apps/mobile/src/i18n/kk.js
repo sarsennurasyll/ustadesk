@@ -1,4 +1,9 @@
 export default {
+ documentQrScan: "Құжат QR сканерлеу",
+ documentQrPermission: "Камераға рұқсат беріңіз",
+ documentQrInvalid: "Бұл UstaDesk құжатының QR коды емес",
+ documentQrUnavailable: "Құжат рөліңізге немесе ұйымыңызға қолжетімсіз",
+
  financialReports: "Қаржылық есептер",
  reportModel: "Барлық уақыт · берілген тапсырыстардың түсімі; бөлшектер құны. Жалақы мен үстеме шығындар есептелмеген. Сомалар KZT тиынмен.",
  revenueMinor: "Түсім",

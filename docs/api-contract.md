@@ -187,3 +187,13 @@ the data envelope, Cache-Control: no-store, strict shared query validation (400)
 live finance RBAC (403), RepeatableRead snapshots. Exact schemas in OpenAPI.
 Mobile admin dashboard: repairs/reports.jsx, ru/kk/en, exact tiyn display,
 retry and loading/error/empty/offline states.
+
+07-04: ApprovalIssued additionally returns relative `url=/approval/{id}#token`;
+prefix a trusted portal origin. Public approvals: PostgreSQL 120 requests/IP/minute
+including invalid requests, no-store/no-referrer. Identical network retries retain
+requestId. GET /documents/{id}: live admin tenant metadata lookup of opaque staff
+QR locator; foreign/absent 404, technician 403, unauthenticated 401.
+GET /public/tracking/{token}/portal/details: live tracking capability/limiter;
+{expectedAt, workshop:{name,contact}, history:[{toStatus,createdAt}]}, latest 100
+status events without comment/reason/actor. OWNER settings accepts optional nullable
+publicContact (max 500), explicit public text, default null. OpenAPI 0.7.3; ADR-029.

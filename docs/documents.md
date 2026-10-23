@@ -45,3 +45,8 @@ opaque staff locator `ustadesk:document:<uuid>` без PII. Сканер и пу
 tenant/role/session, snapshot/restart/retry/concurrency/integrity. Сгенерированные
 PDF остаются только в локальном private S3, fixtures PDF в Git не добавляются.
 Визуальный review печатных страниц, native/device и production не выполнены.
+
+07-04: staff сканер теперь доступен в mobile «Ещё», CameraView принимает только
+opaque document locator и разрешает его через GET /documents/{id} с live
+OWNER/ADMINISTRATOR/tenant проверкой; customer tracking QR не принимается.
+Metadata lookup не выдаёт storageKey/download URL. См. ADR-029.

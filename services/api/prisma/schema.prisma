@@ -138,6 +138,7 @@ model AuthRateLimit {
 }
 
 model OrganizationSettings {
+ publicContact String? @db.VarChar(500)
  requisites String? @db.VarChar(2000)
  organizationId String @id @db.Uuid
  locale String @default("ru") @db.VarChar(2)

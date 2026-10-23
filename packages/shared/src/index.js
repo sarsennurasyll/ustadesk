@@ -52,6 +52,7 @@ export const sessionListSchema = z.object({
 
 export const organizationSettingsSchema = z.object({
  requisites: z.string().trim().max(2000).nullable().optional(),
+ publicContact: z.string().trim().max(500).nullable().optional(),
  locale: localeSchema,
  timeZone: z.enum(['Asia/Almaty', 'Asia/Aqtau', 'Asia/Aqtobe', 'Asia/Atyrau', 'Asia/Oral', 'Asia/Qostanay', 'Asia/Qyzylorda']),
 }).strict();

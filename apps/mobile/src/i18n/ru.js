@@ -1,4 +1,9 @@
 export default {
+ documentQrScan: "Сканировать QR документа",
+ documentQrPermission: "Разрешите доступ к камере",
+ documentQrInvalid: "Это не QR документа UstaDesk",
+ documentQrUnavailable: "Документ недоступен для вашей роли или организации",
+
  financialReports: "Финансовые отчёты",
  reportModel: "За всё время · выручка по выданным заказам; себестоимость деталей. Зарплата и накладные расходы не учтены. Суммы в тиынах KZT.",
  revenueMinor: "Выручка",

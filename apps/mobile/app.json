@@ -9,7 +9,21 @@
       "expo-router",
       "expo-font",
       "expo-secure-store",
-      ["expo-image-picker", { "photosPermission": "UstaDesk: выберите фото ремонта", "cameraPermission": "UstaDesk: сфотографируйте устройство", "microphonePermission": false }]
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "UstaDesk: выберите фото ремонта",
+          "cameraPermission": "UstaDesk: сфотографируйте устройство",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "UstaDesk: сканируйте QR документа",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "android": {
       "package": "kz.ustadesk.mobile"

@@ -45,6 +45,11 @@ export function createTrackingService(prisma, secret) {
    const row = await prisma.publicTrackingToken.findFirst({ where: { tokenHash: hash(token), scope: 'TRACKING_READ', revokedAt: null, expiresAt: { gt: new Date() } } });
    if (!row) missing();
    const where = { organizationId: row.organizationId, repairOrderId: row.repairOrderId };
+   if (kind === 'details') {
+    const order = await prisma.repairOrder.findFirst({ where: { id: row.repairOrderId, organizationId: row.organizationId }, select: { expectedAt: true, organization: { select: { name: true, settings: { select: { publicContact: true } } } } } });
+    const history = await prisma.repairStatusHistory.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100, select: { toStatus: true, createdAt: true } });
+    return { expectedAt: order.expectedAt, workshop: { name: order.organization.name, contact: order.organization.settings?.publicContact ?? null }, history };
+   }
    if (kind) {
     const file = await (kind === 'photos' ? prisma.attachment : prisma.document).findFirst({ where: { ...where, id, customerVisible: true, ...(kind === 'photos' ? { revokedAt: null } : {}) } });
     if (!file) missing();

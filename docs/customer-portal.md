@@ -31,3 +31,19 @@ no-referrer. Файл другого заказа/tenant не выдаётся. 
 X-Content-Type-Options:nosniff. Исключить capability пути из access logs и analytics,
 не подключать сторонние скрипты. Vite dev/preview уже выставляют headers;
 production hosting не развёрнут. Approval UI относится к 07-04.
+
+07-04: выдаваемый approval URL `/approval/{id}#token` открывает отдельную страницу
+сметы. Добавьте доверенный origin портала к относительному URL из POST /approvals.
+Mobile показывает этот URL; отправка клиенту выполняется вручную. Не помещайте
+approval token в tracking QR. Просмотр ничего не подтверждает; выбор действия и
+checkbox обязательны. Сетевой повтор того же payload использует прежний requestId.
+Expiry/stale/revoked/replay требуют актуальной ссылки от мастерской. Это capability
+consent без дополнительной проверки личности, не юридическая подпись.
+
+Портал получает срок/историю/контакт через `/portal/details`. publicContact
+настраивает OWNER через PATCH /organizations/{id}/settings, nullable/max 500;
+это явно публичный текст. По умолчанию контакта нет. Private контакты и внутренние
+комментарии никогда не выводятся. Сотрудник открывает сканер в «Ещё»: Camera
+принимает только `ustadesk:document:<uuid>`, сервер требует live admin/tenant.
+Production hosting должен сохранять SPA fallback для /approval/* и /tracking/*,
+Cache-Control:no-store и Referrer-Policy:no-referrer (см. Vite preview config).

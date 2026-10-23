@@ -28,6 +28,10 @@ export function trackingRoutes(prisma, secret) {
   if (!trackingTokenSchema.safeParse(req.params.token).success) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
   res.json({ data: await service.portal(req.params.token) });
  });
+ router.get('/public/tracking/:token/portal/details', async (req, res) => {
+  if (!trackingTokenSchema.safeParse(req.params.token).success) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
+  res.json({ data: await service.portal(req.params.token, 'details') });
+ });
  router.get('/public/tracking/:token/portal/:kind/:fileId', async (req, res) => {
   if (!trackingTokenSchema.safeParse(req.params.token).success || !['photos', 'documents'].includes(req.params.kind)) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
   const bytes = await service.portal(req.params.token, req.params.kind, parse(organizationIdSchema, req.params.fileId));
