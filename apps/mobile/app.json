@@ -8,7 +8,8 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      ["expo-image-picker", { "photosPermission": "UstaDesk: выберите фото ремонта", "cameraPermission": "UstaDesk: сфотографируйте устройство", "microphonePermission": false }]
     ],
     "android": {
       "package": "kz.ustadesk.mobile"

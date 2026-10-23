@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { session, useSession, queryClient } from '../auth/runtime.js';
 import { Button, Label, Screen, State, useUI } from '../ui/kit.jsx';
 import { canIntake, repairFormSchema, repairListOptions } from './model.js';
+import { Attachments } from './attachments.jsx';
 function Picker({ resource, org, customerId, onSelect, selected }) {
  const { t } = useUI();
  const [page, setPage] = useState(1);
@@ -40,14 +41,14 @@ function Intake({ org, onSaved, onCancel }) {
 }
 function Orders({ identity }) {
  const { t } = useUI();
- const [page, setPage] = useState(1), [editor, setEditor] = useState(false);
+ const [page, setPage] = useState(1), [editor, setEditor] = useState(false), [photos, setPhotos] = useState(null);
  const options = repairListOptions(identity.organization.id, page);
  const query = useQuery({ queryKey: options.queryKey, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
  return <Screen><Label>{t('orders')}</Label>
  {query.isPending && <State kind={query.fetchStatus === 'paused' ? 'offline' : 'loading'} />}
  {query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}
  {query.data?.items.length === 0 && <State kind="empty" />}
- {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.priority)} · {t(item.status)}</Label><Label>{item.reportedIssue}</Label></View>)}
+ {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.priority)} · {t(item.status)}</Label><Label>{item.reportedIssue}</Label><Button onPress={() => setPhotos(photos === item.id ? null : item.id)}>{t('repairPhotos')}</Button>{photos === item.id && <Attachments key={item.id} org={identity.organization.id} repairId={item.id} />}</View>)}
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!query.data || page * 20 >= query.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  {editor ? <Intake org={identity.organization.id} onSaved={() => setEditor(false)} onCancel={() => setEditor(false)} /> : <Button onPress={() => setEditor(true)}>{t('create')}</Button>}

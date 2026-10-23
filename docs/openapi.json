@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "UstaDesk API",
-    "version": "0.4.1"
+    "version": "0.4.2"
   },
   "paths": {
     "/health": {
@@ -3105,6 +3105,390 @@
           }
         }
       }
+    },
+    "/api/v1/repairs/{repairId}/attachments": {
+      "post": {
+        "summary": "Upload private repair photo; OWNER/ADMINISTRATOR or assigned TECHNICIAN",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repairId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success data envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attachment"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT"
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE or FILE_SIZE_INVALID"
+          },
+          "415": {
+            "description": "FILE_TYPE_INVALID or FILE_CONTENT_INVALID"
+          },
+          "503": {
+            "description": "STORAGE_UNAVAILABLE"
+          }
+        },
+        "description": "Raw JPEG/PNG/WebP, 1 byte to 8 MiB, maximum 24 million decoded pixels. Server verifies content, strips metadata and emits JPEG <=2048px. Required UUID requestId: identical bytes and MIME replay original; changed or revoked payload returns 409. No client object keys or organizationId. S3 side effects outside DB transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List active private attachments; same tenant and assignment policy",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repairId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success data envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Attachment"
+                          }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer"
+                            },
+                            "pageSize": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT"
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE or FILE_SIZE_INVALID"
+          },
+          "415": {
+            "description": "FILE_TYPE_INVALID or FILE_CONTENT_INVALID"
+          },
+          "503": {
+            "description": "STORAGE_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{repairId}/attachments/{id}/download": {
+      "get": {
+        "summary": "Issue private S3 GET URL after live membership/repair/attachment ACL",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repairId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success data envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "url",
+                        "expiresIn"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "expiresIn": {
+                          "type": "integer",
+                          "enum": [
+                            60
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT"
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE or FILE_SIZE_INVALID"
+          },
+          "415": {
+            "description": "FILE_TYPE_INVALID or FILE_CONTENT_INVALID"
+          },
+          "503": {
+            "description": "STORAGE_UNAVAILABLE"
+          }
+        },
+        "description": "Cache-Control private, no-store. Bearer capability expires after 60 seconds; session revoke prevents new URLs, issued URLs live until expiry or object deletion. No anonymous metadata API. Local S3 endpoint must be reachable from device."
+      }
+    },
+    "/api/v1/repairs/{repairId}/attachments/{id}": {
+      "delete": {
+        "summary": "Delete S3 bytes and revoke attachment; repeated deletion returns 404",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repairId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success data envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "revoked": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT"
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE or FILE_SIZE_INVALID"
+          },
+          "415": {
+            "description": "FILE_TYPE_INVALID or FILE_CONTENT_INVALID"
+          },
+          "503": {
+            "description": "STORAGE_UNAVAILABLE"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4475,6 +4859,37 @@
           },
           "details": {
             "type": "object"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "mime",
+          "size",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "image/jpeg"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8388608
           },
           "createdAt": {
             "type": "string",

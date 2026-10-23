@@ -51,3 +51,6 @@ migrate deploy and HTTP/concurrency gates pass. CRM history integration remains
 for the later history subtask. ADR-015; docs/stages/04.md.
 
 Repairs workflow/journal API: workflow.js explicit edges/reasoned returns; RepairOrder row lock and atomic StatusHistory/AuditLog. RepairWork PRIVATE/PUBLIC; public projection excludes internal status comments and actors. Assigned technician scope; OWNER-only audit. Migration 202610230007_repair_journal; ADR-016, docs/stages/04.md.
+
+
+Private repair photos: modules/attachments; Attachment migration 202610230008_attachments. Raw bounded images re-encoded by sharp, private loopback S3 adapter, 60s ACL-gated presigned GET, requestId retries, revoke. Mobile src/repairs/attachments.jsx picker/camera/upload panel. ADR-017 and docs/stages/04.md cover capability TTL, device S3 reachability and crash orphan limitation.

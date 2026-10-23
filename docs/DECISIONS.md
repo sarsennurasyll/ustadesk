@@ -96,3 +96,7 @@ Additive migration применена на выделенной test DB; concurr
 
 ## ADR-016 — Управляемый workflow и журнал ремонта
 Причина: конкурентные статусы должны иметь единую историю и явный возврат с причиной. Существующий repairs owns workflow.js; row lock заказа + history/audit в одной транзакции вместо несогласованных отдельных writes. Optional expectedStatus предотвращает потерю изменения при stale запросе. Composite order/actor/tenant FK защищают связи. Assigned technician policy применяется и к journal. PRIVATE default; PUBLIC projection allowlist исключает status comments/actors. API append-only; SQL администратор сохраняет полномочия. Терминальные состояния не открываются; исправление через новый заказ. Подробная таблица рёбер и retry semantics в docs/stages/04.md.
+
+
+## ADR-017 — Приватные фотографии ремонта
+Причина: MIME клиента и имя файла не доказывают безопасность содержимого. API принимает ограниченный raw image, sharp декодирует и пересжимает без EXIF/GPS перед приватным local S3 PUT; альтернатива прямой presigned upload оставляла бы непроверенные bytes в bucket. Metadata и аудит атомарны в PostgreSQL, composite tenant FK; external PUT вне транзакции, компенсация loser/rollback, crash orphan возможен. Короткий 60s presigned GET выдаётся только после live repair/attachment ACL (assigned technician policy); session revoke не отзывает уже выданную bearer URL до TTL. DELETE удаляет объект и отзывает metadata. Детали retry и partial failure — docs/stages/04.md.

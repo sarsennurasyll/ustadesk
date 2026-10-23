@@ -1,4 +1,5 @@
 import { z } from 'zod';
+export const attachmentUploadSchema = z.object({ requestId: z.uuid() }).strict();
 export const deviceCreateSchema = z.object({
  customerId: z.uuid(),
  type: z.string().trim().min(1).max(100),

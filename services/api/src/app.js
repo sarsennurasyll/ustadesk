@@ -1,4 +1,5 @@
 import { repairRoutes } from './modules/repairs/routes.js';
+import { attachmentRoutes } from './modules/attachments/routes.js';
 import express from 'express';
 import { deviceRoutes } from './modules/devices/routes.js';
 import { customerRoutes } from './modules/customers/routes.js';
@@ -9,6 +10,8 @@ import { healthResponseSchema } from '@ustadesk/shared';
 export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer, invitationMailer }) {
   const app = express();
   app.disable('x-powered-by');
+  // Authenticate and bound binary uploads before the generic JSON parser.
+  app.use('/api/v1', attachmentRoutes(prisma, jwtAccessSecret));
   app.use(express.json({ limit: '1mb' }));
   app.get('/health', async (req, res) => {
     try {

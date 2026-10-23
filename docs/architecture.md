@@ -69,3 +69,6 @@ Repairs intake реализован (04-01; HTTP/PostgreSQL verification passed)
 modules/repairs owns atomic allocation and intake, shared owns schemas,
 mobile src/repairs owns list/form. Composite device/customer/tenant and member FK,
 Organization lock + RepairCounter; ADR-015. No financial effects. workflow.js owns explicit transitions/returns; order row lock serializes status/work and atomic audit. StatusHistory/RepairWork/AuditLog use composite order/actor tenant FK; assigned technician access, OWNER-only audit (ADR-016).
+
+
+Attachments: modules/attachments owns private local S3 adapter, sharp image validation/re-encode and metadata/audit transactions. Shared owns UUID/pagination input schemas. Attachment composite order/actor/tenant FK; repair row lock handles upload replay. External S3 effects compensated outside transaction; short ACL-gated presigned GET, assigned technician policy. Mobile src/repairs/attachments.jsx owns picker/camera/upload panel. ADR-017 and docs/stages/04.md describe capability TTL and failure windows.

@@ -54,6 +54,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ attachments Attachment[]
  statusHistory RepairStatusHistory[]
  repairWorks RepairWork[]
  auditLogs AuditLog[]
@@ -157,6 +158,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ attachments Attachment[]
  statusHistory RepairStatusHistory[]
  works RepairWork[]
  auditLogs AuditLog[]
@@ -186,6 +188,24 @@ model RepairOrder {
  @@index([organizationId, acceptedAt, id])
  @@index([organizationId, customerId])
  @@index([organizationId, deviceId])
+}
+
+model Attachment {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ requestId String @db.Uuid
+ fingerprint String @db.VarChar(64)
+ objectKey String @unique @db.VarChar(200)
+ mime String @default("image/jpeg") @db.VarChar(30)
+ size Int
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([repairOrderId, requestId])
+ @@index([organizationId, repairOrderId, createdAt, id])
 }
 
 model RepairStatusHistory {
