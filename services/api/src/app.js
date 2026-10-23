@@ -1,4 +1,5 @@
 import { trackingRoutes } from './modules/public/routes.js';
+import { documentRoutes } from './modules/documents/routes.js';
 import { reportRoutes } from './modules/reports/routes.js';
 import { paymentRoutes } from './modules/payments/routes.js';
 import { inventoryRoutes } from './modules/inventory/routes.js';
@@ -30,6 +31,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
     }
   });
   app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', documentRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', authRoutes(prisma, jwtAccessSecret, recoveryMailer));
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret, invitationMailer));
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));

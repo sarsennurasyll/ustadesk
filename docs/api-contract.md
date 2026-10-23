@@ -1,5 +1,13 @@
 # UstaDesk — стабильные API-договорённости
 
+Documents: POST /documents {repairOrderId,type,locale?,requestId?} → 201 data
+{id,type,locale,createdAt}; GET /documents/{id}/download → PDF attachment.
+Оба endpoint требуют live OWNER/ADMINISTRATOR и tenant scope, чужой ID → 404.
+RequestId retry возвращает исходный snapshot; изменённый payload → 409.
+Нет diagnosis/estimate source → 409; испорченный storage PDF → 503.
+Organization settings принимают optional nullable requisites (max 2000);
+ответ включает requisites только если они заданы. docs/documents.md, OpenAPI.
+
 Реализованы shared `healthResponseSchema` (strict status/database),
 `apiErrorSchema` (code/message) и `foundationErrorCodeSchema` наряду с
 role/locale/money/pagination schemas. Error code envelope допускает будущие

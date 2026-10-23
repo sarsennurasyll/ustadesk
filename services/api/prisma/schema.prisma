@@ -77,6 +77,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ documents Document[]
  payments Payment[]
  refunds Refund[]
  discounts RepairDiscount[]
@@ -137,6 +138,7 @@ model AuthRateLimit {
 }
 
 model OrganizationSettings {
+ requisites String? @db.VarChar(2000)
  organizationId String @id @db.Uuid
  locale String @default("ru") @db.VarChar(2)
  timeZone String @default("Asia/Almaty") @db.VarChar(40)
@@ -189,6 +191,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ documents Document[]
  trackingTokens PublicTrackingToken[]
  payments Payment[]
  refunds Refund[]
@@ -227,6 +230,25 @@ model RepairOrder {
  @@index([organizationId, acceptedAt, id])
  @@index([organizationId, customerId])
  @@index([organizationId, deviceId])
+}
+
+model Document {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ actorId String @db.Uuid
+ requestId String @db.Uuid
+ fingerprint String @db.VarChar(64)
+ type String @db.VarChar(20)
+ locale String @db.VarChar(2)
+ snapshot Json
+ storageKey String @unique @db.VarChar(250)
+ sha256 String @db.VarChar(64)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestId])
+ @@index([organizationId, repairOrderId, createdAt, id])
 }
 
 model PublicTrackingToken {

@@ -5,6 +5,8 @@ import { AuthError, createAuthService } from '../auth/service.js';
 const notFound = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 const conflict = () => new AuthError(409, 'INVITATION_CONFLICT', 'Invitation unavailable or membership exists');
 const digest = token => createHash('sha256').update(token).digest('hex');
+const settingsSelect = { locale: true, timeZone: true, requisites: true };
+const settingsView = ({ requisites, ...settings }) => requisites === null ? settings : { ...settings, requisites };
 const memberSelect = { id: true, role: true, active: true, user: { select: { id: true, name: true, email: true } } };
 const invitationSelect = { id: true, email: true, role: true, expiresAt: true, consumedAt: true, revokedAt: true, createdAt: true };
 export function createOrganizationService(prisma, secret, mailer) {
@@ -42,10 +44,10 @@ export function createOrganizationService(prisma, secret, mailer) {
   },
   async settings(authorization, organizationId) {
    await scoped(authorization, organizationId);
-   return prisma.organizationSettings.findUniqueOrThrow({ where: { organizationId }, select: { locale: true, timeZone: true } });
+   return settingsView(await prisma.organizationSettings.findUniqueOrThrow({ where: { organizationId }, select: settingsSelect }));
   },
   updateSettings(authorization, organizationId, input) {
-   return ownerMutation(authorization, organizationId, tx => tx.organizationSettings.update({ where: { organizationId }, data: input, select: { locale: true, timeZone: true } }));
+   return ownerMutation(authorization, organizationId, async tx => settingsView(await tx.organizationSettings.update({ where: { organizationId }, data: input, select: settingsSelect })));
   },
   async invite(authorization, organizationId, input) {
    // Authenticate before disclosing adapter configuration.

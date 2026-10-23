@@ -101,3 +101,8 @@ Manual payments: Payment/Refund/RepairDiscount composite tenant relations, admin
 ledger and atomic audit under Organization → Repair locks. Exact order balance uses
 latest estimate/intake price, discounts and net receipts; distinct from revenue.
 Mobile repairs/payments.jsx owns manual forms, history and preserved retry keys.
+
+Documents belong to modules/documents (ADR-027): RepeatableRead source capture,
+PDFKit/Noto Sans rendering, private loopback S3, then atomic Document/audit insert.
+Saved snapshots and PDF bytes are immutable through the API; downloads validate
+live admin membership, tenant and SHA-256. No public storage capability is issued.

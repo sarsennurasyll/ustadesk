@@ -23,6 +23,8 @@ export function createStorage(env = process.env) {
  }
  async function execute(command) { await ensure(); try { return await client.send(command); } catch { throw unavailable(); } }
  return {
+  async putPdf(key, bytes) { await execute(new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, Body: bytes, ContentType: 'application/pdf', CacheControl: 'private, no-store' })); },
+  async getPdf(key) { const result = await execute(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key })); return Buffer.from(await result.Body.transformToByteArray()); },
   async put(key, bytes) { await execute(new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, Body: bytes, ContentType: 'image/jpeg', CacheControl: 'private, no-store' })); },
   async remove(key) { await execute(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key })); },
   async sign(key) { await ensure(); return getSignedUrl(client, new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key, ResponseContentType: 'image/jpeg', ResponseContentDisposition: 'inline; filename="repair.jpg"', ResponseCacheControl: 'private, no-store' }), { expiresIn: 60 }); },

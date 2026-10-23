@@ -937,7 +937,7 @@
       },
       "patch": {
         "summary": "Replace organization settings",
-        "description": "OWNER only; idempotent replacement of locale/timeZone. Other fields rejected.",
+        "description": "OWNER only; locale/timeZone and optional nullable requisites (max 2000 characters).",
         "security": [
           {
             "bearerAuth": []
@@ -6396,6 +6396,116 @@
           }
         }
       }
+    },
+    "/api/v1/documents": {
+      "post": {
+        "summary": "Create immutable PDF snapshot (OWNER/ADMINISTRATOR)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved PDF or original requestId retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Live session required"
+          },
+          "403": {
+            "description": "OWNER/ADMINISTRATOR required"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "Idempotency conflict or required source missing"
+          },
+          "503": {
+            "description": "Storage unavailable or integrity failure"
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{id}/download": {
+      "get": {
+        "summary": "Download private PDF with live tenant/RBAC ACL and integrity check",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF attachment; private no-store, no-referrer, nosniff",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Live session required"
+          },
+          "403": {
+            "description": "OWNER/ADMINISTRATOR required"
+          },
+          "404": {
+            "description": "Scoped resource not found"
+          },
+          "409": {
+            "description": "Idempotency conflict or required source missing"
+          },
+          "503": {
+            "description": "Storage unavailable or integrity failure"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6763,6 +6873,11 @@
               "Asia/Qostanay",
               "Asia/Qyzylorda"
             ]
+          },
+          "requisites": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
           }
         },
         "required": [
@@ -9435,6 +9550,84 @@
           "debtMinor",
           "creditMinor"
         ]
+      },
+      "DocumentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repairOrderId",
+          "type"
+        ],
+        "properties": {
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INTAKE",
+              "DIAGNOSTIC",
+              "ESTIMATE",
+              "WORK_COMPLETION",
+              "DELIVERY",
+              "WARRANTY"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ],
+            "default": "ru"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "locale",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INTAKE",
+              "DIAGNOSTIC",
+              "ESTIMATE",
+              "WORK_COMPLETION",
+              "DELIVERY",
+              "WARRANTY"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ],
+            "default": "ru"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     },
     "securitySchemes": {

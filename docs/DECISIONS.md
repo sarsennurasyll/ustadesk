@@ -226,3 +226,22 @@ PostgreSQL limiter 120/IP/min учитывает malformed guesses и сохра
 Express не доверяет forwarded IP; trusted proxy потребует отдельной настройки.
 URL относительный /tracking/{token}, портал появится отдельно. No-store/no-referrer;
 не логировать URL с capability на будущих proxy/portal границах.
+
+## ADR-027 — сохранённый snapshot и ACL PDF
+
+Шесть типов документов принадлежат modules/documents. Вместо генерации текущего
+заказа при каждом скачивании сохраняются согласованный RepeatableRead snapshot
+и PDF байты: изменения CRM/сметы/организации не переписывают выданный документ.
+Деньги используют существующий financialBalance/BigInt. Noto Sans OFL из npm
+встраивается PDFKit; glyph выбирается по font cmap, включая казахские буквы.
+Реквизиты — optional nullable поле существующих organization settings, OWNER policy.
+
+Вместо файловой публичной ссылки download идёт через Express с live session,
+OWNER/ADMINISTRATOR и tenant query, затем проверкой SHA-256 и audit. PRIVATE
+работы и контактные данные не входят в snapshot. QR — opaque staff document ID,
+не capability; публичный customer QR/сканер появятся отдельно.
+Внешние side effects вынесены из DB transaction: capture → render/upload →
+metadata+audit под tenant lock. Concurrent requestId winner возвращает один PDF;
+лишний объект удаляется, как и при откате DB. Crash orphan возможен только в
+private storage; GC пока отсутствует. Snapshot неизменяем через API, системный
+администратор БД остаётся доверенной границей; DB-level trigger не добавляется.
