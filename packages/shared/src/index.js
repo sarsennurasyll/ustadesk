@@ -113,3 +113,7 @@ export const repairWorkspaceSchema = repairListSchema.extend({
 }).strict();
 export const repairAssignmentSchema = z.object({ assignedMemberId: z.uuid().nullable() }).strict();
 export const repairDashboardSchema = z.object({ days: z.coerce.number().int().refine(n => n === 7 || n === 30).default(7) }).strict();
+
+export const approvalCreateSchema = z.object({ repairOrderId: z.uuid(), estimateId: z.uuid(), version: z.number().int().positive(), requestId: z.uuid(), requiresIdentityVerification: z.boolean().default(false) }).strict();
+export const approvalDecisionSchema = z.object({ version: z.number().int().positive(), requestId: z.uuid(), decision: z.enum(['APPROVE', 'REJECT', 'CLARIFICATION']), comment: z.string().trim().max(2000).default(''), confirmed: z.literal(true) }).strict();
+export const approvalTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);

@@ -66,4 +66,4 @@ Vitest isolates each invocation in a fresh test_run_* schema of the runner's
 loopback ustadesk_test DB (ADR-019); config env propagates that URL to all workers.
 Global setup applies real migrations; no schema/data teardown or rate-limit bypass.
 
-Estimates: modules/estimates, migration 202610230010_estimates, immutable versions and scoped history; server BigInt totals/Decimal(16,0), mobile estimates.jsx. ADR-020; approval remains future work.
+Estimates: modules/estimates, migration 202610230010_estimates, immutable versions and scoped history; server BigInt totals/Decimal(16,0), mobile estimates.jsx. ADR-020. Approvals: modules/approvals, CustomerApproval migration 202610230011_approvals, ADR-021. Admin issue/revoke, assigned history, separate header capability, explicit decision/version/retry/audit; GET never consents. Additional identity verification unconfigured, public UI deferred to stage 07.

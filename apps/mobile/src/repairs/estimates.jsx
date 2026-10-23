@@ -1,3 +1,4 @@
+import { Approvals } from './approvals.jsx';
 import { useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Controller, useForm, useFieldArray } from 'react-hook-form';
@@ -8,7 +9,7 @@ import { estimateCreateSchema } from '@ustadesk/shared';
 import { session, queryClient } from '../auth/runtime.js';
 import { Button, Label, State, useUI } from '../ui/kit.jsx';
 
-export function Estimates({ org, order }) {
+export function Estimates({ org, order, identity }) {
  const { t, colors } = useUI(), [page, setPage] = useState(1), attempt = useRef(null);
  const defaults = { repairOrderId: order.id, items: [{ type: 'LABOR', description: '', quantity: 1, unitPriceMinor: 0 }], risk: '', expiresAt: new Date(Date.now() + 7 * 86400000).toISOString() };
  const { control, handleSubmit, reset, formState: { errors } } = useForm({ resolver: zodResolver(estimateCreateSchema), defaultValues: defaults });
@@ -28,6 +29,7 @@ export function Estimates({ org, order }) {
  {history.isError && <State kind={history.data ? 'cachedError' : 'error'} onRetry={() => history.refetch()} />}
  {history.data?.items.length === 0 && <State kind="empty" />}
  {history.data?.items.map(row => <View key={row.id} style={{ gap: 4 }}><Label>{t('version')}: {row.version} · {t('totalMinor')}: {row.totalMinor}</Label><Label>{t('expiresAt')}: {row.expiresAt} · {t('risk')}: {row.risk}</Label>{row.items.map(item => <Label key={item.id}>{t(item.type)} · {item.description} · {item.quantity} × {item.unitPriceMinor} = {item.totalMinor}</Label>)}{order.status === 'DIAGNOSIS' && <Button disabled={save.isPending} onPress={() => reset({ repairOrderId: order.id, risk: row.risk, expiresAt: defaults.expiresAt, items: row.items.map(({ type, description, quantity, unitPriceMinor }) => ({ type, description, quantity, unitPriceMinor })) })}>{t('reviseEstimate')}</Button>}</View>)}
+ <Approvals org={org} order={order} identity={identity} estimate={page === 1 ? history.data?.items[0] : null} />
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!history.data || page * 20 >= history.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  {order.status === 'DIAGNOSIS' && <>

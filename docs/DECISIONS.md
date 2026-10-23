@@ -118,3 +118,22 @@ loopback ustadesk_test. Global setup создаёт только новую сх
 ## ADR-020 — Неизменяемые версии смет и точные суммы
 
 05-02: owning module estimates; новый POST создаёт новую версию вместо PATCH строк. Это сохраняет прежнюю стоимость для последующего согласования; mutable draft в БД не нужен. Organization → RepairOrder locks повторяют существующий порядок diagnostics и сериализуют version/requestId вместе со сменой статуса/назначения. Audit записывается в той же транзакции. LABOR/PART, целые количества, BigInt расчёт → Decimal(16,0); ответ ограничен MAX_SAFE_INTEGER. Альтернатива float отклонена из-за округлений, BigInt в JSON — из-за несовместимости клиентов. Новые версии только DIAGNOSIS, статус не меняется; approval/challenge отдельно в 05-03.
+
+## ADR-021 — отдельный approval capability (05-03)
+
+CustomerApproval принадлежит modules/approvals; отдельный X-Approval-Token, не
+tracking и не JWT. UUID challenge + domain-separated HMAC от server secret дают
+непредсказуемый секрет и воспроизводимый issue retry без хранения plaintext.
+В БД только SHA-256; rotation JWT secret инвалидирует выпущенные capabilities.
+Альтернатива: plaintext token ради retries отвергнута. Срок — min(24h, estimate
+expiry), новая выдача отзывает незавершённые challenges. Tenant/repair/version
+estimate binding защищён composite FK. Issue admin-only; история admin/assigned
+technician; decision — явный владелец capability, не сотрудник issuer.
+Organization → RepairOrder locks совместимы с estimates/workflow; решение/аудит
+атомарны. Audit actorId — сотрудник выдачи по существующему FK, details.principal
+APPROVAL_CAPABILITY явно отделяет клиента; identity не считается проверенной.
+Решения неизменяемы, точный retry возвращает receipt даже после expiry, остальные
+повторы конфликтуют. GET ничего не пишет; переход статуса остаётся отдельным
+staff workflow. Дополнительная проверка личности не подключена: запрос с
+requiresIdentityVerification=true отклоняется; UI предупреждает о существенных
+согласованиях. Юридическая подпись/доставка/публичный UI не заявляются.

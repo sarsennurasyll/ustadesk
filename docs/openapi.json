@@ -3973,7 +3973,7 @@
     "/api/v1/estimates": {
       "post": {
         "summary": "Create immutable estimate version in DIAGNOSIS; OWNER/ADMINISTRATOR or assigned TECHNICIAN",
-        "description": "Server BigInt totals in KZT minor units, safe integer aggregate limit. Future expiresAt required for new versions. Atomic audit and serialized version/requestId allocation. Optional requestId returns original version for identical normalized actor/payload even after expiry or status change; changed payload conflicts. New versions leave older records intact. Does not change repair status. Approval belongs to 05-03.",
+        "description": "Server BigInt totals in KZT minor units, safe integer aggregate limit. Future expiresAt required for new versions. Atomic audit and serialized version/requestId allocation. Optional requestId returns original version for identical normalized actor/payload even after expiry or status change; changed payload conflicts. New versions leave older records intact. Does not change repair status. Approval is a separate scoped capability; see /approvals.",
         "security": [
           {
             "bearerAuth": []
@@ -4127,6 +4127,312 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/approvals": {
+      "post": {
+        "summary": "Issue approval challenge; OWNER/ADMINISTRATOR",
+        "description": "AWAITING_APPROVAL only; latest estimate required. Expires at minimum of estimate expiry and 24 hours. New requestId revokes outstanding capabilities; accepted version cannot be reissued. Same actor/key/payload returns original capability without extending TTL or undoing revocation. Additional identity verification is unconfigured: requiresIdentityVerification=true fails closed with 409. No external delivery. Cache-Control: no-store.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ApprovalIssued"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{id}/approvals": {
+      "get": {
+        "summary": "Approval history; admin or assigned technician",
+        "description": "",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ApprovalHistory"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}/revoke": {
+      "post": {
+        "summary": "Revoke undecided challenge; OWNER/ADMINISTRATOR",
+        "description": "Idempotent revocation. Decided challenges return ALREADY_DECIDED. Tenant scope from live membership.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerApproval"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/public/approvals/{id}": {
+      "get": {
+        "summary": "Read approval-bound estimate without recording consent",
+        "description": "No writes. Valid approval capability in X-Approval-Token required. Validates revocation, expiry, latest version and AWAITING_APPROVAL status. Whitelisted estimate only; no customer contacts, notes, actors or private files. Cache-Control: no-store; Referrer-Policy: no-referrer.",
+        "security": [
+          {
+            "approvalCapability": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ApprovalView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/public/approvals/{id}/decision": {
+      "post": {
+        "summary": "Record explicit approve/reject/clarification",
+        "description": "confirmed=true required. Repair lock serializes decisions, revocations, versions and status changes. Decision/time plus audit atomic; no automatic repair transition. Exact version/requestId/decision/comment retry returns original receipt even after expiry/status change, without writing again. Changed request conflicts. Capability possession proves explicit action, not verified identity or legal signature. Cache-Control: no-store.",
+        "security": [
+          {
+            "approvalCapability": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerApproval"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED, APPROVAL_REVOKED, ALREADY_DECIDED, ALREADY_APPROVED, IDEMPOTENCY_CONFLICT or IDENTITY_VERIFICATION_REQUIRED"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecision"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     }
   },
@@ -6037,6 +6343,368 @@
             "format": "date-time"
           }
         }
+      },
+      "ApprovalCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requiresIdentityVerification": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "repairOrderId",
+          "estimateId",
+          "version",
+          "requestId"
+        ]
+      },
+      "ApprovalDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "CLARIFICATION"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          }
+        },
+        "required": [
+          "version",
+          "requestId",
+          "decision",
+          "confirmed"
+        ]
+      },
+      "CustomerApproval": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "CLARIFICATION"
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "estimateId",
+          "version",
+          "createdAt",
+          "expiresAt",
+          "revokedAt",
+          "decision",
+          "comment",
+          "decidedAt"
+        ]
+      },
+      "ApprovalIssued": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "CLARIFICATION"
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "estimateId",
+          "version",
+          "createdAt",
+          "expiresAt",
+          "revokedAt",
+          "decision",
+          "comment",
+          "decidedAt",
+          "token"
+        ]
+      },
+      "ApprovalView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "CLARIFICATION"
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "estimate": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "risk": {
+                "type": "string"
+              },
+              "totalMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "LABOR",
+                        "PART"
+                      ]
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    },
+                    "unitPriceMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    "totalMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "description",
+                    "quantity",
+                    "unitPriceMinor",
+                    "totalMinor"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "version",
+              "risk",
+              "totalMinor",
+              "items"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "estimateId",
+          "version",
+          "createdAt",
+          "expiresAt",
+          "revokedAt",
+          "decision",
+          "comment",
+          "decidedAt",
+          "estimate"
+        ]
+      },
+      "ApprovalHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerApproval"
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
       }
     },
     "securitySchemes": {
@@ -6044,6 +6712,12 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      },
+      "approvalCapability": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Approval-Token",
+        "description": "Separate approval-only capability; never a tracking/session token. Do not put in query strings or logs."
       }
     }
   }

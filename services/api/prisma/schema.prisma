@@ -75,6 +75,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ approvals CustomerApproval[]
  estimates Estimate[]
  diagnostics Diagnostic[]
  attachments Attachment[]
@@ -181,6 +182,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ approvals CustomerApproval[]
  estimates Estimate[]
  diagnostics Diagnostic[]
  attachments Attachment[]
@@ -274,6 +276,8 @@ model AuditLog {
 }
 
 model Estimate {
+ approvals CustomerApproval[]
+ @@unique([id, repairOrderId, organizationId, version])
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  repairOrderId String @db.Uuid
@@ -305,4 +309,27 @@ model EstimateItem {
  totalMinor Decimal @db.Decimal(16,0)
  estimate Estimate @relation(fields: [estimateId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@unique([estimateId, position])
+}
+
+model CustomerApproval {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ estimateId String @db.Uuid
+ actorId String @db.Uuid
+ requestId String @db.Uuid
+ version Int
+ tokenHash String @db.VarChar(64)
+ expiresAt DateTime @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ decision String? @db.VarChar(20)
+ comment String? @db.VarChar(2000)
+ decidedAt DateTime? @db.Timestamptz(3)
+ decisionRequestId String? @db.Uuid
+ estimate Estimate @relation(fields: [estimateId, repairOrderId, organizationId, version], references: [id, repairOrderId, organizationId, version], onDelete: Restrict, onUpdate: NoAction)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestId])
+ @@index([organizationId, repairOrderId, createdAt, id])
 }
