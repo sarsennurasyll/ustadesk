@@ -120,4 +120,4 @@ Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
 202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
 Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner
 channel settings and mobile history (ADR-031). SMTP is at-least-once across crash;
-no external sending; Socket.IO server in modules/synchronization uses recipient committed outbox hints, DB auth recheck/expiry and reconnect REST requirement (docs/synchronization.md); mobile resync remains 08-04; DEADLINE/LOW_STOCK producers remain unimplemented.
+no external sending; Socket.IO server in modules/synchronization uses recipient committed outbox hints, DB auth recheck/expiry and reconnect REST requirement (docs/synchronization.md); mobile src/synchronization adds reconnect/foreground REST resync, tenant Query invalidation and connection sequence dedup. Failed mutations execute immediately without offline queue; forms retain drafts on errors. notifications/scheduled.js adds minute-scanned DEADLINE/LOW_STOCK producers (ADR-033).

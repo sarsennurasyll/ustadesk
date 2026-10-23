@@ -8,7 +8,7 @@ rooms; клиентские события (включая subscribe и emit) п
 Broadcast в tenant/role rooms не используется: hints строго recipient scoped.
 
 `sync:ready {resync:true,sequence:0}` требует REST resync при каждом подключении.
-`sync:invalidate {sequence,eventId,kind,topics:['repairs','notifications']}` — сигнал
+`sync:invalidate {sequence,eventId,kind,topics:['repairs','notifications'] (LOW_STOCK: ['inventory','notifications'])}` — сигнал
 перечитать разрешённый REST, без данных заказа, заметок, контактов или capability.
 sequence возрастает в пределах подключения; reconnect начинает с 1.
 Дубликаты неизменной версии подавляются сервером. Изменение состояния доставки
@@ -28,5 +28,5 @@ Expiry access JWT отключает socket таймером; revoke, organizati
  disconnect требует нового access token и нового подключения. Ошибки не логируют token.
 Shutdown закрывает transport и ожидает текущие DB операции.
 
-08-04 реализует mobile Query invalidation/resync и offline UX. Нативные устройства,
+Mobile src/synchronization реализует Query invalidation/resync и offline UX. Каждый handshake получает свежий access token через single-flight refresh, вне UI store. Reconnect и foreground инвалидируют все tenant queries, active observers перечитывают REST, inactive остаются stale. Hints дедуплицируются по sequence текущего подключения и группируются при текущем fetch. REST errors оставляют cached data; общий баннер не размонтирует формы. Мутации networkMode=always, retry=false: нет отложенной offline очереди и нет успеха без backend. Нативные устройства,
 production/multi-instance нагрузка и внешняя доставка в этой подзадаче не проверены.

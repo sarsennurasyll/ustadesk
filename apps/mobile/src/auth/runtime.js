@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { useStore } from 'zustand';
 import { api } from '../api/client.js';
 import { createSessionController } from './session.js';
-export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30000 }, mutations: { retry: false } } });
+export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30000 }, mutations: { retry: false, networkMode: 'always' } } });
 const key = 'ustadesk.session.v1';
 export const session = createSessionController({ client: api, storage: {
  read: () => SecureStore.getItemAsync(key),

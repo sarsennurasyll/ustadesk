@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { enqueueScheduledNotifications } from './scheduled.js';
 import { runDeliveryOnce } from './delivery-worker.js';
 export const MAX_ATTEMPTS = 5;
 export const LEASE_MS = 30000;
@@ -67,8 +68,16 @@ export async function runOnce(prisma) {
 }
 export function startNotificationWorker(prisma, logger) {
  let stopped = false, timer, pending;
+ let nextScan = 0;
  const tick = () => {
-  pending = runOnce(prisma).then(() => runDeliveryOnce(prisma)).catch(() => logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed')).finally(() => {
+  pending = (async () => {
+   if (Date.now() >= nextScan) {
+    nextScan = Date.now() + 60000;
+    try { await enqueueScheduledNotifications(prisma); }
+    catch { logger.error({ code: 'NOTIFICATION_SCAN_FAILED' }, 'Notification scan failed'); }
+   }
+   await runOnce(prisma); await runDeliveryOnce(prisma);
+  })().catch(() => logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed')).finally(() => {
    if (!stopped) { timer = setTimeout(tick, 250); timer.unref(); }
   });
  };

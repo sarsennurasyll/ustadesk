@@ -129,3 +129,5 @@ Expo always UNCONFIGURED, WhatsApp link-only, owner-controlled organization flag
 default off; own-member mobile history displays channel outcomes. ADR-031.
 
 Socket transport: modules/synchronization/socket.js reads committed recipient NotificationEvent snapshots, sends data-free REST invalidation hints and rechecks DB session/membership. Server owns tenant/role/member rooms; no client subscriptions. Recovery contract: docs/synchronization.md.
+
+Mobile synchronization: apps/mobile/src/synchronization uses authenticated Socket.IO credentials from the existing single-flight session refresh; reconnect/foreground invalidates tenant queries and refetches active REST observers. Sequence dedup is connection-scoped; drafts stay in mounted forms, mutations have no offline queue. Scheduled reminders use the existing notification worker/outbox (ADR-033).

@@ -72,6 +72,12 @@ export function createSessionController({ client, storage, clearCache = async ()
  }
  return {
   store, request,
+  async socketCredentials() {
+   // Refresh uses the same single-flight path as REST; tokens never enter UI state.
+   await refresh();
+   if (!tokens || store.getState().status !== 'ready') throw new Error('AUTH_REQUIRED');
+   return { accessToken: tokens.accessToken };
+  },
   async bootstrap() {
    const version = epoch;
    store.setState({ status: 'loading', identity: null });

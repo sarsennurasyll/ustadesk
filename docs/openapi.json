@@ -10509,6 +10509,16 @@
     "clientEvents": "Forbidden; no room subscriptions or mutations",
     "recovery": "Mandatory REST resync on each connect; latest 100 recipient records, not durable replay",
     "revocation": "JWT expiry timer; DB session/membership rechecked each poll and before emit",
-    "documentation": "docs/synchronization.md"
+    "documentation": "docs/synchronization.md",
+    "mobileSynchronization": {
+      "reconnect": "Invalidate all organization-scoped queries and refetch active REST observers; inactive queries remain stale. Foreground also resyncs.",
+      "dedup": "Monotonic sequence per connection; reset on sync:ready, never permanently discard eventId.",
+      "writes": "No offline write queue or optimistic success. Failed mutations retain drafts and require explicit retry.",
+      "topics": [
+        "repairs",
+        "notifications",
+        "inventory"
+      ]
+    }
   }
 }

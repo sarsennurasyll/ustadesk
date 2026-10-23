@@ -47,7 +47,7 @@ export function attachSynchronization(server, { prisma, secret, pollMs = 1000 })
      const revision = JSON.stringify(row);
      next.set(row.id, revision);
      if (previous.get(row.id) !== revision) socket.emit('sync:invalidate', {
-      sequence: ++sequence, eventId: row.id, kind: row.kind, topics: ['repairs', 'notifications'],
+      sequence: ++sequence, eventId: row.id, kind: row.kind, topics: row.kind === 'LOW_STOCK' ? ['inventory', 'notifications'] : ['repairs', 'notifications'],
      });
     }
     previous = next;
