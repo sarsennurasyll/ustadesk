@@ -197,3 +197,11 @@ GET /public/tracking/{token}/portal/details: live tracking capability/limiter;
 {expectedAt, workshop:{name,contact}, history:[{toStatus,createdAt}]}, latest 100
 status events without comment/reason/actor. OWNER settings accepts optional nullable
 publicContact (max 500), explicit public text, default null. OpenAPI 0.7.3; ADR-029.
+
+Notifications: GET /notifications?page=1&pageSize=20 (max 100), GET
+/notifications/{id}; active membership own inbox only, including OWNER. Tenant and
+recipient derive from auth; foreign ID 404, malformed/extra query 400, anonymous
+401, no-store. data.items/pagination or data event with local receipt and bounded
+attempt history; no credentials, dedupKey or lease token. DELIVERED means local DB
+inbox only. Producer retry/domain rollback and crash semantics: ADR-030,
+docs/notifications.md; exact wire schema in OpenAPI. No write endpoint.

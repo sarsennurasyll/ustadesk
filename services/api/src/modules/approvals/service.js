@@ -1,3 +1,4 @@
+import { enqueueRepairEvent } from '../notifications/outbox.js';
 import { randomUUID, createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
 const fail = code => { throw new AuthError(409, code, 'Approval unavailable'); };
@@ -103,6 +104,7 @@ export function createApprovalService(prisma, secret) {
     await current(tx, row);
     const updated = await tx.customerApproval.update({ where: { id }, data: { decision: input.decision, comment: input.comment, decisionRequestId: input.requestId, decidedAt: new Date() } });
     await audit(tx, row, 'APPROVAL_DECIDED', { decision: input.decision, confirmed: true, requestId: input.requestId, principal: 'APPROVAL_CAPABILITY' });
+    await enqueueRepairEvent(tx, { organizationId: row.organizationId, repairOrderId: row.repairOrderId, kind: 'APPROVAL', dedupKey: 'approval:' + row.id });
     return project(updated);
    });
   },

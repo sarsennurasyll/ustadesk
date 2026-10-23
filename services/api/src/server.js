@@ -1,3 +1,4 @@
+import { startNotificationWorker } from './modules/notifications/worker.js';
 import { pathToFileURL } from 'node:url';
 import { PrismaClient } from '@prisma/client';
 import { parseEnv } from './config.js';
@@ -12,6 +13,7 @@ export async function startServer(env = process.env) {
   try {
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   } catch (err) { await prisma.$disconnect(); throw err; }
+  const stopWorker = startNotificationWorker(prisma, logger);
   let closing;
   const shutdown = () => closing ??= (async () => {
     const timeout = setTimeout(() => server.closeAllConnections(), 5000);
@@ -20,6 +22,7 @@ export async function startServer(env = process.env) {
       await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
     } finally {
       clearTimeout(timeout);
+      await stopWorker();
       await prisma.$disconnect();
       process.off('SIGTERM', onSignal);
       process.off('SIGINT', onSignal);

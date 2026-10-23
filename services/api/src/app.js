@@ -1,3 +1,4 @@
+import { notificationRoutes } from './modules/notifications/routes.js';
 import { trackingRoutes } from './modules/public/routes.js';
 import { documentRoutes } from './modules/documents/routes.js';
 import { reportRoutes } from './modules/reports/routes.js';
@@ -42,6 +43,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', diagnosticRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', reportRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', paymentRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', notificationRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', inventoryRoutes(prisma, jwtAccessSecret));
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use((err, req, res, next) => {

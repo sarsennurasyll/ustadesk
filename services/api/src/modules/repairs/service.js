@@ -1,3 +1,4 @@
+import { enqueueRepairEvent } from '../notifications/outbox.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
 import { validateTransition, forwardTransitions } from './workflow.js';
@@ -59,6 +60,7 @@ export function createRepairService(prisma, secret) {
     if (order.assignedMemberId === assignedMemberId) return repairView(order);
     const updated = await tx.repairOrder.update({ where: { id }, data: { assignedMemberId } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: id, actorId, action: 'ASSIGNMENT_CHANGED', details: { from: order.assignedMemberId, to: assignedMemberId } } });
+    if (assignedMemberId) await enqueueRepairEvent(tx, { organizationId, repairOrderId: id, recipientId: assignedMemberId, kind: 'ASSIGNMENT', dedupKey: 'assignment:' + randomUUID() });
     return repairView(updated);
    });
   },
@@ -84,6 +86,7 @@ export function createRepairService(prisma, secret) {
     if (closed.includes(input.status) && await tx.stockReservation.count({ where: { organizationId, repairOrderId: id, status: 'RESERVED' } })) throw new AuthError(409, 'ACTIVE_RESERVATIONS', 'Release or consume parts before closing');
     const history = await tx.repairStatusHistory.create({ data: { organizationId, repairOrderId: id, actorId, fromStatus: order.status, toStatus: input.status, comment: input.comment, reason: input.reason } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: id, actorId, action: 'STATUS_CHANGED', details: { historyId: history.id, from: order.status, to: input.status, rollback, reason: input.reason ?? null } } });
+    await enqueueRepairEvent(tx, { organizationId, repairOrderId: id, kind: 'STATUS', dedupKey: 'status:' + history.id });
     return repairView(await tx.repairOrder.update({ where: { id }, data: { status: input.status } }));
    });
   },
@@ -161,6 +164,7 @@ export function createRepairService(prisma, secret) {
     const order = await tx.repairOrder.create({ data: { ...input, organizationId, fingerprint, number: `UST-${year}-${String(counter.value).padStart(6, '0')}` } });
     await tx.repairStatusHistory.create({ data: { organizationId, repairOrderId: order.id, actorId: membership.id, toStatus: 'ACCEPTED', comment: '' } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId: membership.id, action: 'REPAIR_CREATED', details: {} } });
+    if (order.assignedMemberId) await enqueueRepairEvent(tx, { organizationId, repairOrderId: order.id, recipientId: order.assignedMemberId, kind: 'ASSIGNMENT', dedupKey: 'intake:' + order.id });
     return repairView(order);
    });
   },

@@ -154,3 +154,9 @@ export const discountCreateSchema = z.object({ repairOrderId: z.uuid(), amountMi
 export const paymentListSchema = sessionListSchema.extend({ repairOrderId: z.uuid() }).strict();
 export const financialReportQuerySchema = z.object({}).strict();
 export const reconciliationQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(20) }).strict();
+
+export const notificationQuerySchema = z.object({
+ page: z.coerce.number().int().min(1).max(100000).default(1),
+ pageSize: z.coerce.number().int().min(1).max(100).default(20),
+}).strict();
+export const notificationIdSchema = z.uuid();

@@ -110,3 +110,9 @@ explicit version-bound action/stable retry key/public IP limiter. Camera staff
 locator uses authenticated GET /documents/{id}; customer QR stays separate.
 Portal `/details`: deadline/status events/explicit workshop publicContact;
 nullable settings migration 202610230018. ADR-029; docs/customer-portal.md.
+
+Notifications: modules/notifications — recipient transactional outbox from repair
+assignment/status and approval decisions; local inbox worker starts with API,
+30s fenced lease/5 attempts, atomic receipt/history, own-member tenant REST.
+Migration 202610230019; ADR-030, docs/notifications.md. No external delivery or
+socket/mobile resync yet; DEADLINE/LOW_STOCK producers remain unimplemented.

@@ -88,3 +88,9 @@ order/actor/tenant FK; Refund also references original payment/order/tenant.
 Unique tenant/requestKey per operation, order/time/id indexes, Decimal(16,0),
 positive amounts, nonempty reason, payment method CHECK. DB append-only triggers
 require procedural SQL review by runner. Reports remain planned.
+
+08-01: OrganizationMember (id,organizationId) → NotificationEvent
+(recipientId,organizationId); optional RepairOrder (id,organizationId) reference.
+NotificationEvent → Notification (unique eventId) and NotificationAttempt
+(unique eventId,number). Recipient/tenant/dedupKey uniquely identifies a producer
+receipt; event ownership governs all history reads. Migration 202610230019.

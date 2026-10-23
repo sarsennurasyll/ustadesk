@@ -1,0 +1,69 @@
+import { randomUUID } from 'node:crypto';
+export const MAX_ATTEMPTS = 5;
+export const LEASE_MS = 30000;
+export const retryDelay = attempt => Math.min(60000, 1000 * 2 ** (attempt - 1));
+
+// Independent claim transaction; separate processes skip each other's locked rows.
+export async function claimNext(prisma) {
+ return prisma.$transaction(async tx => {
+  const [row] = await tx.$queryRaw`SELECT * FROM "NotificationEvent"
+   WHERE (state IN ('PENDING', 'RETRY') AND "availableAt" <= NOW())
+      OR (state = 'PROCESSING' AND "leaseUntil" <= NOW())
+   ORDER BY "availableAt", id FOR UPDATE SKIP LOCKED LIMIT 1`;
+  if (!row) return null;
+  const now = new Date();
+  if (row.state === 'PROCESSING') {
+   await tx.notificationAttempt.update({ where: { eventId_number: { eventId: row.id, number: row.attempts } },
+    data: { state: 'ABANDONED', errorCode: 'LEASE_EXPIRED', finishedAt: now } });
+   await tx.notificationEvent.update({ where: { id: row.id }, data: {
+    state: row.attempts >= MAX_ATTEMPTS ? 'DEAD' : 'RETRY', leaseUntil: null, leaseToken: null,
+    availableAt: new Date(now.getTime() + retryDelay(row.attempts)),
+   } });
+   return null;
+  }
+  const claimed = await tx.notificationEvent.update({ where: { id: row.id }, data: {
+   state: 'PROCESSING', attempts: { increment: 1 }, leaseToken: randomUUID(), leaseUntil: new Date(now.getTime() + LEASE_MS),
+  } });
+  await tx.notificationAttempt.create({ data: { eventId: row.id, number: claimed.attempts } });
+  return claimed;
+ });
+}
+
+export async function deliverClaim(prisma, claim) {
+ try {
+  return await prisma.$transaction(async tx => {
+   const [row] = await tx.$queryRaw`SELECT * FROM "NotificationEvent" WHERE id = ${claim.id}::uuid FOR UPDATE`;
+   if (!row || row.state !== 'PROCESSING' || row.leaseToken !== claim.leaseToken || row.leaseUntil <= new Date()) return false;
+   const member = await tx.organizationMember.findFirst({ where: { id: row.recipientId, organizationId: row.organizationId, active: true } });
+   // Only local inbox delivery. Receipt and terminal state commit atomically.
+   if (member) await tx.notification.upsert({ where: { eventId: row.id }, create: { eventId: row.id }, update: {} });
+   const state = member ? 'DELIVERED' : 'SKIPPED';
+   await tx.notificationAttempt.update({ where: { eventId_number: { eventId: row.id, number: row.attempts } }, data: { state, finishedAt: new Date() } });
+   await tx.notificationEvent.update({ where: { id: row.id }, data: { state, leaseUntil: null, leaseToken: null } });
+   return true;
+  });
+ } catch {
+  // Never persist raw errors: database errors can contain private values.
+  await prisma.$transaction(async tx => {
+   const [row] = await tx.$queryRaw`SELECT * FROM "NotificationEvent" WHERE id = ${claim.id}::uuid FOR UPDATE`;
+   if (row?.state !== 'PROCESSING' || row.leaseToken !== claim.leaseToken) return;
+   await tx.notificationAttempt.update({ where: { eventId_number: { eventId: row.id, number: row.attempts } }, data: { state: 'FAILED', errorCode: 'LOCAL_DELIVERY_FAILED', finishedAt: new Date() } });
+   await tx.notificationEvent.update({ where: { id: row.id }, data: { state: row.attempts >= MAX_ATTEMPTS ? 'DEAD' : 'RETRY', availableAt: new Date(Date.now() + retryDelay(row.attempts)), leaseToken: null, leaseUntil: null } });
+  });
+  return false;
+ }
+}
+export async function runOnce(prisma) {
+ const claim = await claimNext(prisma);
+ return claim ? deliverClaim(prisma, claim) : false;
+}
+export function startNotificationWorker(prisma, logger) {
+ let stopped = false, timer, pending;
+ const tick = () => {
+  pending = runOnce(prisma).catch(() => logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed')).finally(() => {
+   if (!stopped) { timer = setTimeout(tick, 250); timer.unref(); }
+  });
+ };
+ tick();
+ return async () => { stopped = true; clearTimeout(timer); await pending; };
+}

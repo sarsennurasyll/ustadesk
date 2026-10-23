@@ -276,3 +276,15 @@ for deadline and allowlisted latest 100 status events. Workshop contact is an
 explicit nullable OWNER setting, not inferred from private identities/requisites.
 One additive column migration. Staff QR resolves only an opaque document locator
 through live admin tenant lookup; Camera never follows arbitrary decoded URLs.
+
+## ADR-030 — Recipient outbox и атомарный локальный inbox
+
+Причина: доменная запись должна переживать сбой доставки, а повтор consumer не
+должен создавать второе уведомление. Решение: NotificationEvent на membership,
+composite tenant FK на получателя/заказ, уникальный доменный dedup key; отдельные
+NotificationAttempt и уникальный Notification.eventId. Claim через SKIP LOCKED,
+30s lease + fencing, пять попыток с backoff. Локальная квитанция и terminal update
+атомарны. Альтернатива синхронной доставки из доменного запроса отвергнута из-за
+неопределённого результата при сбое. Последствие: API показывает queued/failed
+историю, DELIVERED относится только к inbox; внешние каналы потребуют собственных
+идемпотентных адаптеров/квитанций и не должны вызываться внутри DB transaction.

@@ -116,3 +116,8 @@ limiter uses persisted IP hashes. Staff Camera accepts opaque document locator,
 resolves live admin tenant metadata; no authorization from QR contents. Public
 tracking details expose deadline/status events and only explicit publicContact,
 never staff/customer contacts or journal comments. ADR-029.
+
+Notifications implemented in modules/notifications: producer uses caller domain
+transaction; independent local worker claims recipient events, atomically commits
+inbox receipt/history, and exposes own-member tenant REST history. ADR-030 covers
+lease/retry/dedup boundaries; external transports are not implemented in 08-01.
