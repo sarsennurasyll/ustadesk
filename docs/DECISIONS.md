@@ -137,3 +137,17 @@ APPROVAL_CAPABILITY явно отделяет клиента; identity не сч
 staff workflow. Дополнительная проверка личности не подключена: запрос с
 requiresIdentityVerification=true отклоняется; UI предупреждает о существенных
 согласованиях. Юридическая подпись/доставка/публичный UI не заявляются.
+
+## ADR-022 — Stock carrying value and append-only movements
+
+06-01: inventory owns catalog/suppliers; stock-movements owns receipt/adjustment.
+Tenant Organization row lock serializes balance+ledger+key in one transaction.
+Alternative item-only locks require separate cross-item idempotency arbitration;
+current tenant lock follows existing repair counters and avoids that race at the
+cost of per-tenant stock write concurrency. Composite tenant FKs and bounds remain
+in PostgreSQL. API ledger is append-only, corrections append; DB-owner maintenance
+is outside this boundary (no procedural SQL in automatic additive migrations).
+Carrying value is integer tiyn, positive deltas at supplied/reference purchase cost;
+negative adjustment allocates floor(value × quantity / onHand), preserving exact
+remaining value and removing all residual tiyn on the final unit. No floating
+average is persisted. Future reservations must reuse this serialization boundary.

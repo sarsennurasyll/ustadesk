@@ -24,7 +24,8 @@ erDiagram
   Estimate ||--o{ CustomerApproval : decisions
   RepairOrder ||--o{ RepairWork : performs
   Organization ||--o{ InventoryItem : stocks
-  Supplier ||--o{ StockMovement : supplies
+  Organization ||--o{ Supplier : owns
+  Supplier ||--o{ InventoryItem : supplies
   InventoryItem ||--o{ StockMovement : ledger
   InventoryItem ||--o{ StockReservation : reserves
   RepairOrder ||--o{ StockReservation : requires
@@ -75,3 +76,8 @@ Decimal(16,0), no advances. acceptedAt/id tenant index. ADR-015.
 RepairStatusHistory/RepairWork/AuditLog implemented: composite repairOrderId/organizationId and actorId/organizationId FK, restrictive deletion; tenant/order/time/id indexes. Initial history only for new intake; append-only API. ADR-016.
 
 Estimate → RepairOrder/OrganizationMember via composite tenant FK; unique repair/version and tenant/requestId. EstimateItem → Estimate via composite tenant FK; ordered immutable LABOR/PART rows with integer quantity and exact Decimal prices/totals. Migration 202610230010_estimates.
+
+06-01 implemented: Supplier → InventoryItem uses composite tenant FK; StockMovement
+→ InventoryItem/OrganizationMember composite tenant FK, unique tenant requestKey.
+InventoryItem stores nonnegative quantity/stockValueMinor with DB CHECK bounds.
+Reservations and financial entities on the target ERD remain planned.

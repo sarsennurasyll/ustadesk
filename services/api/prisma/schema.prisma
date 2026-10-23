@@ -27,6 +27,8 @@ datasource db {
   url = env("DATABASE_URL")
 }
 model Organization {
+ inventoryItems InventoryItem[]
+ suppliers Supplier[]
  repairs RepairOrder[]
  repairCounters RepairCounter[]
  devices Device[]
@@ -75,6 +77,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ stockMovements StockMovement[]
  approvals CustomerApproval[]
  estimates Estimate[]
  diagnostics Diagnostic[]
@@ -332,4 +335,56 @@ model CustomerApproval {
  actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@unique([organizationId, requestId])
  @@index([organizationId, repairOrderId, createdAt, id])
+}
+
+model Supplier {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ name String @db.VarChar(200)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ items InventoryItem[]
+ @@unique([id, organizationId])
+ @@index([organizationId, name, id])
+}
+model InventoryItem {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ supplierId String? @db.Uuid
+ name String @db.VarChar(200)
+ sku String @db.VarChar(100)
+ category String @default("") @db.VarChar(200)
+ manufacturer String @default("") @db.VarChar(200)
+ location String @default("") @db.VarChar(200)
+ purchasePriceMinor Decimal @db.Decimal(16,0)
+ salePriceMinor Decimal @db.Decimal(16,0)
+ stockValueMinor Decimal @default(0) @db.Decimal(16,0)
+ quantity Int @default(0)
+ minimumQuantity Int @default(0)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ supplier Supplier? @relation(fields: [supplierId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ movements StockMovement[]
+ @@unique([id, organizationId])
+ @@unique([organizationId, sku])
+ @@index([organizationId, name, id])
+}
+model StockMovement {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ inventoryItemId String @db.Uuid
+ actorId String @db.Uuid
+ type String @db.VarChar(20)
+ quantity Int
+ reason String @db.VarChar(1000)
+ unitCostMinor Decimal @db.Decimal(16,0)
+ valueDeltaMinor Decimal @db.Decimal(16,0)
+ balanceQuantity Int
+ balanceValueMinor Decimal @db.Decimal(16,0)
+ requestKey String @db.VarChar(128)
+ fingerprint String @db.VarChar(64)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ item InventoryItem @relation(fields: [inventoryItemId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestKey])
+ @@index([organizationId, inventoryItemId, createdAt, id])
 }

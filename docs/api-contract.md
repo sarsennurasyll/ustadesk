@@ -108,3 +108,12 @@ Estimates (05-02): POST /estimates creates immutable DIAGNOSIS-only versions; GE
 Approvals (05-03): POST /approvals admin issue, GET /repairs/{id}/approvals admin/assigned history, POST /approvals/{id}/revoke admin. Public GET /public/approvals/{id} is read-only; POST /public/approvals/{id}/decision requires X-Approval-Token, confirmed=true, version/requestId and APPROVE/REJECT/CLARIFICATION. Latest estimate, AWAITING_APPROVAL, min(24h,estimate expiry), revocation and replay checks. Exact retries return original receipt; changed decisions conflict. No automatic status change. Additional identity verification unconfigured (409 for requiresIdentityVerification); no delivery or legal signature claim. OpenAPI ApprovalCreate/ApprovalDecision/CustomerApproval/ApprovalView and ADR-021.
 
 Mobile estimate flow (05-04) consumes existing diagnostic/estimate/approval histories and POST /repairs/{id}/transitions with expectedStatus. Decision receipts retain version/time; expired/revoked/superseded outstanding challenges are labelled separately. Clarification requires an explicit reasoned return to diagnosis before creating a new version. No new endpoints, schema or automatic decision/status side effects.
+
+Inventory (06-01): GET/POST /inventory, GET /inventory/{id}, GET/POST /suppliers,
+GET/POST /stock-movements. Exact schemas OpenAPI 0.6.0. Staff read, admin roles write,
+foreign IDs 404. Initial quantity only 0; unique tenant SKU; min stock query <= minimum.
+RECEIPT positive, ADJUSTMENT signed nonzero delta, reason required. Idempotency-Key
+required, tenant stock scope + actor/payload fingerprint: original 201 or changed
+payload 409. Decimal money serializes as integer tiyn strings; stockValueMinor and
+valueDeltaMinor are authoritative, proportional negative rounding per ADR-022.
+No mutation/deletion of past movements. Reservations and payments are future tasks.

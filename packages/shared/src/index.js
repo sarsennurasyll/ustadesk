@@ -117,3 +117,18 @@ export const repairDashboardSchema = z.object({ days: z.coerce.number().int().re
 export const approvalCreateSchema = z.object({ repairOrderId: z.uuid(), estimateId: z.uuid(), version: z.number().int().positive(), requestId: z.uuid(), requiresIdentityVerification: z.boolean().default(false) }).strict();
 export const approvalDecisionSchema = z.object({ version: z.number().int().positive(), requestId: z.uuid(), decision: z.enum(['APPROVE', 'REJECT', 'CLARIFICATION']), comment: z.string().trim().max(2000).default(''), confirmed: z.literal(true) }).strict();
 export const approvalTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
+
+export const inventoryCreateSchema = z.object({
+ name: z.string().trim().min(1).max(200), sku: z.string().trim().min(1).max(100),
+ category: z.string().trim().max(200).default(''), manufacturer: z.string().trim().max(200).default(''), location: z.string().trim().max(200).default(''),
+ supplierId: z.uuid().nullable().default(null), quantity: z.literal(0).default(0),
+ purchasePriceMinor: moneyMinorSchema.max(1000000000), salePriceMinor: moneyMinorSchema.max(1000000000), minimumQuantity: z.number().int().min(0).max(1000000).default(0),
+}).strict();
+export const supplierCreateSchema = z.object({ name: z.string().trim().min(1).max(200) }).strict();
+export const inventoryListSchema = sessionListSchema.extend({ search: z.string().trim().max(200).default(''), lowStock: z.enum(['true', 'false']).optional() });
+export const stockMovementSchema = z.object({
+ inventoryItemId: z.uuid(), type: z.enum(['RECEIPT', 'ADJUSTMENT']), quantity: z.number().int().min(-1000000).max(1000000).refine(value => value !== 0),
+ reason: z.string().trim().min(1).max(1000), unitCostMinor: moneyMinorSchema.max(1000000000).optional(),
+}).strict().refine(value => value.type !== 'RECEIPT' || value.quantity > 0, { path: ['quantity'], message: 'Receipt must be positive' }).refine(value => value.quantity > 0 || value.unitCostMinor === undefined, { path: ['unitCostMinor'], message: 'Negative adjustments use stored valuation' });
+export const stockHistorySchema = sessionListSchema.extend({ inventoryItemId: z.uuid() });
+export const idempotencyKeySchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
