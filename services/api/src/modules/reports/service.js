@@ -1,5 +1,6 @@
 import { AuthError, createAuthService } from '../auth/service.js';
 import { financialBalance } from '../payments/service.js';
+import { financialQuery } from './financial-query.js';
 const integer = value => BigInt(value?.toString() ?? '0');
 export function financialTotals(rows) {
  const totals = { revenueMinor: 0n, costMinor: 0n, workInProgressCostMinor: 0n, receiptsMinor: 0n, refundsMinor: 0n, debtMinor: 0n, creditMinor: 0n };
@@ -27,16 +28,8 @@ export function createReportService(prisma, secret) {
   async financial(header) {
    const organizationId = await access(header);
    return prisma.$transaction(async tx => {
-    const orders = await tx.repairOrder.findMany({ where: { organizationId }, include: {
-     estimates: { orderBy: { version: 'desc' }, take: 1 }, payments: true, refunds: true, discounts: true,
-     reservations: { include: { operations: { where: { action: 'CONSUME' } } } },
-    } });
-    const sum = rows => rows.reduce((total, row) => total + integer(row.amountMinor), 0n);
-    const rows = orders.map(row => ({ status: row.status, price: row.estimates[0]?.totalMinor ?? row.preliminaryPriceMinor,
-     payments: sum(row.payments), refunds: sum(row.refunds), discounts: sum(row.discounts),
-     cost: -row.reservations.flatMap(row => row.operations).reduce((total, op) => total + integer(op.valueDeltaMinor), 0n),
-    }));
-    return { currency: 'KZT', scope: 'LIFETIME', model: 'DELIVERED_REVENUE_PARTS_COST', ...financialTotals(rows) };
+    const [totals] = await tx.$queryRaw(financialQuery(organizationId));
+    return { currency: 'KZT', scope: 'LIFETIME', model: 'DELIVERED_REVENUE_PARTS_COST', ...totals };
    }, { isolationLevel: 'RepeatableRead' });
   },
   async reconciliation(header, { page, pageSize }) {

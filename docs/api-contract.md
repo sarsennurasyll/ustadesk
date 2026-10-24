@@ -194,6 +194,10 @@ netCashMinor, debtMinor, creditMinor. Revenue uses delivered orders less discoun
 cash/refunds are independent. Saved consumed-parts cost, no payroll/overhead.
 Cancelled orders have no receivable; retained cash is refundable credit.
 
+Financial aggregation runs in PostgreSQL numeric under the same RepeatableRead
+transaction and returns one row. API keys/types and recognition rules are unchanged
+(ADR-042); no floating-point money or full journal payload reaches Node.js.
+
 GET /reports/stock-reconciliation?page=1&pageSize=20 (max 100) compares each
 physical/value/reserved balance with movement/consumption/reserve journals.
 Signed deltas and reconciled boolean; read-only, scoped pagination. Both return

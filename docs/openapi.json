@@ -5915,7 +5915,7 @@
     "/api/v1/reports/financial": {
       "get": {
         "summary": "Lifetime financial snapshot",
-        "description": "OWNER/ADMINISTRATOR, active membership tenant only, RepeatableRead snapshot. Strict query. See ADR-025 for recognition and costing; cash refunds never erase earned revenue. No external payment processing.",
+        "description": "OWNER/ADMINISTRATOR, active membership tenant only, RepeatableRead snapshot. Strict query. One tenant-scoped PostgreSQL numeric aggregate returns integer-tiyn strings without loading full order/ledger history into Node.js. Each journal is pre-aggregated before joining; latest estimate and per-order debt/credit semantics are preserved. See ADR-025/042; cash refunds never erase earned revenue. No external payment processing.",
         "security": [
           {
             "bearerAuth": []

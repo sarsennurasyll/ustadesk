@@ -110,7 +110,11 @@ Mobile src/inventory/screen.jsx consumes shared schemas and tenant Query keys.
 Reservation operations belong to modules/inventory/reservations.js; shared tenant
 stock lock followed by repair lock, atomic balance/reservation/operation/audit.
 Closing repairs requires explicit release/consume of outstanding reservations.
-Mobile src/repairs/parts.jsx owns selection and retry. Payments are implemented in modules/payments (ADR-024); modules/reports owns lifetime financial and read-only stock reconciliation snapshots (ADR-025), consumed by mobile repairs/reports.jsx on the admin dashboard.
+Mobile src/repairs/parts.jsx owns selection and retry. Payments are implemented in modules/payments (ADR-024); modules/reports owns lifetime financial and read-only stock reconciliation snapshots (ADR-025), consumed by mobile repairs/reports.jsx on the admin dashboard. Financial totals use
+one tenant-scoped PostgreSQL numeric aggregate (financial-query.js), with each
+journal grouped before joining; only nine integer-tiyn strings reach Node.
+Existing RepeatableRead and per-order debt/credit semantics remain (ADR-042).
+Paginated stock reconciliation still materializes selected items’ journal history.
 
 Manual payments: Payment/Refund/RepairDiscount composite tenant relations, admin-only
 ledger and atomic audit under Organization → Repair locks. Exact order balance uses

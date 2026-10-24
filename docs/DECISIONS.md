@@ -461,3 +461,31 @@ uses UUID as a display-name fallback. Names reflect the current member profile,
 not a historical snapshot. Missing/foreign authors get a localized unknown label.
 Public projections gain no member IDs, names or employee-list permissions. A broad
 client employee lookup was rejected because it would widen access for technicians.
+
+
+## ADR-042 — Tenant-scoped SQL lifetime financial aggregate
+
+AUD-005: the financial endpoint loaded every order with nested estimates, payments,
+refunds, discounts and reservation operations into Node before BigInt reduction.
+The dense 1000-order local baseline returned about 3.16 MB/call and a p50 near
+198 ms. Use one parameterized Prisma.sql/$queryRaw query inside the existing
+RepeatableRead transaction. Each journal is independently tenant-scoped and
+pre-aggregated per order, then joined to scoped orders; a direct join of raw
+ledgers was rejected because it multiplies monetary sums. Latest estimate uses
+DISTINCT ON with version DESC; the tenant/order/version index already exists.
+
+PostgreSQL numeric SUM preserves unbounded aggregate precision; the result is one
+row of integer-tiyn text, not numeric-to-JS Number or a bigint cast. Preserve
+ADR-025 per-order debt/credit (no cross-customer offset), cancellation refunds,
+delivered-only revenue, WIP/expensed consumption and historical saved part cost.
+No schema change, ledger write, cache/staleness policy or public API change.
+The old pure financialTotals export remains compatible for its callers/tests.
+
+EXPLAIN on the dedicated synthetic DB returns one root row. The local dominant
+tenant workload appropriately uses sequential scans/hash aggregates; existing
+organization-leading indexes remain available. No speculative index migration.
+SQL still scans the tenant lifetime history: this bounds Node transfer/memory,
+not database work to constant time. Small/empty tenants have query/planning
+overhead; benchmark latency is descriptive, not a production SLA. Stock
+reconciliation and per-socket polling remain separate audit work. Measurements,
+exact HTTP/DB differential/tenant/rollback/concurrency checks: REMEDIATION_07.md.

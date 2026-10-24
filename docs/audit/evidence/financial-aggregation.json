@@ -1,0 +1,107 @@
+{
+  "baseline_commit": "b27a13629b0ae97bac88d40d0837aa0c8a2a3cc9",
+  "environment": "macOS ARM64, local Docker PostgreSQL, Node24; synthetic dedicated test DB",
+  "same_fixture": true,
+  "before": [
+    {
+      "orders": 0,
+      "runs": 15,
+      "p50Ms": 4.16,
+      "p95Ms": 6.38,
+      "queries": 120,
+      "returnedRows": 0,
+      "returnedBytes": 30,
+      "heapDeltaBytes": 2627968
+    },
+    {
+      "orders": 100,
+      "runs": 15,
+      "p50Ms": 25.02,
+      "p95Ms": 33.01,
+      "queries": 210,
+      "returnedRows": 1500,
+      "returnedBytes": 4724835,
+      "heapDeltaBytes": 21397088
+    },
+    {
+      "orders": 1000,
+      "runs": 15,
+      "p50Ms": 197.77,
+      "p95Ms": 366.41,
+      "queries": 210,
+      "returnedRows": 15000,
+      "returnedBytes": 47472195,
+      "heapDeltaBytes": 95501392
+    }
+  ],
+  "after_first": [
+    {
+      "orders": 0,
+      "runs": 15,
+      "p50Ms": 14.1,
+      "p95Ms": 29.86,
+      "queries": 120,
+      "returnedRows": 15,
+      "returnedBytes": 2745,
+      "heapDeltaBytes": 2733088
+    },
+    {
+      "orders": 100,
+      "runs": 15,
+      "p50Ms": 10.94,
+      "p95Ms": 14.66,
+      "queries": 120,
+      "returnedRows": 15,
+      "returnedBytes": 3510,
+      "heapDeltaBytes": 2370120
+    },
+    {
+      "orders": 1000,
+      "runs": 15,
+      "p50Ms": 14.89,
+      "p95Ms": 25.24,
+      "queries": 120,
+      "returnedRows": 15,
+      "returnedBytes": 3645,
+      "heapDeltaBytes": 2759232
+    }
+  ],
+  "after_repeat": [
+    {
+      "orders": 0,
+      "runs": 15,
+      "p50Ms": 8.08,
+      "p95Ms": 12.53,
+      "queries": 120,
+      "returnedRows": 15,
+      "returnedBytes": 2745,
+      "heapDeltaBytes": 2733576
+    },
+    {
+      "orders": 100,
+      "runs": 15,
+      "p50Ms": 6.82,
+      "p95Ms": 9.03,
+      "queries": 120,
+      "returnedRows": 15,
+      "returnedBytes": 3510,
+      "heapDeltaBytes": 2370240
+    },
+    {
+      "orders": 1000,
+      "runs": 15,
+      "p50Ms": 10.25,
+      "p95Ms": 14.82,
+      "queries": 120,
+      "returnedRows": 15,
+      "returnedBytes": 3645,
+      "heapDeltaBytes": 2378976
+    }
+  ],
+  "plan": {
+    "planningMs": 0.674,
+    "executionMs": 5.038,
+    "outputRows": 1
+  },
+  "note": "15 measured reads plus warmup per case; bytes/rows cover returned order or aggregate payload, not auth/wire overhead. Heap delta descriptive, not peak/retained. First after overlapped focused tests; repeat after test suites finished. No production SLA."
+}
