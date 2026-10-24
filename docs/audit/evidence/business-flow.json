@@ -1,0 +1,599 @@
+{
+  "passed": true,
+  "httpChecks": 78,
+  "checks": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/organizations/:id/invitations",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/invitations/accept",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/organizations/:id/invitations",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/invitations/accept",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/organizations/:id/members",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "method": "POST",
+      "path": "/customers",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 409,
+      "expected": 409
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/diagnostics",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/estimates",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/approvals",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "GET",
+      "path": "/public/approvals/:id",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/public/approvals/:id/decision",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/inventory",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/stock-movements",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/:id/reservations",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/:id/reservations",
+      "status": 409,
+      "expected": 409
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/reservations/:id/consume",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/works",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/discounts",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 409,
+      "expected": 409
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/refunds",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id/finances",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/repairs/:id/portal-files/photos/:id",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "PATCH",
+      "path": "/repairs/:id/portal-files/documents/:id",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/tracking-links",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/public/tracking/:id/portal",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/reports/financial",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/reports/stock-reconciliation",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id/diagnostics",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id/estimates",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id/finances",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id/reservations",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "GET",
+      "path": "/repairs/:id/attachments",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "method": "POST",
+      "path": "/repairs",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/estimates",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "POST",
+      "path": "/repairs/:id/transitions",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/approvals",
+      "status": 201,
+      "expected": 201
+    }
+  ],
+  "finances": {
+    "currency": "KZT",
+    "scope": "LIFETIME",
+    "model": "DELIVERED_REVENUE_PARTS_COST",
+    "revenueMinor": "500000",
+    "costMinor": "100000",
+    "workInProgressCostMinor": "0",
+    "receiptsMinor": "510000",
+    "refundsMinor": "10000",
+    "debtMinor": "0",
+    "creditMinor": "0",
+    "netCashMinor": "500000",
+    "grossProfitMinor": "400000"
+  },
+  "stockReconciled": true,
+  "pdfs": [
+    {
+      "type": "INTAKE",
+      "locale": "ru",
+      "size": 14252,
+      "sha256": "21cf7ae6ba8d8685239af5c8ac3d62eff46c3d0968ca892623076b1204ca0032"
+    },
+    {
+      "type": "INTAKE",
+      "locale": "kk",
+      "size": 14319,
+      "sha256": "569d775133c58d26947c31b049b06d1ca3e00f69b9101ad76d19adf18e8085e0"
+    },
+    {
+      "type": "INTAKE",
+      "locale": "en",
+      "size": 13845,
+      "sha256": "33276c6700a6b2f56c9f21c5ba20bffa5a2cb5563db6cc6c5e07b06bddf01994"
+    },
+    {
+      "type": "DIAGNOSTIC",
+      "locale": "ru",
+      "size": 14127,
+      "sha256": "84ad1c8a8433d9ab6b52099913f9a38b46a13d5c9bc04a4be8b5d1459988a075"
+    },
+    {
+      "type": "DIAGNOSTIC",
+      "locale": "kk",
+      "size": 14233,
+      "sha256": "3391f97f8b1cdce4e9b0b967cba4f10b79b280e859dcafa03fe5a271a7d0d022"
+    },
+    {
+      "type": "DIAGNOSTIC",
+      "locale": "en",
+      "size": 13846,
+      "sha256": "ca67211a97eecd76588ecac3336a5dd8824ca3a81fd96c4e902f0ef8287eb70e"
+    },
+    {
+      "type": "ESTIMATE",
+      "locale": "ru",
+      "size": 14179,
+      "sha256": "3f9acd6e6fdc2bd6df7d3ec8a13c050aabbeb045e5a0ee563dff4b2d291ad8e3"
+    },
+    {
+      "type": "ESTIMATE",
+      "locale": "kk",
+      "size": 14131,
+      "sha256": "511dec11f22434ca7d4527245a5bbae402fd589d9cf4843cafb42363ca701131"
+    },
+    {
+      "type": "ESTIMATE",
+      "locale": "en",
+      "size": 14064,
+      "sha256": "8a92bca6b6d835994e46e5a2dd51f72d7bce42894ded01a75bcf172b4611751b"
+    },
+    {
+      "type": "WORK_COMPLETION",
+      "locale": "ru",
+      "size": 13803,
+      "sha256": "0723da10442c9ef152f10d43f8223edacd9b4f2c85da450574c070329cd941c5"
+    },
+    {
+      "type": "WORK_COMPLETION",
+      "locale": "kk",
+      "size": 13903,
+      "sha256": "05bb3add0dc8c6e310b4cc4ede63938f80db5115bd1f1b01002e179b129d439b"
+    },
+    {
+      "type": "WORK_COMPLETION",
+      "locale": "en",
+      "size": 13671,
+      "sha256": "d6729f74a9b8ae796d3dfd4e30ebfad2423c951dddffe91e5bd8b77c94a979ec"
+    },
+    {
+      "type": "DELIVERY",
+      "locale": "ru",
+      "size": 13843,
+      "sha256": "d4ac985c602354d602f7651fe6f792c0724b8436a4d9a1d06dadb65824255479"
+    },
+    {
+      "type": "DELIVERY",
+      "locale": "kk",
+      "size": 14218,
+      "sha256": "d723ff3c47012e44eee6a612031fa05302b9809b64a806ab3de3cfba38438d65"
+    },
+    {
+      "type": "DELIVERY",
+      "locale": "en",
+      "size": 14089,
+      "sha256": "b8d74ce2b38cf1c9153ae1518fb03ac03f25baf575b23b6dfdc502251041ce17"
+    },
+    {
+      "type": "WARRANTY",
+      "locale": "ru",
+      "size": 13760,
+      "sha256": "b9988eba591c860dcd946a789c3c467c4c950ddc0e918900c757583c998e2d9a"
+    },
+    {
+      "type": "WARRANTY",
+      "locale": "kk",
+      "size": 13942,
+      "sha256": "858ba2f6289c20e9ec7bc34bfe06dec48579b532f4d6409c186e0d38e6ab9d51"
+    },
+    {
+      "type": "WARRANTY",
+      "locale": "en",
+      "size": 13723,
+      "sha256": "fab14331eae009387e46400010836d22048f36f90a303439cde40cbbde72316d"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { randomUUID } from 'expo-crypto';
 import { inventoryCreateSchema, stockMovementSchema, supplierCreateSchema } from '@ustadesk/shared';
 import { session, useSession, queryClient } from '../auth/runtime.js';
+import { MoneyInput } from '../ui/money-input.jsx';
 import { Screen, Button, Label, State, useUI } from '../ui/kit.jsx';
 function Feedback({ query }) {
  return <>{query.fetchStatus === 'paused' ? <State kind="offline" /> : query.isPending ? <State kind="loading" /> : null}{query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}{query.data?.items?.length === 0 && <State kind="empty" />}</>;
@@ -14,7 +15,7 @@ function Form({ schema, defaults, fields, send, saved, locked = false }) {
  const { t, colors } = useUI();
  const { control, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: defaults });
  const save = useMutation({ mutationFn: send, onSuccess: saved });
- return <View style={{ gap: 8 }}>{fields.map(([key, numeric]) => <Controller key={key} name={key} control={control} render={({ field }) => <><Label>{t(key)}</Label><TextInput accessibilityLabel={t(key)} value={String(field.value ?? '')} onChangeText={value => field.onChange(numeric ? (value.trim() ? Number(value) : NaN) : value)} onBlur={field.onBlur} editable={!save.isPending && !locked} keyboardType={numeric ? 'numbers-and-punctuation' : 'default'} style={{ color: colors.text, padding: 12, borderWidth: 1, borderColor: colors.border }} /></>} />)}
+ return <View style={{ gap: 8 }}>{fields.map(([key, numeric]) => <Controller key={key} name={key} control={control} render={({ field }) => <><Label>{t(key)}</Label>{key.endsWith('Minor') ? <MoneyInput accessibilityLabel={t(key)} value={field.value} onChange={field.onChange} onBlur={field.onBlur} editable={!save.isPending && !locked} /> : <TextInput accessibilityLabel={t(key)} value={String(field.value ?? '')} onChangeText={value => field.onChange(numeric ? (value.trim() ? Number(value) : NaN) : value)} onBlur={field.onBlur} editable={!save.isPending && !locked} keyboardType={numeric ? 'numbers-and-punctuation' : 'default'} style={{ color: colors.text, padding: 12, borderWidth: 1, borderColor: colors.border }} />}</>} />)}
  {Object.keys(errors).length > 0 && <Label>{t('invalidInput')}</Label>}
  {save.isError && <Label>{t(save.error?.response?.data?.error?.code === 'IDEMPOTENCY_CONFLICT' ? 'stockConflict' : 'crmSaveError')}</Label>}
  {save.isPaused && <State kind="offline" />}
@@ -36,7 +37,7 @@ function Movement({ item, org, done }) {
  </View>;
 }
 function Inventory({ identity }) {
- const { t, colors } = useUI();
+ const { t, colors, money, date } = useUI();
  const org = identity?.organization.id, admin = ['OWNER', 'ADMINISTRATOR'].includes(identity?.membership.role);
  const [page, setPage] = useState(1), [search, setSearch] = useState(''), [low, setLow] = useState(false), [mode, setMode] = useState(null), [selected, setSelected] = useState(null), [supplierId, setSupplierId] = useState(null), [supplierPage, setSupplierPage] = useState(1), [historyPage, setHistoryPage] = useState(1);
  const list = useQuery({ queryKey: ['inventory', org, page, search, low], queryFn: async ({ signal }) => (await session.request({ url: '/api/v1/inventory', params: { page, pageSize: 20, search, ...(low ? { lowStock: 'true' } : {}) }, signal })).data.data });
@@ -52,8 +53,8 @@ function Inventory({ identity }) {
  {mode === 'supplier' && <><Feedback query={suppliers} />{suppliers.data?.items.map(row => <Label key={row.id}>{row.name}</Label>)}<Button disabled={supplierPage === 1} onPress={() => setSupplierPage(supplierPage - 1)}>{t('previous')}</Button><Button disabled={!suppliers.data || supplierPage * 20 >= suppliers.data.pagination.total} onPress={() => setSupplierPage(supplierPage + 1)}>{t('next')}</Button><Form schema={supplierCreateSchema} defaults={{ name: '' }} fields={[['name']]} send={data => session.request({ method: 'POST', url: '/api/v1/suppliers', data })} saved={finish} /></>}
  {mode === 'create' && <><Label>{t('suppliers')}</Label><Feedback query={suppliers} /><Button selected={!supplierId} onPress={() => setSupplierId(null)}>{t('unassigned')}</Button>{suppliers.data?.items.map(row => <Button key={row.id} selected={supplierId === row.id} onPress={() => setSupplierId(row.id)}>{row.name}</Button>)}<Button disabled={supplierPage === 1} onPress={() => setSupplierPage(supplierPage - 1)}>{t('previous')}</Button><Button disabled={!suppliers.data || supplierPage * 20 >= suppliers.data.pagination.total} onPress={() => setSupplierPage(supplierPage + 1)}>{t('next')}</Button>
  <Form schema={inventoryCreateSchema} defaults={{ name: '', sku: '', category: '', manufacturer: '', location: '', quantity: 0, purchasePriceMinor: 0, salePriceMinor: 0, minimumQuantity: 0 }} fields={['name', 'sku', 'category', 'manufacturer', 'location'].map(key => [key]).concat(['purchasePriceMinor', 'salePriceMinor', 'minimumQuantity'].map(key => [key, true]))} send={data => session.request({ method: 'POST', url: '/api/v1/inventory', data: { ...data, supplierId } })} saved={finish} /></>}
- {current && <View><Feedback query={detail} /><Label>{current.name} · {current.category} · {current.manufacturer} · {current.location} · {current.supplier?.name}</Label><Label>{t('quantity')}: {current.quantity} · {t('minimumQuantity')}: {current.minimumQuantity}</Label><Label>{t('purchasePriceMinor')}: {current.purchasePriceMinor} · {t('salePriceMinor')}: {current.salePriceMinor}</Label><Label>{t('stockValueMinor')}: {current.stockValueMinor}</Label>
- <Feedback query={history} />{history.data?.items.map(row => <Label key={row.id}>{row.createdAt} · {t(row.type)} · {row.quantity} · {row.reason} · {t('stockValueMinor')}: {row.valueDeltaMinor}</Label>)}<Button disabled={historyPage === 1} onPress={() => setHistoryPage(historyPage - 1)}>{t('previous')}</Button><Button disabled={!history.data || historyPage * 20 >= history.data.pagination.total} onPress={() => setHistoryPage(historyPage + 1)}>{t('next')}</Button>
+ {current && <View><Feedback query={detail} /><Label>{current.name} · {current.category} · {current.manufacturer} · {current.location} · {current.supplier?.name}</Label><Label>{t('quantity')}: {current.quantity} · {t('minimumQuantity')}: {current.minimumQuantity}</Label><Label>{t('purchasePriceMinor')}: {money(current.purchasePriceMinor)} · {t('salePriceMinor')}: {money(current.salePriceMinor)}</Label><Label>{t('stockValueMinor')}: {money(current.stockValueMinor)}</Label>
+ <Feedback query={history} />{history.data?.items.map(row => <Label key={row.id}>{date(row.createdAt)} · {t(row.type)} · {row.quantity} · {row.reason} · {t('stockValueMinor')}: {money(row.valueDeltaMinor)}</Label>)}<Button disabled={historyPage === 1} onPress={() => setHistoryPage(historyPage - 1)}>{t('previous')}</Button><Button disabled={!history.data || historyPage * 20 >= history.data.pagination.total} onPress={() => setHistoryPage(historyPage + 1)}>{t('next')}</Button>
  {admin && <><Button onPress={() => setMode('movement')}>{t('RECEIPT')} / {t('ADJUSTMENT')}</Button>{mode === 'movement' && <Movement key={selected.id} item={current} org={org} done={finish} />}</>}
  </View>}
  </Screen>;

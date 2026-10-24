@@ -1,9 +1,9 @@
 # Мобильный каркас
 
-Expo Router 55: `/` — Главная (реальный GET /health), `/orders` — Заказы,
+Expo Router 55: `/` — Главная (repair dashboard + health), `/orders` — Заказы,
 `/customers` — Клиенты, `/stock` — Склад, `/more` — Ещё (язык и тема).
-Заказы, клиенты и склад показывают empty и пояснение о неподключённых данных;
-это ещё не бизнес-экраны. Вкладки находятся в app/(protected) и доступны после
+Заказы, CRM и склад используют настоящие REST endpoints; home содержит dashboard
+и доступные роли отчёты. Вкладки находятся в app/(protected) и доступны после
 SecureStore hydration и проверки /auth/me. /login содержит вход, регистрацию,
 recovery/reset и accept нового сотрудника. Существующий пользователь принимает
 приглашение в «Ещё». Там же выбор организации, сессии, OWNER приглашения/роли/
@@ -12,15 +12,39 @@ Server RBAC остаётся обязательным. Query keys включаю
 При logout/switch queries отменяются и cache очищается; offline logout показывает
 предупреждение о неподтверждённом отзыве. Foreground и таймер 60s проверяют /me.
 
-`src/ui/kit.jsx` содержит Screen, Label, Button, State; `theme.js` — light/dark,
-системный выбор по умолчанию. Zustand хранит только локальные настройки текущего
-запуска, русский выбран по умолчанию. Отдельные словари `src/i18n/{ru,kk,en}.js`.
-Переключение в «Ещё» обновляет вкладки, заголовки и состояния. Настройки пока
-не сохраняются после перезапуска. Все кнопки имеют минимум 48 dp.
+`src/ui/kit.jsx` содержит Screen, Label, Button, State, Sheet; `theme.js` — light/dark,
+системный выбор по умолчанию. Zustand хранит выбранные locale/theme; отдельная
+версионированная SecureStore запись сохраняет только эти два поля. До первого
+UI root ждёт hydration. Defaults ru/system, invalid fields отклоняются, лишние
+поля/неизвестные версии не исполняются и не копируются в store. Отдельные словари
+`src/i18n/{ru,kk,en}.js`. Переключение в «Ещё» обновляет вкладки, заголовки и состояния.
+Записи сериализованы; ошибка чтения не перезаписывает непрочитанные настройки.
+Auth/Settings показывают ошибку storage и явный retry. Session key и logout не
+смешиваются с preferences. Controller/native adapter: preferences.js и
+preferences-native.js; ADR-040. Все кнопки имеют минимум 48 dp.
 
 TanStack Query владеет health-запросом: initial loading, empty, error/retry,
 paused/offline, ошибка обновления кеша. Главная поддерживает pull-to-refresh.
-Health key содержит API origin; tenant keys ещё не нужны, tenant endpoints отсутствуют.
+Health key содержит API origin; бизнес-query keys включают tenant и параметры.
+
+Orders: поиск и кнопки «Создать»/«Фильтры» закреплены над scrollable list. Статус,
+приоритет, просрочка и мастер выбираются в sheet с отдельным закрытием/сбросом.
+Фильтры применяются к прежнему scoped workspace API; TECHNICIAN не видит intake.
+Карточка открывает обзор, затем меню разделов: статус/согласование, диагностика,
+сметы, платежи (admin), запчасти, фото, журнал. Каждый раздел монтируется при первом
+посещении и сохраняется скрытым; draft и оригинальный idempotency key не теряются
+от переключения. «Назад»/hardware back при неподтверждённом платеже или складе
+возвращает к нужному разделу и повтору. Это не persistence после process death.
+Меню «Ещё» разделяет аккаунт/доступ, историю уведомлений, сканер и настройки;
+Android back возвращает к меню. Role/tenant change пересоздаёт owning screen.
+Сканер не сохраняет camera preview при выходе из раздела; смена вкладки закрывает
+камеру и не позволяет запоздалому ответу permission request снова её открыть.
+
+Auth/bootstrap получают реальные insets из существующего SafeAreaProvider Router;
+root задаёт StatusBar по теме. Auth использует keyboard avoidance и прокрутку,
+при смене login/register/recovery/reset/accept возвращается к началу формы.
+Тесты реального Android/Express/PostgreSQL: tests/native/README.md; границы
+проверенной матрицы — docs/audit/REMEDIATION_04.md. ADR-039.
 
 API: `EXPO_PUBLIC_API_URL` — только HTTP(S) origin без credentials/query/path.
 Default `http://localhost:3000` подходит iOS simulator и локальной разработке.

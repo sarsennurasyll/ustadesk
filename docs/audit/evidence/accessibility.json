@@ -1,0 +1,46 @@
+[
+  {
+    "theme": "light",
+    "locale": "ru",
+    "violations": [],
+    "passes": 24,
+    "incomplete": []
+  },
+  {
+    "theme": "light",
+    "locale": "kk",
+    "violations": [],
+    "passes": 24,
+    "incomplete": []
+  },
+  {
+    "theme": "light",
+    "locale": "en",
+    "violations": [],
+    "passes": 24,
+    "incomplete": [],
+    "keyboardFocusTag": "SELECT"
+  },
+  {
+    "theme": "dark",
+    "locale": "ru",
+    "violations": [],
+    "passes": 24,
+    "incomplete": []
+  },
+  {
+    "theme": "dark",
+    "locale": "kk",
+    "violations": [],
+    "passes": 24,
+    "incomplete": []
+  },
+  {
+    "theme": "dark",
+    "locale": "en",
+    "violations": [],
+    "passes": 24,
+    "incomplete": [],
+    "keyboardFocusTag": "SELECT"
+  }
+]

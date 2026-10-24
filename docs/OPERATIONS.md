@@ -80,3 +80,22 @@ TLS/domain, firewall, capacity и disaster recovery здесь не провер
 CI `.github/workflows/ci.yml`: read-only contents, без secrets/publish/deploy;
 изолированные PostgreSQL/Mailpit/MinIO, lint/tests/Prisma/audit/Expo/Vite.
 CI не загружает дампы, ENV или artifacts. GitHub запуск проверяется после runner push.
+
+## Photo deletion and recovery processing (audit remediation)
+
+Apply additive migration 202610240024_attachment_deletions before starting the new
+API. Existing migrations/volumes are unchanged. Photo DELETE confirms logical
+revocation; the worker removes bytes afterwards. Already issued signed URLs can
+remain valid for their original <=60s TTL. Monitor AttachmentDeletion state,
+attempts, availableAt/errorCode (technical metadata only). RETRY backs off, DEAD
+needs investigation after five attempts. Do not restore revoked access to hide a
+physical-delete failure or change the configured bucket with pending jobs. A
+reviewed retry can reset a specific DEAD job after fixing the cause; no mass reset
+or queue deletion. Historical active metadata with missing bytes is not repaired
+by this migration: investigate backups rather than fabricate replacement files.
+
+JWT_ACCESS_SECRET is mandatory at startup (>=32); health remains DB-only. Recovery
+202 is acceptance, including on SMTP outage. RECOVERY_MAIL_UNAVAILABLE and
+RECOVERY_WORK_FAILED contain no address/token/raw error. Bounded recovery queue is
+volatile and drained on graceful shutdown; crash can lose work. Re-request is safe,
+but this is not durable email replay. Email transport remains loopback-only.

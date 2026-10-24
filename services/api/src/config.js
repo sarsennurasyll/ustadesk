@@ -5,6 +5,7 @@ const schema = z.object({
     try { return ['postgres:', 'postgresql:'].includes(new URL(v).protocol); }
     catch { return false; }
   }),
+  JWT_ACCESS_SECRET: z.string().min(32),
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(0).max(65535).default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

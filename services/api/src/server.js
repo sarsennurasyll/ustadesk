@@ -1,5 +1,7 @@
 import { attachSynchronization } from './modules/synchronization/socket.js';
 import { startNotificationWorker } from './modules/notifications/worker.js';
+import { startAttachmentDeletionWorker } from './modules/attachments/deletion-worker.js';
+import { createStorage } from './modules/attachments/storage.js';
 import { pathToFileURL } from 'node:url';
 import { PrismaClient } from '@prisma/client';
 import { parseEnv } from './config.js';
@@ -10,12 +12,14 @@ export async function startServer(env = process.env) {
   const config = parseEnv(env);
   const logger = createLogger(config.LOG_LEVEL);
   const prisma = new PrismaClient({ datasources: { db: { url: config.DATABASE_URL } } });
-  const server = createApp({ prisma, logger, jwtAccessSecret: env.JWT_ACCESS_SECRET, recoveryMailer: createRecoveryMailer(env) }).listen(config.PORT, config.HOST);
+  const app = createApp({ prisma, logger, jwtAccessSecret: config.JWT_ACCESS_SECRET, recoveryMailer: createRecoveryMailer(env) });
+  const server = app.listen(config.PORT, config.HOST);
   try {
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   } catch (err) { await prisma.$disconnect(); throw err; }
-  const stopSynchronization = attachSynchronization(server, { prisma, secret: env.JWT_ACCESS_SECRET });
+  const stopSynchronization = attachSynchronization(server, { prisma, secret: config.JWT_ACCESS_SECRET });
   const stopWorker = startNotificationWorker(prisma, logger);
+  const stopDeletions = startAttachmentDeletionWorker(prisma, logger, createStorage(env));
   let closing;
   const shutdown = () => closing ??= (async () => {
     const timeout = setTimeout(() => server.closeAllConnections(), 5000);
@@ -25,7 +29,8 @@ export async function startServer(env = process.env) {
       if (server.listening) await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
     } finally {
       clearTimeout(timeout);
-      await stopWorker();
+      await Promise.all([stopWorker(), stopDeletions()]);
+      await app.locals.waitForRecovery();
       await prisma.$disconnect();
       process.off('SIGTERM', onSignal);
       process.off('SIGINT', onSignal);

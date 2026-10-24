@@ -1,0 +1,107 @@
+{
+  "sourceFiles": 99,
+  "relativeStaticEdges": 196,
+  "cycles": [],
+  "unresolvedRelativeImports": [],
+  "limitations": "Static relative JS imports only; excludes dynamic, native/package edges; no cycle claim beyond this graph",
+  "models": [
+    "Diagnostic",
+    "Organization",
+    "Customer",
+    "User",
+    "OrganizationMember",
+    "Session",
+    "RefreshUse",
+    "PasswordReset",
+    "AuthRateLimit",
+    "OrganizationSettings",
+    "Invitation",
+    "Device",
+    "RepairCounter",
+    "RepairOrder",
+    "Document",
+    "PublicTrackingToken",
+    "Attachment",
+    "RepairStatusHistory",
+    "RepairWork",
+    "AuditLog",
+    "Estimate",
+    "EstimateItem",
+    "CustomerApproval",
+    "Supplier",
+    "InventoryItem",
+    "StockReservation",
+    "ReservationOperation",
+    "StockMovement",
+    "Payment",
+    "Refund",
+    "RepairDiscount",
+    "NotificationEvent",
+    "Notification",
+    "NotificationAttempt",
+    "NotificationDelivery"
+  ],
+  "migrationCount": 22,
+  "largestByBytes": [
+    {
+      "file": "apps/mobile/src/i18n/ru.js",
+      "bytes": 14285,
+      "lines": 68
+    },
+    {
+      "file": "apps/mobile/src/i18n/kk.js",
+      "bytes": 13910,
+      "lines": 68
+    },
+    {
+      "file": "services/api/src/modules/repairs/service.js",
+      "bytes": 13604,
+      "lines": 172
+    },
+    {
+      "file": "packages/shared/src/index.js",
+      "bytes": 11905,
+      "lines": 165
+    },
+    {
+      "file": "services/api/src/modules/auth/service.js",
+      "bytes": 9741,
+      "lines": 169
+    },
+    {
+      "file": "apps/mobile/src/inventory/screen.jsx",
+      "bytes": 9412,
+      "lines": 65
+    },
+    {
+      "file": "apps/mobile/src/i18n/en.js",
+      "bytes": 9390,
+      "lines": 68
+    },
+    {
+      "file": "services/api/src/modules/approvals/service.js",
+      "bytes": 8472,
+      "lines": 112
+    },
+    {
+      "file": "apps/mobile/src/repairs/screen.jsx",
+      "bytes": 7955,
+      "lines": 73
+    },
+    {
+      "file": "apps/mobile/src/crm/screen.jsx",
+      "bytes": 7602,
+      "lines": 84
+    },
+    {
+      "file": "services/api/src/modules/organizations/service.js",
+      "bytes": 6689,
+      "lines": 99
+    },
+    {
+      "file": "apps/mobile/src/repairs/workplace.jsx",
+      "bytes": 6594,
+      "lines": 59
+    }
+  ]
+}

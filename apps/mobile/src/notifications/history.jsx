@@ -22,7 +22,7 @@ function WhatsAppLink({ id, locale }) {
 export function NotificationHistory() {
  const { identity } = useSession();
  const { locale } = usePreferences();
- const { t } = useUI();
+ const { t, date } = useUI();
  const [page, setPage] = useState(1);
  const org = identity?.organization.id, member = identity?.membership.id;
  const query = useQuery({ queryKey: ['notifications', org, member, page], enabled: !!member,
@@ -50,7 +50,7 @@ export function NotificationHistory() {
   {query.data?.items.length === 0 && <State kind="empty" />}
   {query.data?.items.map(item => <View key={item.id}>
    <Label>{item.messages[locale].subject}</Label>
-   <Label muted>{new Date(item.createdAt).toLocaleString(locale)} · {t('notificationState' + item.state)}</Label>
+   <Label muted>{date(item.createdAt)} · {t('notificationState' + item.state)}</Label>
    {item.channels.map(channel => <View key={channel.channel}>
     <Label>{channel.channel} · {t('notificationState' + (channel.state === 'DELIVERED' ? 'MAIL_DELIVERED' : channel.state))} · {channel.attempts}</Label>
     {channel.history.map((attempt, i) => <Label muted key={i}>{attempt.number} · {t('notificationState' + (attempt.state === 'DELIVERED' ? 'MAIL_DELIVERED' : attempt.state))}{attempt.errorCode ? ` · ${attempt.errorCode}` : ''}</Label>)}

@@ -1,6 +1,14 @@
 import { AuthError } from '../auth/service.js';
 const memberSelect = { id: true, role: true, active: true, user: { select: { id: true, name: true, email: true } } };
 const notFound = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
+// Callers authorize the owning history first; lookup is still tenant scoped.
+// Only author names are projected, never the broader employee-list relation.
+export async function withActorNames(db, organizationId, rows) {
+ const ids = [...new Set(rows.map(row => row.actorId).filter(Boolean))];
+ const members = ids.length ? await db.organizationMember.findMany({ where: { organizationId, id: { in: ids } }, select: { id: true, user: { select: { name: true } } } }) : [];
+ const names = new Map(members.map(member => [member.id, member.user.name]));
+ return rows.map(row => ({ ...row, actorName: names.get(row.actorId) ?? null }));
+}
 // Organization module supplies the common tenant boundary and serialized owner policy.
 export function createMemberService(prisma, { scoped, ownerMutation }) {
  return {

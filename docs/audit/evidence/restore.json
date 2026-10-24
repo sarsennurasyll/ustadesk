@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "newDatabase": "ustadesk_restore_2d6ef76fc3804a4a84c85a62c46e68b1",
+  "newPrivateBucket": "ustadesk-audit-restore-a6a97279",
+  "objectCount": 20,
+  "documentReferences": 18,
+  "photoReferences": 2,
+  "verifiedReferenceHashes": 20,
+  "restoredRepairCount": 1002,
+  "sourceIntact": true,
+  "downloadAclAndPdf": true,
+  "scope": "Quiescent synthetic file writers; separate new DB and bucket, no source data removed or overwritten. Not a production point-in-time/continuous-write restore guarantee."
+}

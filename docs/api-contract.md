@@ -1,5 +1,14 @@
 # UstaDesk — стабильные API-договорённости
 
+Audit remediation (ADR-034/035/036): attachment DELETE возвращает прежние
+{id,revoked:true} после logical revoke + audit + durable deletion job, не после
+physical S3 delete. Idempotent scoped retry; новые signing/public reads запрещены
+сразу, старый presigned URL живёт максимум прежние 60s или до удаления bytes.
+Recovery 202 означает только accepted: lookup/SMTP off-response, failure code только
+оператору, MAIL_UNCONFIGURED/RECOVERY_BUSY → одинаковые 503 для любого email.
+Socket intake hints: kind STATUS, topics ['repairs'], opaque eventId может быть
+RepairOrder.id; scope как workspace, без создания inbox notification.
+
 Documents: POST /documents {repairOrderId,type,locale?,requestId?} → 201 data
 {id,type,locale,createdAt}; GET /documents/{id}/download → PDF attachment.
 Оба endpoint требуют live OWNER/ADMINISTRATOR и tenant scope, чужой ID → 404.
@@ -14,10 +23,14 @@ role/locale/money/pagination schemas. Error code envelope допускает б�
 domain codes; foundation enum описывает только существующие ошибки.
 `@ustadesk/shared/client`: createApiClient(origin), apiBaseUrl, fetchHealth(client).
 Mobile wrapper сохраняет EXPO_PUBLIC_API_URL и default client; portal manifest
-подключает shared, UI portal ещё не реализован. См. ADR-009.
+подключает shared; React/Vite portal реализован и использует same-origin
+`/api/v1/public/tracking/...`, см. docs/customer-portal.md и ADR-028/029.
 
-Реализованы GET /health, POST /api/v1/auth/{register,login}, GET /api/v1/auth/me
-и GET /api/v1/organizations/:id; остальные бизнес-контракты пока планируются.
+Реализованы GET /health и REST-модули auth/organizations, CRM/devices, repairs,
+diagnostics/estimates/approvals, inventory/payments/reports, documents/public portal
+и notifications. Полный перечень method/path — docs/openapi.json; соответствие
+mounted Express routes и реальные portal/file URLs проверяет
+tests/integration/openapi-contract.test.js. Health остаётся вне `/api/v1`.
 Источник обязательных endpoint/body/status contracts: IMPLEMENTATION_PLAN.md,
 разделы «Обязательные инженерные контракты» и «Контракты независимого HTTP probe».
 Проверяющий код: scripts/automation/probe.py. Не менять его под реализацию.
@@ -221,3 +234,9 @@ Mobile synchronization: apps/mobile/src/synchronization uses authenticated Socke
 Repair workspace performance: прежние page/pageSize, OR substring search и tenant/assigned
 policy сохранены; deterministic acceptedAt DESC/id ASC поддержан индексом.
 Mobile list cache 15s, mutation/reconnect invalidation; docs/stages/09.md.
+
+Private journal statusHistory/works, diagnostic history items и dashboard latestActions
+имеют optional nullable actorName (current tenant member display name). actorId
+сохранён; create/transition responses могут не содержать actorName. Public journal
+и tracking/details не включают member names/IDs. Presentation не меняет контракты
+integer tiyn и ISO/UTC; локализация выполняется клиентами (ADR-041).

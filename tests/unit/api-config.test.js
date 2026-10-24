@@ -5,8 +5,9 @@ describe('API configuration and safe logging', () => {
   it('validates required database and bounded listener port without exposing input', () => {
     expect(() => parseEnv({})).toThrow('DATABASE_URL');
     expect(() => parseEnv({ DATABASE_URL: 'https://example.test', PORT: -1 })).toThrow('PORT');
-    expect(parseEnv({ DATABASE_URL: 'postgresql://localhost/example' }).PORT).toBe(3000);
-    expect(() => parseEnv({ DATABASE_URL: 'secret-placeholder' })).toThrow(/^Invalid environment: DATABASE_URL$/);
+    const JWT_ACCESS_SECRET = 'placeholder-configuration-secret-at-least-32';
+    expect(parseEnv({ DATABASE_URL: 'postgresql://localhost/example', JWT_ACCESS_SECRET }).PORT).toBe(3000);
+    expect(() => parseEnv({ DATABASE_URL: 'secret-placeholder', JWT_ACCESS_SECRET })).toThrow(/^Invalid environment: DATABASE_URL$/);
   });
   it('redacts credentials from structured records', () => {
     let output = '';

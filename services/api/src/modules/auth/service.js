@@ -12,7 +12,23 @@ const publicIdentity = member => ({
  organization: { id: member.organization.id, name: member.organization.name },
  membership: { id: member.id, role: member.role },
 });
-export function createAuthService(prisma, secret, mailer) {
+export function createAuthService(prisma, secret, mailer, logger) {
+ const recoveries = new Set();
+ async function recoverAndDeliver(email) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) return;
+  const token = randomBytes(48).toString('base64url');
+  const reset = await prisma.$transaction(async tx => {
+   await lockUser(tx, user.id);
+   await tx.passwordReset.updateMany({ where: { userId: user.id, consumedAt: null }, data: { consumedAt: new Date() } });
+   return tx.passwordReset.create({ data: { userId: user.id, tokenHash: digest(token), expiresAt: new Date(Date.now() + 900000) } });
+  });
+  try { await mailer.sendReset(email, token); }
+  catch {
+   await prisma.passwordReset.update({ where: { id: reset.id }, data: { consumedAt: new Date() } });
+   logger?.warn({ code: 'RECOVERY_MAIL_UNAVAILABLE' }, 'Password recovery delivery unavailable');
+  }
+ }
  function signingSecret() {
   if (!secret || secret.length < 32) throw new Error('JWT_ACCESS_SECRET required (minimum 32 characters)');
   return secret;
@@ -135,22 +151,17 @@ export function createAuthService(prisma, secret, mailer) {
   },
   async recover({ email }) {
    if (!mailer?.configured) throw new AuthError(503, 'MAIL_UNCONFIGURED', 'Local recovery mail unavailable');
-   const user = await prisma.user.findUnique({ where: { email } });
-   if (user) {
-    const token = randomBytes(48).toString('base64url');
-    const reset = await prisma.$transaction(async tx => {
-     await lockUser(tx, user.id);
-     await tx.passwordReset.updateMany({ where: { userId: user.id, consumedAt: null }, data: { consumedAt: new Date() } });
-     return tx.passwordReset.create({ data: { userId: user.id, tokenHash: digest(token), expiresAt: new Date(Date.now() + 900000) } });
-    });
-    try { await mailer.sendReset(email, token); }
-    catch (error) {
-     await prisma.passwordReset.update({ where: { id: reset.id }, data: { consumedAt: new Date() } });
-     throw error;
-    }
-   }
+   if (recoveries.size >= 64) throw new AuthError(503, 'RECOVERY_BUSY', 'Local recovery temporarily unavailable');
+   // Lookup, token issuance and SMTP are off the HTTP response path for both
+   // known and unknown addresses. Accepted never promises successful delivery.
+   const work = Promise.resolve().then(() => recoverAndDeliver(email)).catch(() => {
+    logger?.warn({ code: 'RECOVERY_WORK_FAILED' }, 'Password recovery processing failed');
+   });
+   recoveries.add(work);
+   work.then(() => recoveries.delete(work), () => recoveries.delete(work));
    return { accepted: true };
   },
+  async waitForRecovery() { await Promise.allSettled([...recoveries]); },
   async resetPassword({ token, password }) {
    const candidate = await prisma.passwordReset.findUnique({ where: { tokenHash: digest(token) } });
    if (!candidate || candidate.consumedAt || candidate.expiresAt <= new Date()) throw unauthorized();

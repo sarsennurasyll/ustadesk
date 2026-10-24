@@ -1,0 +1,21 @@
+{
+  "ownedProcessesStopped": true,
+  "processes": [
+    {
+      "process": "node docs/audit/scripts/local-server.mjs",
+      "signal": "SIGTERM"
+    },
+    {
+      "process": "node node_modules/expo/bin/cli start apps/mobile",
+      "signal": "SIGTERM"
+    },
+    {
+      "process": "node node_modules/vite/bin/vite.js apps/customer-web",
+      "signal": "SIGTERM"
+    },
+    {
+      "process": "owned read-only emulator-5580",
+      "stopped": true
+    }
+  ]
+}

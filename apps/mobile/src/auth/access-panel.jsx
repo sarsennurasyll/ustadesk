@@ -59,7 +59,7 @@ function Employee({ member, writable, mutation }) {
 }
 export function AccessPanel() {
  const { identity } = useSession();
- const { t } = useUI();
+ const { t, date } = useUI();
  const [page, setPage] = useState(1);
  const [orgPage, setOrgPage] = useState(1);
  const org = identity.organization.id;
@@ -88,7 +88,7 @@ export function AccessPanel() {
   {accepted && <Label>{t('requestAccepted')}</Label>}
   {employeeAccess(identity).read && <Employees key={org} identity={identity} />}
   <Label>{t('sessions')}</Label>
-  <PagedList query={sessions} page={page} setPage={setPage}>{item => <Button key={item.id} disabled={revoke.isPending} onPress={() => revoke.mutate(item)}>{t(item.current ? 'currentSession' : 'revokeSession')} · {new Date(item.createdAt).toLocaleString()}</Button>}</PagedList>
+  <PagedList query={sessions} page={page} setPage={setPage}>{item => <Button key={item.id} disabled={revoke.isPending} onPress={() => revoke.mutate(item)}>{t(item.current ? 'currentSession' : 'revokeSession')} · {date(item.createdAt)}</Button>}</PagedList>
   {revoke.isError && <Label>{t('authError')}</Label>}
  </>;
 }

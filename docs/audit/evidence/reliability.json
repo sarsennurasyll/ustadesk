@@ -1,0 +1,27 @@
+{
+  "checks": [
+    {
+      "name": "Discarded HTTP response + replay produces one payment"
+    },
+    {
+      "name": "Same key changed payload denied"
+    },
+    {
+      "name": "Concurrent last unit reservation",
+      "statuses": [
+        201,
+        409
+      ]
+    },
+    {
+      "name": "New unassigned intake realtime observation",
+      "waitMs": 3200,
+      "notificationEvents": 0,
+      "hints": 0
+    },
+    {
+      "name": "Socket client room/write rejected"
+    }
+  ],
+  "realtimeGap": true
+}

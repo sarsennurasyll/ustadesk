@@ -1,0 +1,826 @@
+{
+  "registered": 88,
+  "documented": 88,
+  "missing": [
+    {
+      "method": "PATCH",
+      "path": "/api/v1/repairs/:id/portal-files/:kind/:fileId"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/tracking/:token/portal"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/tracking/:token/portal/:kind/:fileId"
+    }
+  ],
+  "extra": [
+    {
+      "method": "GET",
+      "path": "/public/tracking/{token}/portal"
+    },
+    {
+      "method": "GET",
+      "path": "/public/tracking/{token}/portal/{kind}/{fileId}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/repairs/{id}/portal-files/{kind}/{fileId}"
+    }
+  ],
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/repairs/:repairId/attachments",
+      "status": 401,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:repairId/attachments",
+      "status": 401,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:repairId/attachments/:id/download",
+      "status": 401,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 401
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/repairs/:repairId/attachments/:id",
+      "status": 401,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 401
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/repairs/:id/tracking-links",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/repairs/:id/tracking-links/:token",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/tracking/:token",
+      "status": 404,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/repairs/:id/portal-files/:kind/:fileId",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/tracking/:token/portal",
+      "status": 404,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/tracking/:token/portal/details",
+      "status": 404,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/tracking/:token/portal/:kind/:fileId",
+      "status": 404,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "status": 400,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents/:id",
+      "status": 401,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents/:id/download",
+      "status": 401,
+      "noStore": "private, no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/forgot-password",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reset-password",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/sessions",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/auth/sessions/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/organizations",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/switch-organization",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invitations/accept",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/:id/settings",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/organizations/:id/settings",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/:id/members",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/organizations/:id/members/:memberId",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/:id/invitations",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/organizations/:id/invitations/:invitationId",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/customers",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/customers",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/customers/:id/history",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/customers/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/customers/:id",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/customers/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/devices",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/devices",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/devices/:id/history",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/devices/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/devices/:id",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/devices/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/repairs/:id/transitions",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/repairs/:id/works",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/journal",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/audit",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/workspace",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/dashboard",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/repairs/:id/assignment",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/repairs",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/approvals",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/approvals",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/approvals/:id/revoke",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/approvals/:id",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/approvals/:id/decision",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/estimates",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/estimates",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/diagnostics",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/diagnostics",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/financial",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/stock-reconciliation",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payments",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/refunds",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/refunds",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/discounts",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/discounts",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/finances",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/notifications/:id/whatsapp",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventory",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/:id",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/suppliers",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/suppliers",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/stock-movements",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/stock-movements",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventory/:id/reservations",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/repairs/:id/reservations",
+      "status": 401,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/reservations/:id/consume",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/reservations/:id/release",
+      "status": 400,
+      "noStore": "no-store",
+      "nosniff": "nosniff",
+      "cors": null,
+      "unsupportedPut": 404
+    }
+  ]
+}

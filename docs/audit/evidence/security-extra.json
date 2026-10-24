@@ -1,0 +1,81 @@
+{
+  "checks": [
+    {
+      "name": "JWT alg none",
+      "pass": true
+    },
+    {
+      "name": "JWT wrong audience",
+      "pass": true
+    },
+    {
+      "name": "JWT expired",
+      "pass": true
+    },
+    {
+      "name": "Refresh rotation",
+      "pass": true
+    },
+    {
+      "name": "Refresh replay rejected",
+      "pass": true
+    },
+    {
+      "name": "Replay revokes rotated session",
+      "pass": true
+    },
+    {
+      "name": "SQL injection remains literal",
+      "pass": true
+    },
+    {
+      "name": "Foreign attachment denial",
+      "pass": true
+    },
+    {
+      "name": "Actual private S3 presigned bytes",
+      "pass": true
+    },
+    {
+      "name": "S3 unsigned object is private",
+      "pass": true
+    },
+    {
+      "name": "Reproduced non-atomic revoke",
+      "pass": true
+    },
+    {
+      "name": "Synthetic object restored",
+      "pass": true
+    },
+    {
+      "name": "Recovery outage difference reproduced",
+      "pass": true
+    },
+    {
+      "name": "Health false readiness reproduced",
+      "pass": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "AUD-001",
+      "scenario": "S3 delete succeeds; session revoked before DB transaction",
+      "failedStatus": 401,
+      "metadataStillActive": true,
+      "objectStatus": 404
+    },
+    {
+      "id": "AUD-002",
+      "scenario": "SMTP outage account oracle",
+      "knownStatus": 503,
+      "unknownStatus": 202
+    },
+    {
+      "id": "AUD-003",
+      "scenario": "Short JWT secret not rejected by configuration",
+      "health": 200,
+      "login": 500
+    }
+  ]
+}

@@ -20,19 +20,27 @@ async function owner() {
  expect(result.status).toBe(201);
  return { ...result.body.data, input };
 }
-async function deliveredToken(email) {
+async function deliveredToken(email, expectedHash) {
  const origin = new URL(process.env.MAILPIT_URL);
  if (!['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname)) throw new Error('Local Mailpit URL required');
- const response = await fetch(new URL('/api/v1/search?query=' + encodeURIComponent(`to:${email}`), origin));
- expect(response.status).toBe(200);
- const messages = await response.json();
- expect(messages.messages.length).toBeGreaterThan(0);
- const message = await (await fetch(new URL(`/api/v1/message/${messages.messages[0].ID}`, origin))).json();
- const token = message.Text.match(/[A-Za-z0-9_-]{64}/)?.[0];
+ await app.locals.waitForRecovery();
+ let token;
+ for (let attempt = 0; attempt < 30; attempt++) {
+  const response = await fetch(new URL('/api/v1/search?query=' + encodeURIComponent(`to:${email}`), origin));
+  expect(response.status).toBe(200);
+  const messages = await response.json();
+  for (const row of messages.messages) {
+   const message = await (await fetch(new URL(`/api/v1/message/${row.ID}`, origin))).json();
+   const candidate = message.Text.match(/[A-Za-z0-9_-]{64}/)?.[0];
+   if (candidate && (!expectedHash || hash(candidate) === expectedHash)) { token = candidate; break; }
+  }
+  if (token) break;
+  await new Promise(resolve => setTimeout(resolve, 100));
+ }
  expect(token).toHaveLength(64);
  return token;
 }
-afterAll(() => prisma.$disconnect());
+afterAll(async () => { await app.locals.waitForRecovery(); await prisma.$disconnect(); });
 describe('02-02 sessions and recovery with real PostgreSQL and local Mailpit', () => {
  it('rotates refresh, retains absolute expiry and revokes the session on replay', async () => {
   const data = await owner();
@@ -119,23 +127,25 @@ describe('02-02 sessions and recovery with real PostgreSQL and local Mailpit', (
   await post('forgot-password', { email: data.input.email });
   const old = await deliveredToken(data.input.email);
   await post('forgot-password', { email: data.input.email });
+  await app.locals.waitForRecovery();
   expect((await post('reset-password', { token: old, password: 'placeholder-new-password' })).status).toBe(401);
   const current = await prisma.passwordReset.findFirstOrThrow({ where: { userId: data.user.id, consumedAt: null } });
   await prisma.passwordReset.update({ where: { id: current.id }, data: { expiresAt: new Date(0) } });
-  const token = await deliveredToken(data.input.email);
+  const token = await deliveredToken(data.input.email, current.tokenHash);
   expect(hash(token)).toBe(current.tokenHash);
   expect((await post('reset-password', { token, password: 'placeholder-new-password' })).status).toBe(401);
   expect((await post('login', { email: data.input.email, password: data.input.password })).status).toBe(200);
  });
- it('reports unavailable local mail honestly and invalidates an undelivered reset', async () => {
+ it('accepts recovery without disclosing SMTP failure and invalidates an undelivered reset', async () => {
   const data = await owner();
   const unavailable = createApp({ prisma, logger: createLogger('silent'), recoveryMailer: {
    configured: true,
    async sendReset() { throw new AuthError(503, 'MAIL_UNAVAILABLE', 'Local recovery mail unavailable'); },
   } });
   const result = await request(unavailable).post('/api/v1/auth/forgot-password').send({ email: data.input.email });
-  expect(result.status).toBe(503);
-  expect(result.body.error.code).toBe('MAIL_UNAVAILABLE');
+  expect(result.status).toBe(202);
+  expect(result.body).toEqual({ data: { accepted: true } });
+  await unavailable.locals.waitForRecovery();
   const reset = await prisma.passwordReset.findFirstOrThrow({ where: { userId: data.user.id } });
   expect(reset.consumedAt).not.toBeNull();
   expect(JSON.stringify(result.body)).not.toContain(reset.tokenHash);

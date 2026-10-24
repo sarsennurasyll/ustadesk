@@ -4,7 +4,7 @@ import { api } from '../src/api/client.js';
 import { session, useSession } from '../src/auth/runtime.js';
 import { AuthForm } from '../src/auth/form.jsx';
 import { usePreferences, localeLabels } from '../src/preferences.js';
-import { Button, Label, Screen, useUI } from '../src/ui/kit.jsx';
+import { Button, Label, PreferencesFeedback, Screen, useUI } from '../src/ui/kit.jsx';
 const modes = {
  login: [loginSchema, ['email', 'password']], register: [registerSchema, ['name', 'organizationName', 'email', 'password']],
  recovery: [recoverySchema, ['email']], reset: [resetPasswordSchema, ['token', 'password']],
@@ -17,7 +17,7 @@ export default function Login() {
  const { notice } = useSession();
  const { locale, theme, setLocale, setTheme } = usePreferences();
  const [schema, fields] = modes[mode];
- return <Screen><Label>UstaDesk</Label><Label>{t(mode)}</Label>
+ return <Screen safeArea keyboardAvoiding scrollKey={mode}><Label testID="auth-title" accessibilityRole="header">UstaDesk</Label><PreferencesFeedback /><Label>{t(mode)}</Label>
   {notice && <Label>{t(notice)}</Label>}
   <AuthForm key={mode} schema={schema} fields={fields} onSubmit={async input => {
    setDone(false);

@@ -6,7 +6,7 @@ import { useSession } from '../auth/runtime.js';
 import { Screen, State, Label, Button, useUI } from '../ui/kit.jsx';
 import { useRepairQuery, QueryFeedback } from './workplace.jsx';
 function Overview({ org, admin }) {
- const { t, colors } = useUI(), [days, setDays] = useState(7);
+ const { t, colors, date, calendarDate } = useUI(), [days, setDays] = useState(7);
  const query = useRepairQuery(org, ['dashboard', days], '/api/v1/repairs/dashboard?days=' + days);
  const data = query.data, maximum = Math.max(1, ...(data?.chart.map(row => row.count) ?? []));
  return <Screen><Label>{t('home')}</Label><Button onPress={() => query.refetch()}>{t('retry')}</Button>
@@ -15,9 +15,9 @@ function Overview({ org, admin }) {
  {data && <><Label>{t('activeOrders')}: {data.active}</Label><Label>{t('overdue')}: {data.overdue}</Label>
  {repairStatusSchema.options.map(status => <Label key={status}>{t(status)}: {data.counts[status] ?? 0}</Label>)}
  <Label>{t('orderChart')} · UTC</Label>
- {data.chart.map(row => <View key={row.date} accessibilityLabel={row.date + ': ' + row.count}><Label>{row.date}: {row.count}</Label><View style={{ height: 8, backgroundColor: colors.primary, width: (row.count / maximum * 100) + '%' }} /></View>)}
+ {data.chart.map(row => <View key={row.date} accessibilityLabel={calendarDate(row.date) + ': ' + row.count}><Label>{calendarDate(row.date)}: {row.count}</Label><View style={{ height: 8, backgroundColor: colors.primary, width: (row.count / maximum * 100) + '%' }} /></View>)}
  <Label>{t('urgentOrders')}</Label>{data.urgent.length === 0 && <State kind="empty" />}{data.urgent.map(row => <Label key={row.id}>{row.number} · {row.reportedIssue}</Label>)}
- <Label>{t('latestActions')}</Label>{data.latestActions.length === 0 && <State kind="empty" />}{data.latestActions.map(row => <Label key={row.id}>{row.createdAt} · {t(row.action)} · {t('actor')}: {row.actorId}</Label>)}
+ <Label>{t('latestActions')}</Label>{data.latestActions.length === 0 && <State kind="empty" />}{data.latestActions.map(row => <Label key={row.id}>{date(row.createdAt)} · {t(row.action)} · {t('actor')}: {row.actorName ?? t('unknownActor')}</Label>)}
  {admin && <Reports org={org} />}</>}
  </Screen>;
 }

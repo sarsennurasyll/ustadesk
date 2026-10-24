@@ -10,7 +10,7 @@ import { session, queryClient } from '../auth/runtime.js';
 import { Button, Label, State, useUI } from '../ui/kit.jsx';
 
 export function Diagnostics({ org, order }) {
- const { t, colors } = useUI(), [page, setPage] = useState(1), attempt = useRef(null);
+ const { t, colors, date } = useUI(), [page, setPage] = useState(1), attempt = useRef(null);
  const defaults = { repairOrderId: order.id, findings: '', outcome: 'REPAIRABLE' };
  const { control, handleSubmit, reset, formState: { errors } } = useForm({ resolver: zodResolver(diagnosticCreateSchema), defaultValues: defaults });
  const history = useQuery({ queryKey: ['repairs', org, 'diagnostics', order.id, page], queryFn: async ({ signal }) => (await session.request({ url: '/api/v1/repairs/' + order.id + '/diagnostics?page=' + page + '&pageSize=20', signal })).data.data });
@@ -26,7 +26,7 @@ export function Diagnostics({ org, order }) {
  {history.isPending && history.fetchStatus !== 'paused' && <State kind="loading" />}
  {history.isError && <State kind={history.data ? 'cachedError' : 'error'} onRetry={() => history.refetch()} />}
  {history.data?.items.length === 0 && <State kind="empty" />}
- {history.data?.items.map(row => <View key={row.id}><Label>{row.createdAt} · {t('actor')}: {row.actorId}</Label><Label>{t(row.outcome)} · {row.findings}</Label></View>)}
+ {history.data?.items.map(row => <View key={row.id}><Label>{date(row.createdAt)} · {t('actor')}: {row.actorName ?? t('unknownActor')}</Label><Label>{t(row.outcome)} · {row.findings}</Label></View>)}
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!history.data || page * 20 >= history.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  {order.status === 'DIAGNOSIS' && <>

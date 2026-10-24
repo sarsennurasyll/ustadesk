@@ -81,18 +81,18 @@ headers. task-09-02 проверяет настоящий JSON Pino output. Те
 Critical chain: Vitest 3.2.7 → tinypool 1.1.1, prototype-pollution → RCE
 (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr).
 Обновлён прямой dev dependency Vitest до ^4.1.12 и lockfile; эта версия не
-использует tinypool, также обновляет @vitest/mocker. Overrides/allowlists и
-подавление audit не применялись.
+использует tinypool, также обновляет @vitest/mocker. При этом обновлении Vitest
+overrides/allowlists и подавление audit не применялись.
 
-Повторный полный audit: 11 записей — 0 critical, 8 high, 3 moderate, exit 1.
+До dependency remediation: 11 записей — 0 critical, 8 high, 3 moderate, exit 1.
 `npm audit --audit-level=critical` должен пройти, но это не означает нулевой audit.
-Оставшиеся findings явно открыты:
+Состояние цепочек (актуальный итог remediation ниже):
 
 | Цепочка | Finding / область | Следующее действие |
 |---|---|---|
 | Expo CLI → node-forge | GHSA-86w9-cpqp-85rv, high; RSA verification, локальные signing tools; registry предлагает только 1.4.0 | Дождаться исправления и обновить согласованный Expo SDK; signing/upload не выполняется |
 | Expo CLI → Zod 3 | GHSA-mrhx-c7xc-m3w5, high; oversized collection memory; app/shared Zod уже 4.6.7 | Обновить CLI в совместимом SDK, проверить export; не форсировать Zod 4 на caller Zod 3 |
-| Prisma config → deepmerge-ts 7 | GHSA-ggr8-5vv4-36mx, high; recursive config merge | Совместимое обновление Prisma CLI/client, validate/deploy и полная регрессия; runtime config задаётся локально |
+| Prisma config → deepmerge-ts | GHSA-ggr8-5vv4-36mx, high; recursive config merge | Исправлено scoped override 7.1.5→8.0.2 только для config 6.19.3, ADR-038; реальные config/CLI и cycle regressions |
 | Expo Router → query-string → decode-uri-component | GHSA-vcc3-ghjq-m6fr, moderate; malformed percent decoding DoS | Согласованное обновление Router/SDK и malformed-link/device регрессия |
 
 Транзитивные родительские записи учтены в числе 11. Предлагаемый npm force fix
@@ -100,6 +100,51 @@ Critical chain: Vitest 3.2.7 → tinypool 1.1.1, prototype-pollution → RCE
 не объявляются устранёнными на основании недостижимости из текущего REST.
 Raw audit JSON и независимые gate logs сохраняются только в workspace tmp,
 не в Git. Registry failure должен давать failure, не вымышленный audit success.
+
+## Dependency peer remediation (24.10.2026)
+
+AUD-012: явный mobile dev dependency AJV 8.20.0 удовлетворяет optional peer
+@hookform/resolvers; ESLint сохраняет AJV 6.15.0. Нет global override или
+legacy-peer-deps. Zod остаётся adapter форм; clean npm ci / npm ls и реальные
+RHF/Zod contracts проверены отдельно. ADR-037, docs/audit/REMEDIATION_02.md.
+Повторный полный npm audit после этого изменения: те же 11 записей, 8 high и
+3 moderate, 0 critical, exit 1. Исправление peer graph не устраняет AUD-011 и
+не является принятием остаточного security risk.
+
+## Dependency security remediation (24.10.2026)
+
+Prisma CLI/config 6.19.3: scoped root override deepmerge-ts 7.1.5 → 8.0.2,
+ADR-038. [Advisory GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)
+исправлен начиная с 8.0.0. Bounded child reproducer больше не получает RangeError;
+реальные Prisma config loader/CLI tests проходят. CLI/client major не меняется.
+Изменение вне заявленного parent range поэтому закреплено точной версией, с
+проверками и описанием Map/API breaking changes; это не allowlist для scanner.
+
+Полный npm audit после исправления: **8 записей, 5 high, 3 moderate, 0 critical,
+exit 1**. Ушли deepmerge-ts и две родительские записи Prisma/config; это одна
+устранённая первичная vulnerability, не три независимых exploits. AUD-011
+исправлен частично; оставшиеся риски не приняты и не исключены из audit:
+
+- node-forge: в [GHSA-86w9-cpqp-85rv](https://github.com/advisories/GHSA-86w9-cpqp-85rv)
+  patched version не указан; registry latest 1.4.0 остаётся affected. Signing,
+  OTA/upload и недоверенные сертификаты в этой локальной работе не используются.
+  Нужен upstream fix и проверка цепочки Expo signing перед её использованием.
+- Expo CLI 55.0.37 использует Zod ^3.25.76, [fix для collection exhaustion](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
+  опубликован в 4.6.6. Zod 4 на приложение/API уже установлен; глобальный override
+  не подтверждает совместимость CLI/MCP schema consumers. Нужен согласованный
+  upstream CLI/SDK upgrade; непроверенная замена major не применяется.
+- Expo Router 55.0.18 → query-string 7.1.3 (CJS) → decode-uri-component 0.2.2.
+  [Исправление](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr) начинается с 0.5.0
+  (ESM). Изолированный реальный npm fixture с 0.5.1 ломает обычный query parse:
+  TypeError/decodeComponent is not a function. Override в проект не добавлен.
+  Нужен совместимый Router/SDK upgrade с native deep-link regression. В этом
+  блоке публичный Expo server не запускался; при дальнейшей отладке ограничить
+  listener localhost. Это ограничение exposure, не исправление decoder.
+
+Metadata latest SDK 55/CLI/Router и advisory проверены 24.10.2026; совместимые
+версии остаются 55.0.32/55.0.37/55.0.18. Решение для реальных пользователей и
+внешнего signing ещё открыто; принятия риска/production допуска этим нет.
+Подробные результаты и ограничения: docs/audit/REMEDIATION_03.md.
 
 ## Ограничения
 

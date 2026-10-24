@@ -3,9 +3,16 @@ import request from 'supertest';
 import sharp from 'sharp';
 import { beforeAll, afterAll, it, expect } from 'vitest';
 import { crmHarness } from '../integration/crm.js';
+import { isolatedTestUrl } from '../integration/test-schema-url.js';
+import { prepareTestSchema } from '../integration/prepare-test-schema.js';
+import { runAttachmentDeletionOnce } from '../../services/api/src/modules/attachments/deletion-worker.js';
 let h, order, image;
 beforeAll(async () => {
- h = await crmHarness();
+ // The real server worker must not consume this suite's pending deletion job.
+ const previous = process.env.TEST_DATABASE_URL, url = isolatedTestUrl(previous);
+ await prepareTestSchema(url);
+ process.env.TEST_DATABASE_URL = url;
+ try { h = await crmHarness(); } finally { process.env.TEST_DATABASE_URL = previous; }
  const customer = (await h.call(h.actor, 'post', '/customers', { name: 'Synthetic Attachments', phone: '+442012345678' })).body.data;
  const device = (await h.call(h.actor, 'post', '/devices', { customerId: customer.id, type: 'Phone', manufacturer: 'Synthetic', model: 'Test' })).body.data;
  order = (await h.call(h.actor, 'post', '/repairs', { customerId: customer.id, deviceId: device.id, reportedIssue: 'Synthetic photo test' })).body.data;
@@ -60,6 +67,8 @@ it('serializes retries, rejects changed payload and revokes bytes and subsequent
  const id = responses[0].body.data.id;
  const signed = (await h.call(h.actor, 'get', root() + '/' + id + '/download')).body.data.url;
  expect((await h.call(h.actor, 'delete', root() + '/' + id)).status).toBe(200);
+ expect((await h.call(h.actor, 'get', root() + '/' + id + '/download')).status).toBe(404);
+ expect(await runAttachmentDeletionOnce(h.prisma)).toBe(true);
  expect((await fetch(signed)).status).toBe(404);
  expect((await h.call(h.actor, 'get', root() + '/' + id + '/download')).status).toBe(404);
  expect((await upload(h.actor, image, 'image/png', key)).status).toBe(409);

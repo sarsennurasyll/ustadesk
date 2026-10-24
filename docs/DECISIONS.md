@@ -316,3 +316,148 @@ Use existing committed notification outbox as bounded recipient change source, w
 Use the existing Query cache and session single-flight refresh for Socket.IO; invalidate all tenant queries on reconnect/foreground, and affected topic families for hints. Active observers fetch REST; inactive entries remain stale. Sequence is scoped to one connection. Forms remain mounted through transport errors; mutations use networkMode=always/retry=false to avoid a hidden offline write queue. No persisted offline editing is promised. An alternative offline journal would require conflict resolution and is outside MVP.
 
 Complete stage-08 producers in the existing notification worker: scan once per minute, enqueue within the Organization lock shared by stock writers, and let the existing outbox deliver. Deadline reminders cover nonterminal orders due within 24h (including overdue), once per order/expectedAt; owner/admin and assigned technician receive them. Low-stock uses available quantity (quantity minus reservations) <= minimumQuantity, owner/admin only, at most once per item/UTC day. Keys are persisted and safe across worker restarts/concurrent scans; no external send in producers. Alternative per-write reminders miss time-driven deadlines; reminders are generic and expose no stock/customer data in transport hints. This is a local MVP scan, not a distributed scheduling SLA.
+
+## ADR-034 — Durable deletion intent after logical photo revocation
+
+Audit AUD-001 reproduced S3 deletion followed by an aborted SQL transaction.
+Attachment revoke locks the repair, rechecks ACL, and atomically records revokedAt,
+customerVisible=false, audit and one tenant-bound AttachmentDeletion. DELETE retry
+is idempotent. Local worker claims committed jobs via SKIP LOCKED, a 30s fenced
+lease and at most five attempts. Idempotent S3 delete retries after crash safely.
+DEAD requires operational investigation, never automatic restoration of access.
+Delete-before-commit was rejected: SQL cannot undo S3. Job contains no credentials
+or raw transport error. Already issued presigned URLs retain <=60s TTL until bytes
+are removed. Upload orphans are a separate existing limitation. Rollout uses new
+additive 202610240024_attachment_deletions; applied migrations remain immutable.
+
+## ADR-035 — Recovery response independent of account lookup/SMTP
+
+Audit AUD-002 showed known-email 503 versus unknown-email 202 on SMTP outage.
+Both lookup and local delivery execute off-response in a bounded per-router
+volatile queue (64 pending). 202 means accepted, never delivered. Unconfigured
+transport/capacity return an account-independent 503. Delivery failure consumes the
+reset and records a safe operator code. Graceful shutdown drains work before DB
+close. A plaintext persistent reset-token outbox was rejected: only token hashes
+belong in DB. Crash may lose queued work or leave an undelivered hash until 15m
+expiry; callers can request again. This explicit local-MVP tradeoff is not durable
+email delivery. Existing IP/email rate limits, expiry/reuse and session revocation
+remain. SMTP transport waiting no longer controls known-account HTTP latency.
+
+## ADR-036 — Bounded committed intake projection for sync
+
+Audit AUD-004 showed unassigned intakes have no recipient notification, so a
+connected owner's workspace missed creation. Existing RepairOrder rows supply the
+missing committed signal: latest 100 REST-visible IDs, tenant for owner/admin,
+assigned-member scope for technician. New IDs emit STATUS/repairs hints, separately
+deduplicated from inbox IDs. No order/customer fields or capabilities are sent;
+live auth is rechecked after both reads. Inbox/delivery semantics are unchanged.
+Fake notifications and a second change-log table were rejected for this limited
+intake fix. Cost: one extra indexed read per poll; broader dispatcher/polling
+capacity is still AUD-006. Reconnect requires full REST resync, not CRUD replay.
+## ADR-037 — изоляция AJV peer мобильных resolvers (accepted)
+
+Причина: @hookform/resolvers 5.9.2 объявляет optional AJV ^8.12.0, но npm разрешал
+его через root AJV 6.15.0, установленный для ESLint. `npm ls --all` завершался
+ELSPROBLEMS, хотя используемый Zod adapter работал.
+
+Решение: явный dev dependency `ajv: ^8.20.0` в apps/mobile и обновлённый npm lockfile.
+Mobile resolver разрешает свою AJV 8, ESLint продолжает использовать AJV 6.
+Zod остаётся единственным validation adapter приложения; AJV не импортируется в UI.
+Добавление peer dependency не означает переход API/форм на JSON Schema.
+
+Альтернативы: глобальный override на AJV 8 нарушает ESLint range; legacy-peer-deps
+скрывает конфликт; смена resolver или собственный adapter расширяет поведенческий
+риск. Эти варианты не применены. Последствия: четыре дополнительных lockfile
+packages; нужна чистая установка, npm ls, RHF/Zod contracts, lint и Expo export.
+
+## ADR-038 — scoped remediation Prisma config merge (accepted)
+
+Причина: @prisma/config 6.19.3 закрепляет deepmerge-ts 7.1.5, уязвимый к stack
+exhaustion на recursive graphs (GHSA-ggr8-5vv4-36mx). Upstream fix начинается с 8;
+совместимого Prisma 6 release с исправленным dependency на дату проверки нет.
+
+Решение: root npm override только для @prisma/config@6.19.3 → deepmerge-ts 8.0.2.
+В lockfile обновлён один существующий package entry. Используется обычный safe
+deepmerge; FastUnsafe variants не выбираются. Prisma CLI/client остаются 6.19.3.
+Реальный потребитель использует deepmerge как c12 merger. Проектные configs —
+обычные records/paths, Map-valued configs не используются. Breaking changes v8
+(deep Map merge, type aliases и deepmergeInto mutation) учтены: этот consumer
+не использует эти API/формы. При введении новых config shapes совместимость надо
+проверить снова. Override привязан к точной версии родителя и требует пересмотра
+при обновлении Prisma, а не бесконтрольного наследования.
+
+Проверки: bounded child reproducer циклического merge, неизменность records/arrays,
+реальный config loader и отказ invalid config, CLI validate с explicit config;
+далее clean install/generate/migrations/cumulative tests. Альтернатива — Prisma 7
+требует отдельной миграции client/adapter/config и не применяется ради audit count.
+SDK 55 не понижается; непроверенные Zod 3→4 и CJS→ESM overrides не применяются.
+
+## ADR-039 — Compact mobile navigation with retained request state
+
+AUD-007/008: filters and unrelated forms displaced working data; auth content
+started inside Android's status bar. Orders now keeps search/create/filter entry
+above its scrollable list, with filters in a dismissible sheet. Repair detail
+opens overview and selects existing business panels through one section menu.
+More has separate account, inbox, scanner and settings entries. These are local
+view states inside the existing five tabs, not new APIs or domain modules.
+
+Visited panels stay mounted and become inaccessible while hidden. Unmounting
+on each section change was rejected because it discards form drafts and original
+payment/stock idempotency keys. Back from a repair with an unconfirmed request
+returns to its panel and explains the required retry. Success/definitive failure
+still belongs to the existing mutation. Role/tenant changes intentionally remount
+the owning screen. This does not promise recovery of a draft after process death.
+The scanner is the exception to retained panels: leaving it unmounts the camera;
+tab blur closes preview and ignores a late permission result. Invisible panels
+must not retain an active camera session.
+
+Screen uses the existing Expo Router SafeAreaProvider; auth/bootstrap screens
+consume all insets, tabs retain their own vertical layout. Root owns StatusBar.
+Auth keyboard avoidance and scroll reset on form-mode change keep controls
+reachable. No second provider or hard-coded status-bar padding is introduced.
+Native regression fixtures use a fresh PostgreSQL test schema and a loopback proxy
+that can discard a real committed payment response. Scope/evidence and remaining
+device limitations are recorded in docs/audit/REMEDIATION_04.md.
+
+
+## ADR-040 — Validated, separate mobile preferences record
+
+AUD-009: locale/theme were memory-only and disappeared on cold start. Reuse the
+installed Expo SecureStore adapter, with a separate ustadesk.preferences.v1 key
+and version/locale/theme allowlist. AsyncStorage was not added for this tiny
+record. Auth tokens remain in their original separate vault/controller. This is
+a device-wide UI preference; logout/tenant switch do not reset language/theme.
+
+The portable controller preserves the existing bound Zustand hook API, validates
+ru/kk/en and system/light/dark, ignores unknown record fields and rejects future
+versions. Root waits for hydration before mounting auth/session UI. Reads merge
+only untouched fields so a late read cannot override an early user choice.
+Writes run serially; an older completion cannot overwrite the latest selection
+or its status. Read failure allows local defaults/changes but never overwrites
+an unread record. Explicit retry reloads/merges first; write failure retains the
+choice and exposes retry in Auth/Settings. No automatic deletion of corrupt data
+or persistence of the entire store. Real file tests cover ordering/failure paths;
+owned Android/Expo Go cold-start evidence is in docs/audit/REMEDIATION_05.md.
+
+
+## ADR-041 — Exact shared money/date/document presentation and private author names
+
+AUD-010: both clients use packages/shared/presentation for ru/kk/en document
+labels and exact BigInt-based tiyn formatting. MoneyInput accepts KZT decimal
+drafts (dot/comma, at most two decimals) while RHF/shared schemas and HTTP remain
+integer tiyn. No floating-point multiplication, ledger change or data migration.
+Invalid/unsafe values render a dash or fail validation rather than being rounded.
+
+Display instants use explicit Asia/Almaty and the chosen locale; server ISO
+contracts and UTC chart buckets remain unchanged. Date-only chart labels use UTC
+to preserve their bucket day. Raw explicit ISO inputs remain marked as such; a
+localized native date picker is a separate UI improvement. Document labels cover
+all six supported types with localized language names and safe unknown fallbacks.
+
+Authenticated journal/diagnostic/dashboard queries add nullable actorName through
+a single batched tenant-scoped membership/name projection within the existing
+read transaction. Existing actorId is retained for compatibility, but UI never
+uses UUID as a display-name fallback. Names reflect the current member profile,
+not a historical snapshot. Missing/foreign authors get a localized unknown label.
+Public projections gain no member IDs, names or employee-list permissions. A broad
+client employee lookup was rejected because it would widen access for technicians.

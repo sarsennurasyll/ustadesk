@@ -38,6 +38,14 @@ export function attachSynchronization(server, { prisma, secret, pollMs = 1000 })
      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100,
      select: { id: true, kind: true, state: true, notification: { select: { id: true } }, channels: { orderBy: { channel: 'asc' }, select: { channel: true, state: true, attempts: true } } },
     });
+    // Intake itself is the committed change source: unassigned orders have no
+    // recipient notification. Read a bounded, indexed projection with the same
+    // visibility as the REST workspace; never notify an unassigned technician.
+    const intakes = await prisma.repairOrder.findMany({
+     where: { organizationId: current.organization.id,
+      ...(current.membership.role === 'TECHNICIAN' ? { assignedMemberId: current.membership.id } : {}) },
+     orderBy: [{ acceptedAt: 'desc' }, { id: 'asc' }], take: 100, select: { id: true },
+    });
     // Recheck after reading: no queued event is emitted with a known revoked credential.
     const checked = await auth.authenticate(socket.data.header);
     if (checked.membership.role !== identity.membership.role || checked.organization.id !== identity.organization.id || checked.membership.id !== identity.membership.id) throw new Error();
@@ -45,9 +53,17 @@ export function attachSynchronization(server, { prisma, secret, pollMs = 1000 })
     const next = new Map();
     for (const row of rows.reverse()) {
      const revision = JSON.stringify(row);
-     next.set(row.id, revision);
-     if (previous.get(row.id) !== revision) socket.emit('sync:invalidate', {
+     const key = 'notification:' + row.id;
+     next.set(key, revision);
+     if (previous.get(key) !== revision) socket.emit('sync:invalidate', {
       sequence: ++sequence, eventId: row.id, kind: row.kind, topics: row.kind === 'LOW_STOCK' ? ['inventory', 'notifications'] : ['repairs', 'notifications'],
+     });
+    }
+    for (const row of intakes.reverse()) {
+     const key = 'intake:' + row.id;
+     next.set(key, 'created');
+     if (!previous.has(key)) socket.emit('sync:invalidate', {
+      sequence: ++sequence, eventId: row.id, kind: 'STATUS', topics: ['repairs'],
      });
     }
     previous = next;

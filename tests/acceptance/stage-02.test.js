@@ -12,9 +12,14 @@ const digest = token => createHash('sha256').update(token).digest('hex');
 async function mailToken(email) {
  const origin = new URL(process.env.MAILPIT_URL);
  if (!['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname)) throw new Error('Local Mailpit required');
- const response = await fetch(new URL('/api/v1/search?query=' + encodeURIComponent(`to:${email}`), origin));
- expect(response.status).toBe(200);
- const messages = await response.json();
+ let messages;
+ for (let attempt = 0; attempt < 30; attempt++) {
+  const response = await fetch(new URL('/api/v1/search?query=' + encodeURIComponent(`to:${email}`), origin));
+  expect(response.status).toBe(200);
+  messages = await response.json();
+  if (messages.messages.length) break;
+  await new Promise(resolve => setTimeout(resolve, 100));
+ }
  expect(messages.messages.length).toBeGreaterThan(0);
  const message = await (await fetch(new URL(`/api/v1/message/${messages.messages[0].ID}`, origin))).json();
  return message.Text.match(/[A-Za-z0-9_-]{64}/)[0];

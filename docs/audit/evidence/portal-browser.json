@@ -1,0 +1,385 @@
+{
+  "checks": [
+    {
+      "check": "tracking-browser-loaded",
+      "passed": true,
+      "width": 390,
+      "theme": "light"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 390,
+      "locale": "ru",
+      "theme": "light"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 390,
+      "locale": "kk",
+      "theme": "light"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 390,
+      "locale": "en",
+      "theme": "light"
+    },
+    {
+      "check": "tracking-browser-loaded",
+      "passed": true,
+      "width": 390,
+      "theme": "dark"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 390,
+      "locale": "ru",
+      "theme": "dark"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 390,
+      "locale": "kk",
+      "theme": "dark"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 390,
+      "locale": "en",
+      "theme": "dark"
+    },
+    {
+      "check": "tracking-browser-loaded",
+      "passed": true,
+      "width": 1280,
+      "theme": "light"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 1280,
+      "locale": "ru",
+      "theme": "light"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 1280,
+      "locale": "kk",
+      "theme": "light"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 1280,
+      "locale": "en",
+      "theme": "light"
+    },
+    {
+      "check": "tracking-browser-loaded",
+      "passed": true,
+      "width": 1280,
+      "theme": "dark"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 1280,
+      "locale": "ru",
+      "theme": "dark"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 1280,
+      "locale": "kk",
+      "theme": "dark"
+    },
+    {
+      "check": "portal-overflow-and-xss",
+      "passed": true,
+      "width": 1280,
+      "locale": "en",
+      "theme": "dark"
+    },
+    {
+      "check": "public-private-note-absent",
+      "passed": true
+    },
+    {
+      "check": "approval-get-is-read-only-and-confirmation-required",
+      "passed": true
+    },
+    {
+      "check": "approval-explicit-browser-post-once",
+      "passed": true
+    },
+    {
+      "check": "approval-reload-does-not-repeat-decision",
+      "passed": true
+    },
+    {
+      "check": "invalid-tracking-hides-data",
+      "passed": true
+    },
+    {
+      "check": "offline-refresh-clears-stale-capability",
+      "passed": true
+    },
+    {
+      "check": "portal-network-recovery",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "portal-mobile-light-ru.png",
+    "portal-mobile-light-kk.png",
+    "portal-mobile-light-en.png",
+    "portal-mobile-dark-ru.png",
+    "portal-mobile-dark-kk.png",
+    "portal-mobile-dark-en.png",
+    "portal-desktop-light-ru.png",
+    "portal-desktop-light-kk.png",
+    "portal-desktop-light-en.png",
+    "portal-desktop-dark-ru.png",
+    "portal-desktop-dark-kk.png",
+    "portal-desktop-dark-en.png"
+  ],
+  "console_errors": [],
+  "metrics": [
+    {
+      "width": 390,
+      "lang": "ru",
+      "theme": "light",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(255, 255, 255)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(239, 239, 239)"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "kk",
+      "theme": "light",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(255, 255, 255)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(239, 239, 239)"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(255, 255, 255)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(239, 239, 239)"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "ru",
+      "theme": "dark",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(59, 59, 59)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(107, 107, 107)"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "kk",
+      "theme": "dark",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(59, 59, 59)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(107, 107, 107)"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(59, 59, 59)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(107, 107, 107)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "lang": "ru",
+      "theme": "light",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(255, 255, 255)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(239, 239, 239)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "lang": "kk",
+      "theme": "light",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(255, 255, 255)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(239, 239, 239)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "lang": "en",
+      "theme": "light",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(255, 255, 255)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(0, 0, 0)",
+          "background": "rgb(239, 239, 239)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "lang": "ru",
+      "theme": "dark",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(59, 59, 59)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(107, 107, 107)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "lang": "kk",
+      "theme": "dark",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(59, 59, 59)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(107, 107, 107)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "lang": "en",
+      "theme": "dark",
+      "h1": "32px",
+      "body": "16px",
+      "buttons": [
+        {
+          "height": 42,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(59, 59, 59)"
+        },
+        {
+          "height": 40,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(107, 107, 107)"
+        }
+      ]
+    }
+  ]
+}

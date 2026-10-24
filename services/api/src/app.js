@@ -45,7 +45,9 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   });
   app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', documentRoutes(prisma, jwtAccessSecret));
-  app.use('/api/v1', authRoutes(prisma, jwtAccessSecret, recoveryMailer));
+  const authentication = authRoutes(prisma, jwtAccessSecret, recoveryMailer, logger);
+  app.locals.waitForRecovery = authentication.waitForRecovery;
+  app.use('/api/v1', authentication);
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret, invitationMailer));
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', deviceRoutes(prisma, jwtAccessSecret));

@@ -1,0 +1,99 @@
+{
+  "environment": "M1 / 8 GB, local Docker PostgreSQL, concurrent emulator; descriptive non-production benchmark",
+  "samples": [
+    {
+      "name": "financial / empty tenant",
+      "n": 15,
+      "p50Ms": 4.4,
+      "p95Ms": 8.46,
+      "maxMs": 8.46,
+      "queries": 120,
+      "heapDeltaBytes": 2461912
+    },
+    {
+      "name": "financial / 100 orders",
+      "n": 15,
+      "p50Ms": 12.48,
+      "p95Ms": 34.44,
+      "maxMs": 34.44,
+      "queries": 195,
+      "heapDeltaBytes": 2925040
+    },
+    {
+      "name": "100 orders: GET /repairs/workspace?page=1&pageSize=20",
+      "n": 15,
+      "p50Ms": 6.11,
+      "p95Ms": 9.79,
+      "maxMs": 9.79,
+      "queries": 0,
+      "heapDeltaBytes": 1908760
+    },
+    {
+      "name": "100 orders: GET /repairs/workspace?page=1&pageSize=20&search=needle123",
+      "n": 15,
+      "p50Ms": 6.26,
+      "p95Ms": 7.13,
+      "maxMs": 7.13,
+      "queries": 0,
+      "heapDeltaBytes": -3171656
+    },
+    {
+      "name": "100 orders: GET /repairs/workspace?page=40&pageSize=20",
+      "n": 15,
+      "p50Ms": 5.23,
+      "p95Ms": 7.75,
+      "maxMs": 7.75,
+      "queries": 0,
+      "heapDeltaBytes": 921360
+    },
+    {
+      "name": "financial / 1000 orders",
+      "n": 15,
+      "p50Ms": 92.16,
+      "p95Ms": 269.7,
+      "maxMs": 269.7,
+      "queries": 195,
+      "heapDeltaBytes": 10165496
+    },
+    {
+      "name": "1000 orders: GET /repairs/workspace?page=1&pageSize=20",
+      "n": 15,
+      "p50Ms": 7.51,
+      "p95Ms": 10.78,
+      "maxMs": 10.78,
+      "queries": 0,
+      "heapDeltaBytes": 1154248
+    },
+    {
+      "name": "1000 orders: GET /repairs/workspace?page=1&pageSize=20&search=needle123",
+      "n": 15,
+      "p50Ms": 7.3,
+      "p95Ms": 9.31,
+      "maxMs": 9.31,
+      "queries": 0,
+      "heapDeltaBytes": 1142880
+    },
+    {
+      "name": "1000 orders: GET /repairs/workspace?page=40&pageSize=20",
+      "n": 15,
+      "p50Ms": 5.96,
+      "p95Ms": 11.42,
+      "maxMs": 11.42,
+      "queries": 0,
+      "heapDeltaBytes": 1144072
+    }
+  ],
+  "idleSockets": {
+    "clients": 5,
+    "durationMs": 5002.0610830000005,
+    "queries": 225,
+    "queriesPerSecond": 45
+  },
+  "finalMemory": {
+    "rss": 125628992,
+    "heapTotal": 95092736,
+    "heapUsed": 49435360,
+    "external": 5990142,
+    "arrayBuffers": 1852539
+  }
+}

@@ -14,7 +14,13 @@ IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
   RHF/shared Zod формы, SecureStore и protected routes реализованы. Контроллер
   src/auth/session.js владеет refresh single-flight; runtime.js — native vault/Query.
   Токены вне observable store; tenant switch/logout отменяют queries и очищают cache.
-  См. navigation.md.
+  UI navigation is local view state: compact orders filters, retained repair
+  sections and separate More/settings. Hidden visited panels keep draft/retry
+  state; back guards unconfirmed payment/stock requests (ADR-039). Auth consumes
+  Expo Router safe-area context; root owns StatusBar. См. navigation.md.
+  Preferences hydrate before the first UI from a separate versioned SecureStore
+  record (locale/theme allowlist only). Portable controller owns validation,
+  serialized writes and failure/retry; native adapter owns the vault key (ADR-040).
 - apps/customer-web: React Web/Vite, только клиентские capability-ссылки и разрешённые поля.
 - services/api: Node LTS + Express; module routes/controllers/services/policies/schemas.
   Domain service владеет бизнес-инвариантом и транзакцией, policy — проверкой доступа.
@@ -58,6 +64,8 @@ notifications — outbox/delivery. Подробности ограничений
 config.js (Zod), logger.js (Pino). app.js ставит REST security/no-store headers
 до parsers/routes; CORS grants отсутствуют (portal same-origin proxy).
 Redaction credential fields и границы проверки: docs/SECURITY.md. Prisma 6: Organization, additive migration.
+Prisma CLI/config 6.19.3 использует scoped deepmerge-ts 8.0.2 для config merging
+(ADR-038); CLI/client major и прикладные schema/queries этим не меняются.
 Health исполняет SELECT 1; SIGTERM/SIGINT закрывают HTTP и Prisma.
 
 Identity API реализован в modules/auth: routes валидируют shared schemas, service
@@ -66,6 +74,9 @@ Organization policy/settings/invitations принадлежат modules/organiza
 список/изменение сотрудников — modules/members/service.js; auth проверяет persisted session/membership. Prisma содержит Organization,
 User, OrganizationMember, Session, RefreshUse, PasswordReset и AuthRateLimit.
 Auth service владеет rotation/reuse, session revoke/list и password recovery;
+startup требует JWT_ACCESS_SECRET >=32. Recovery lookup/SMTP выполняются после
+одинакового HTTP accepted в bounded volatile queue с graceful drain и безопасными
+operational codes (ADR-035); crash не гарантирует доставку.
 mail.js допускает только local Mailpit, rate-limit.js использует PostgreSQL.
 Invitation и OrganizationSettings реализованы; composite creator FK ограничивает tenant.
 Organization lock сериализует owner mutations/accept; User lock — session switch.
@@ -79,7 +90,7 @@ mobile src/repairs owns list/form/detail/workplace/dashboard. Composite device/c
 Organization lock + RepairCounter; ADR-015. No financial effects. workflow.js owns explicit transitions/returns; order row lock serializes status/work and atomic audit. StatusHistory/RepairWork/AuditLog use composite order/actor tenant FK; assigned technician access, OWNER-only audit (ADR-016).
 
 
-Attachments: modules/attachments owns private local S3 adapter, sharp image validation/re-encode and metadata/audit transactions. Shared owns UUID/pagination input schemas. Attachment composite order/actor/tenant FK; repair row lock handles upload replay. External S3 effects compensated outside transaction; short ACL-gated presigned GET, assigned technician policy. Mobile src/repairs/attachments.jsx owns picker/camera/upload panel. ADR-017 and docs/stages/04.md describe capability TTL and failure windows.
+Attachments: modules/attachments owns private local S3 adapter, sharp image validation/re-encode and metadata/audit transactions. Shared owns UUID/pagination input schemas. Attachment composite order/actor/tenant FK; repair row lock handles upload replay. Logical revoke/audit/AttachmentDeletion commit atomically; deletion-worker removes bytes after commit, fenced lease/max 5 attempts (ADR-034, additive migration 202610240024). Upload compensation remains outside SQL. Short ACL-gated presigned GET; already issued URLs retain their original <=60s TTL until physical deletion; assigned technician policy. Mobile src/repairs/attachments.jsx owns picker/camera/upload panel. ADR-017 and docs/stages/04.md describe capability TTL and failure windows.
 
 Repair workplace (04-04) stays inside modules/repairs: assignment uses existing repair
 row lock and audit, workspace intersects technician membership scope with filters,
@@ -137,3 +148,8 @@ Mobile synchronization: apps/mobile/src/synchronization uses authenticated Socke
 Repair workspace indexes: migration 202610240023_workspace_performance adds mixed-order
 B-tree and GIN public.pg_trgm for existing substring search. No service boundary or
 transaction semantics changed; measured workload/rollout limits: docs/stages/09.md.
+
+Shared presentation subpath owns exact BigInt-based KZT display/input and localized
+workshop instants/document names. Native MoneyInput adapts drafts to existing integer
+RHF/API values. Authenticated history services batch tenant-scoped current author
+names within existing read transactions; public projections stay explicit. ADR-041.

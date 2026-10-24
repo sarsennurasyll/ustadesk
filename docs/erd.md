@@ -94,3 +94,8 @@ require procedural SQL review by runner. Reports remain planned.
 NotificationEvent → Notification (unique eventId) and NotificationAttempt
 (unique eventId,number). Recipient/tenant/dedupKey uniquely identifies a producer
 receipt; event ownership governs all history reads. Migration 202610230019.
+
+Implemented audit addition: Attachment ||--o| AttachmentDeletion, composite
+(attachmentId,organizationId) FK and unique intent. Job holds technical state,
+attempts/lease/error code, no credentials/raw errors. Migration 202610240024;
+lifecycle/alternatives: ADR-034.

@@ -406,7 +406,7 @@
     "/api/v1/auth/forgot-password": {
       "post": {
         "summary": "Request local recovery email",
-        "description": "Known and unknown email return the same accepted envelope. Token is delivered only via loopback Mailpit, expires in 15 minutes, and supersedes previous reset tokens. No token in HTTP response. Unconfigured or failed local mail returns 503; undelivered token is invalidated.",
+        "description": "Known and unknown email receive the same accepted envelope without waiting for account lookup or SMTP. A bounded volatile queue processes both; graceful shutdown drains it. Known accounts get a 15-minute one-use hash-at-rest reset, delivered only to local Mailpit. SMTP failure consumes the undelivered reset and logs a safe code; 202 is not delivery confirmation. Process crashes can lose pending work; request again. Unconfigured mail or queue saturation returns 503 independently of account existence.",
         "requestBody": {
           "required": true,
           "content": {
@@ -419,7 +419,7 @@
         },
         "responses": {
           "202": {
-            "description": "Success",
+            "description": "Request accepted; no claim of successful email delivery",
             "content": {
               "application/json": {
                 "schema": {
@@ -470,7 +470,7 @@
             }
           },
           "503": {
-            "description": "MAIL_UNCONFIGURED or MAIL_UNAVAILABLE; never claims successful delivery",
+            "description": "MAIL_UNCONFIGURED or RECOVERY_BUSY; independent of account existence",
             "content": {
               "application/json": {
                 "schema": {
@@ -3060,7 +3060,8 @@
               }
             }
           }
-        }
+        },
+        "description": " Authenticated history/activity includes nullable actorName; lookup is bounded and tenant scoped. PUBLIC projection never includes author identity."
       }
     },
     "/api/v1/repairs/{id}/audit": {
@@ -3550,7 +3551,8 @@
           "503": {
             "description": "STORAGE_UNAVAILABLE"
           }
-        }
+        },
+        "description": "Atomically revokes metadata/public visibility, audits and enqueues one durable AttachmentDeletion job. Repeated own scoped DELETE is idempotent. 200 confirms logical revocation, not physical deletion: worker retries S3 removal at most 5 times using a fenced lease. New signing/public API reads fail immediately; a previously issued presigned URL can remain valid until deletion or its original 60-second expiry."
       }
     },
     "/api/v1/repairs/workspace": {
@@ -3706,7 +3708,7 @@
     "/api/v1/repairs/dashboard": {
       "get": {
         "summary": "Real repair counts, overdue, urgent, latest actions and UTC chart",
-        "description": "OWNER/ADMINISTRATOR tenant scope; TECHNICIAN assigned scope. Repeatable-read snapshot. Active excludes DELIVERED/CANCELLED/DECLINED. Absent status counts mean zero. Urgent active orders and latest actions limited to 10. Zero-filled 7/30 calendar UTC days including today. No financial metrics.",
+        "description": "OWNER/ADMINISTRATOR tenant scope; TECHNICIAN assigned scope. Repeatable-read snapshot. Active excludes DELIVERED/CANCELLED/DECLINED. Absent status counts mean zero. Urgent active orders and latest actions limited to 10. Zero-filled 7/30 calendar UTC days including today. No financial metrics. Authenticated history/activity includes nullable actorName; lookup is bounded and tenant scoped. PUBLIC projection never includes author identity.",
         "security": [
           {
             "bearerAuth": []
@@ -3980,7 +3982,8 @@
               }
             }
           }
-        }
+        },
+        "description": " Authenticated history/activity includes nullable actorName; lookup is bounded and tenant scoped. PUBLIC projection never includes author identity."
       }
     },
     "/api/v1/estimates": {
@@ -6526,7 +6529,7 @@
         }
       }
     },
-    "/public/tracking/{token}/portal": {
+    "/api/v1/public/tracking/{token}/portal": {
       "get": {
         "summary": "Read-only customer portal projection; never consents",
         "parameters": [
@@ -6553,7 +6556,7 @@
         }
       }
     },
-    "/public/tracking/{token}/portal/{kind}/{fileId}": {
+    "/api/v1/public/tracking/{token}/portal/{kind}/{fileId}": {
       "get": {
         "summary": "Download explicitly shared file with live capability check, no storage URL",
         "parameters": [
@@ -6601,7 +6604,7 @@
         }
       }
     },
-    "/repairs/{id}/portal-files/{kind}/{fileId}": {
+    "/api/v1/repairs/{id}/portal-files/{kind}/{fileId}": {
       "patch": {
         "summary": "OWNER/ADMINISTRATOR opt-in publication or unpublication, tenant/nested file check and atomic audit. Full PDF contents become visible to capability holder.",
         "security": [
@@ -8286,6 +8289,11 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Current author display name, resolved within the authenticated organization. Added on authenticated history/activity reads; absent on mutations and PUBLIC projection. Missing author yields null; never includes email or user relation."
           }
         }
       },
@@ -8339,6 +8347,11 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Current author display name, resolved within the authenticated organization. Added on authenticated history/activity reads; absent on mutations and PUBLIC projection. Missing author yields null; never includes email or user relation."
           }
         }
       },
@@ -8654,6 +8667,11 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Current author display name, resolved within the authenticated organization. Added on authenticated history/activity reads; absent on mutations and PUBLIC projection. Missing author yields null; never includes email or user relation."
           }
         },
         "required": [
@@ -8749,6 +8767,11 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Current author display name, resolved within the authenticated organization. Added on authenticated history/activity reads; absent on mutations and PUBLIC projection. Missing author yields null; never includes email or user relation."
           }
         }
       },
@@ -10520,7 +10543,7 @@
       }
     },
     "clientEvents": "Forbidden; no room subscriptions or mutations",
-    "recovery": "Mandatory REST resync on each connect; latest 100 recipient records, not durable replay",
+    "recovery": "Mandatory REST resync on each connect; latest 100 recipient records plus latest 100 REST-visible intakes, not durable replay",
     "revocation": "JWT expiry timer; DB session/membership rechecked each poll and before emit",
     "documentation": "docs/synchronization.md",
     "mobileSynchronization": {
@@ -10532,7 +10555,8 @@
         "notifications",
         "inventory"
       ]
-    }
+    },
+    "intakeHints": "Committed RepairOrder IDs also emit kind STATUS/topics repairs to OWNER/ADMINISTRATOR or the currently assigned TECHNICIAN. eventId is opaque; it can identify an intake instead of a notification. Notification delivery/inbox semantics are unchanged. One additional bounded indexed SQL read per poll."
   },
   "x-http-security": {
     "responses": {

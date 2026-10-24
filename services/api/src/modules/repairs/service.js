@@ -1,4 +1,5 @@
 import { enqueueRepairEvent } from '../notifications/outbox.js';
+import { withActorNames } from '../members/service.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
 import { validateTransition, forwardTransitions } from './workflow.js';
@@ -77,7 +78,7 @@ export function createRepairService(prisma, secret) {
     const groupedDays = await tx.$queryRaw`SELECT to_char("acceptedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date, count(*)::int AS count FROM "RepairOrder" WHERE "organizationId" = ${where.organizationId}::uuid AND (${where.assignedMemberId ?? null}::uuid IS NULL OR "assignedMemberId" = ${where.assignedMemberId ?? null}::uuid) AND "acceptedAt" >= ${start} AND "acceptedAt" <= ${now} GROUP BY 1`;
     const daily = new Map(groupedDays.map(row => [row.date, row.count]));
     const chart = Array.from({ length: days }, (_, index) => { const date = new Date(start.getTime() + index * 86400000).toISOString().slice(0, 10); return { date, count: daily.get(date) ?? 0 }; });
-    return { counts, active: grouped.filter(row => !closed.includes(row.status)).reduce((sum, row) => sum + row._count, 0), overdue, urgent: urgent.map(repairView), latestActions, chart, timezone: 'UTC' };
+    return { counts, active: grouped.filter(row => !closed.includes(row.status)).reduce((sum, row) => sum + row._count, 0), overdue, urgent: urgent.map(repairView), latestActions: await withActorNames(tx, where.organizationId, latestActions), chart, timezone: 'UTC' };
    }, { isolationLevel: 'RepeatableRead' });
   },
   async transition(header, id, input) {
@@ -109,10 +110,12 @@ export function createRepairService(prisma, secret) {
     ], { isolationLevel: 'RepeatableRead' });
     return { items, pagination: { page, pageSize, total } };
    }
-   const [statusHistory, works] = await prisma.$transaction([
-    prisma.repairStatusHistory.findMany({ where, ...paging }), prisma.repairWork.findMany({ where, ...paging }),
-   ], { isolationLevel: 'RepeatableRead' });
-   return { statusHistory, works, pagination: { page, pageSize } };
+   return prisma.$transaction(async tx => {
+    const statusHistory = await tx.repairStatusHistory.findMany({ where, ...paging });
+    const works = await tx.repairWork.findMany({ where, ...paging });
+    const rows = await withActorNames(tx, organizationId, [...statusHistory, ...works]);
+    return { statusHistory: rows.slice(0, statusHistory.length), works: rows.slice(statusHistory.length), pagination: { page, pageSize } };
+   }, { isolationLevel: 'RepeatableRead' });
   },
   async audit(header, id, { page, pageSize }) {
    const access = await journalScope(header, id);

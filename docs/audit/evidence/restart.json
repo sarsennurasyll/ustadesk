@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "counts": {
+    "repairs": 1003,
+    "payments": 4,
+    "reservations": 2
+  },
+  "historyAndLedgerUnchanged": true,
+  "existingSessionAuthenticated": true
+}

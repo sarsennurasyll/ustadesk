@@ -3,6 +3,12 @@
 Foundation contracts: shared health/error schemas и Axios subpath `@ustadesk/shared/client`;
 mobile API wrapper сохраняет прежние imports/default ENV. ADR-009. Stage-01
 acceptance проверяет реальный client → Express → PostgreSQL и ошибки.
+OpenAPI method/path parity с mounted Express routes и documented portal/file HTTP
+проверяет tests/integration/openapi-contract.test.js; REST prefix /api/v1, health /health.
+Mobile dev dependency AJV 8 удовлетворяет optional resolver peer; ESLint сохраняет
+AJV 6. Реальные RHF/Zod form contracts: tests/unit/mobile-form-contract.test.js, ADR-037.
+Prisma CLI/config 6.19.3 uses scoped deepmerge-ts 8.0.2 override (ADR-038): safe
+cycle handling, config loader/CLI regressions in tests/unit/dependency-security.test.js.
 
 Продукт: управление ремонтом мастерской. Стек принят: React Native/Expo/JavaScript,
 Express, PostgreSQL/Prisma; React Web/Vite для клиентского портала.
@@ -11,12 +17,28 @@ Express, PostgreSQL/Prisma; React Web/Vite для клиентского пор�
 Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreSQL, реальный GET /health, Organization/User/OrganizationMember/Session migrations,
 Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile: Expo Router 55,
 пять вкладок, UI kit/light/dark, ru/kk/en (ru default), Axios health и Query.
+Mobile orders: fixed search/create/filter header and filter sheet; repair detail
+uses retained section panels (draft/retry keys survive section changes), More has
+separate account/inbox/scanner/settings. Auth consumes real safe-area insets;
+root owns StatusBar. ADR-039, docs/navigation.md; native checks in tests/native/.
+Preferences: validated ru/kk/en + system/light/dark, versioned separate SecureStore
+record; portable controller preferences.js, native adapter preferences-native.js.
+Root hydrates before auth UI, writes serialized, storage failures have retry;
+no session/PII in record. ADR-040; real storage tests in mobile-preferences.test.js.
+Presentation: shared/presentation owns exact KZT ↔ integer-tiyn conversion,
+ru/kk/en money/document labels and explicit Asia/Almaty display instants (ADR-041).
+Mobile MoneyInput retains decimal drafts; API amounts/ISO timestamps stay unchanged.
+Private histories/dashboard add nullable tenant-scoped actorName; PUBLIC excludes it.
 Подробности и локальные API адреса: docs/navigation.md. Portal: docs/customer-portal.md;
 identity API register/login/me, refresh rotation/reuse, session list/revoke/logout и
 password recovery и membership switch реализованы в modules/auth; settings/members/
 one-use Mailpit invitations — modules/organizations, employee queries/mutations —
 modules/members (ADR-010/011/012, docs/auth.md).
 Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
+Startup validates JWT secret >=32. Recovery responds before lookup/SMTP: bounded
+volatile queue, safe failure codes, graceful drain, no delivery promise across
+crash (ADR-035). SMTP outage does not alter status/body by account existence;
+transport waiting is off-response; undelivered resets are consumed.
 Mobile auth: src/auth/session.js — portable controller, runtime.js — SecureStore/Query;
 app/(protected) — защищённые вкладки, /login — RHF/shared Zod формы.
 Refresh single-flight, /me hydration, foreground/60s validation, logout и switch очищают cache.
@@ -54,7 +76,7 @@ migrate deploy and HTTP/concurrency gates pass. CRM history reads scoped persist
 Repairs workflow/journal API: workflow.js explicit edges/reasoned returns; RepairOrder row lock and atomic StatusHistory/AuditLog. RepairWork PRIVATE/PUBLIC; public projection excludes internal status comments and actors. Assigned technician scope; OWNER-only audit. Migration 202610230007_repair_journal; ADR-016, docs/stages/04.md.
 
 
-Private repair photos: modules/attachments; Attachment migration 202610230008_attachments. Raw bounded images re-encoded by sharp, private loopback S3 adapter, 60s ACL-gated presigned GET, requestId retries, revoke. Mobile src/repairs/attachments.jsx picker/camera/upload panel. ADR-017 and docs/stages/04.md cover capability TTL, device S3 reachability and crash orphan limitation.
+Private repair photos: modules/attachments; Attachment migration 202610230008_attachments. Raw bounded images re-encoded by sharp, private loopback S3 adapter, 60s ACL-gated presigned GET, requestId retries. Revoke/audit/AttachmentDeletion atomic; deletion-worker uses fenced persisted jobs/max 5 attempts (migration 202610240024, ADR-034). Already issued URLs survive until their TTL or physical deletion. Mobile src/repairs/attachments.jsx picker/camera/upload panel. ADR-017 and docs/stages/04.md cover capability TTL, device S3 reachability and crash orphan limitation.
 
 Repair workplace: GET /repairs/workspace (assigned TECHNICIAN scope, composable filters),
 PATCH /{id}/assignment (admin, repair lock + audit), GET /repairs/dashboard?days=7|30
@@ -120,7 +142,7 @@ Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
 202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
 Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner
 channel settings and mobile history (ADR-031). SMTP is at-least-once across crash;
-no external sending; Socket.IO server in modules/synchronization uses recipient committed outbox hints, DB auth recheck/expiry and reconnect REST requirement (docs/synchronization.md); mobile src/synchronization adds reconnect/foreground REST resync, tenant Query invalidation and connection sequence dedup. Failed mutations execute immediately without offline queue; forms retain drafts on errors. notifications/scheduled.js adds minute-scanned DEADLINE/LOW_STOCK producers (ADR-033).
+no external sending; Socket.IO server in modules/synchronization uses recipient committed outbox hints plus bounded REST-visible intake IDs (ADR-036), DB auth recheck/expiry and reconnect REST requirement (docs/synchronization.md); mobile src/synchronization adds reconnect/foreground REST resync, tenant Query invalidation and connection sequence dedup. Failed mutations execute immediately without offline queue; forms retain drafts on errors. notifications/scheduled.js adds minute-scanned DEADLINE/LOW_STOCK producers (ADR-033).
 
 REST security headers применяются до всех parsers/routes; CORS grants отсутствуют,
 portal same-origin proxy. Security review/остаточные dependency findings: docs/SECURITY.md.

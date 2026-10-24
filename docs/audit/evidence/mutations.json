@@ -1,0 +1,55 @@
+{
+  "scope": "Five in-memory mutants, existing unit workflow/payments and tasks 04-02/06-03 only. Not whole-project mutation coverage.",
+  "results": [
+    {
+      "id": "M1",
+      "meaning": "technician delivery/rollback authorization",
+      "source": "services/api/src/modules/repairs/workflow.js",
+      "exit": 1,
+      "error": null,
+      "killed": true,
+      "failedTests": 2,
+      "passedTests": 11
+    },
+    {
+      "id": "M2",
+      "meaning": "rollback reason validation",
+      "source": "services/api/src/modules/repairs/workflow.js",
+      "exit": 1,
+      "error": null,
+      "killed": true,
+      "failedTests": 2,
+      "passedTests": 11
+    },
+    {
+      "id": "M3",
+      "meaning": "stale status conflict",
+      "source": "services/api/src/modules/repairs/workflow.js",
+      "exit": 1,
+      "error": null,
+      "killed": true,
+      "failedTests": 1,
+      "passedTests": 12
+    },
+    {
+      "id": "M4",
+      "meaning": "refund sign",
+      "source": "services/api/src/modules/payments/service.js",
+      "exit": 1,
+      "error": null,
+      "killed": true,
+      "failedTests": 4,
+      "passedTests": 9
+    },
+    {
+      "id": "M5",
+      "meaning": "discount sign",
+      "source": "services/api/src/modules/payments/service.js",
+      "exit": 1,
+      "error": null,
+      "killed": true,
+      "failedTests": 3,
+      "passedTests": 10
+    }
+  ]
+}

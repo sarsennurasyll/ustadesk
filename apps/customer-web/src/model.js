@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+export { formatMoney as money } from '@ustadesk/shared/presentation';
 export function trackingToken(path) {
  return /^\/tracking\/([a-f0-9]{64})\/?$/.exec(path)?.[1] ?? null;
 }
@@ -13,10 +14,6 @@ export async function trackingQr(origin, token) {
 }
 export function responseState(status) {
  return status === 404 ? 'unavailable' : status === 429 ? 'limited' : 'error';
-}
-export function money(minor, locale = 'ru') {
- const value = BigInt(minor);
- return (value / 100n).toLocaleString(locale) + '.' + (value % 100n).toString().padStart(2, '0') + ' KZT';
 }
 export const messages = {
  ru: { expectedAt: 'Ожидаемый срок', history: 'История статусов', title: 'Ваш ремонт', loading: 'Загрузка…', unavailable: 'Ссылка недействительна, истекла или отозвана. Обратитесь в мастерскую.', limited: 'Слишком много запросов. Повторите позже.', error: 'Не удалось загрузить данные.', retry: 'Обновить', estimate: 'Смета', approved: 'Согласована', proposed: 'Предложена, не согласована', empty: 'Пока нет данных', photos: 'Разрешённые фотографии', documents: 'Разрешённые документы', qr: 'QR отслеживания', status: 'Статус' },

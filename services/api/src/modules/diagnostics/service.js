@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { withActorNames } from '../members/service.js';
 import { AuthError, createAuthService } from '../auth/service.js';
 export function createDiagnosticService(prisma, secret) {
  const auth = createAuthService(prisma, secret);
@@ -35,7 +36,7 @@ export function createDiagnosticService(prisma, secret) {
     const { organizationId } = await access(header, repairOrderId, tx);
     const where = { organizationId, repairOrderId };
     const items = await tx.diagnostic.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (page - 1) * pageSize, take: pageSize });
-    return { items, pagination: { page, pageSize, total: await tx.diagnostic.count({ where }) } };
+    return { items: await withActorNames(tx, organizationId, items), pagination: { page, pageSize, total: await tx.diagnostic.count({ where }) } };
    }, { isolationLevel: 'RepeatableRead' });
   },
  };

@@ -3,9 +3,10 @@ import { registerSchema, loginSchema, refreshSchema, recoverySchema, resetPasswo
 import { AuthError, createAuthService } from './service.js';
 import { consumeAuthLimit } from './rate-limit.js';
 import { createRecoveryMailer } from './mail.js';
-export function authRoutes(prisma, secret, mailer = createRecoveryMailer()) {
+export function authRoutes(prisma, secret, mailer = createRecoveryMailer(), logger) {
  const router = Router();
- const service = createAuthService(prisma, secret, mailer);
+ const service = createAuthService(prisma, secret, mailer, logger);
+ router.waitForRecovery = () => service.waitForRecovery();
  function parse(schema, value) {
   const parsed = schema.safeParse(value);
   if (!parsed.success) throw new AuthError(400, 'VALIDATION_ERROR', 'Invalid authentication input');

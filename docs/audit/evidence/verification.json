@@ -1,0 +1,37 @@
+{
+  "commit": "227f16ade84cdce891e1d779a9868d8ffeb6f1f7",
+  "branch": "codex/ustadesk-development",
+  "trackedFilesChecked": 307,
+  "trackedChangesSinceBaseline": [],
+  "preexistingProgressPreserved": true,
+  "applicationTests": {
+    "passed": 355,
+    "failed": 0,
+    "pending": 0,
+    "files": 77
+  },
+  "automationTests": {
+    "passed": 188,
+    "failed": 0
+  },
+  "checks": {
+    "originalLint": 0,
+    "finalLintIncludingAuditHelpers": 0,
+    "bashSyntax": 0,
+    "auditScriptSyntax": 0,
+    "prismaValidate": 0,
+    "expoDependencyCheck": 0,
+    "androidExport": 0,
+    "portalBuild": 0,
+    "npmAudit": 1,
+    "npmLs": 1,
+    "gitleaksHistory": 0,
+    "gitleaksAuditArtifacts": 0,
+    "reportLinks": "valid",
+    "gitleaksFinalArtifacts": 0,
+    "ownedProcessCleanup": "passed",
+    "existingDockerServices": "4 healthy",
+    "trackingCapabilityRevoked": true
+  },
+  "limits": "No real push, deployment or application changes; audit-only outputs. Coverage and native/browser scopes described in reports."
+}

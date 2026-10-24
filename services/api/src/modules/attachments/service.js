@@ -58,13 +58,18 @@ export function createAttachmentService(prisma, secret, storage = createStorage(
    return { url: await storage.sign(item.objectKey), expiresIn: 60 };
   },
   async revoke(header, repairOrderId, id) {
-   const item = await attachment(header, repairOrderId, id);
-   // Delete bytes before revocation commits; failure remains retryable and never claims success.
-   await storage.remove(item.objectKey);
    await prisma.$transaction(async tx => {
+    await scope(header, repairOrderId, tx);
+    await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid FOR UPDATE`;
     const access = await scope(header, repairOrderId, tx);
-    const changed = await tx.attachment.updateMany({ where: { id, organizationId: access.organizationId, repairOrderId, revokedAt: null }, data: { revokedAt: new Date() } });
-    if (changed.count) await tx.auditLog.create({ data: { ...access, repairOrderId, action: 'ATTACHMENT_REVOKED', details: { attachmentId: id } } });
+    const item = await tx.attachment.findFirst({ where: { id, organizationId: access.organizationId, repairOrderId } });
+    if (!item) throw missing();
+    if (!item.revokedAt) {
+     await tx.attachment.update({ where: { id }, data: { revokedAt: new Date(), customerVisible: false } });
+     await tx.auditLog.create({ data: { ...access, repairOrderId, action: 'ATTACHMENT_REVOKED', details: { attachmentId: id } } });
+    }
+    await tx.attachmentDeletion.upsert({ where: { attachmentId_organizationId: { attachmentId: id, organizationId: access.organizationId } },
+     create: { attachmentId: id, organizationId: access.organizationId }, update: {} });
    });
    return { id, revoked: true };
   },

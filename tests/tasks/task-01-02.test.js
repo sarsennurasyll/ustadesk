@@ -38,7 +38,7 @@ describe('01-02 API foundation', () => {
     } finally { await unavailable.$disconnect(); }
   });
   it('closes its HTTP listener and tolerates repeated shutdown', async () => {
-    const runtime = await startServer({ DATABASE_URL: testDatabaseUrl(), NODE_ENV: 'test', PORT: 0, LOG_LEVEL: 'silent' });
+    const runtime = await startServer({ DATABASE_URL: testDatabaseUrl(), JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET, NODE_ENV: 'test', PORT: 0, LOG_LEVEL: 'silent' });
     expect(runtime.server.listening).toBe(true);
     await Promise.all([runtime.shutdown(), runtime.shutdown()]);
     expect(runtime.server.listening).toBe(false);

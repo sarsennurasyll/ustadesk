@@ -24,5 +24,5 @@ export async function mobileHarness() {
   const session = createSessionController({ client, storage, clearCache: async () => { clears++; await cache.cancelQueries(); cache.clear(); } });
   return { session, cache, saved: () => value === null ? null : JSON.parse(value), clears: () => clears };
  }
- return { prisma, client, register, controller, post, close: async () => { await new Promise(resolve => server.close(resolve)); await prisma.$disconnect(); } };
+ return { prisma, client, register, controller, post, close: async () => { await new Promise(resolve => server.close(resolve)); await app.locals.waitForRecovery(); await prisma.$disconnect(); } };
 }

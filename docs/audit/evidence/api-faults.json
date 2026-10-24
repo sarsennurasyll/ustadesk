@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "realUnreachableDb": {
+    "health": 503,
+    "authenticatedRoute": 500,
+    "safeErrorEnvelope": true
+  },
+  "openApiPrefixMismatch": {
+    "documentedPaths": [
+      404,
+      404
+    ],
+    "actualTrackingPath": 200
+  }
+}

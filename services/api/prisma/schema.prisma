@@ -274,6 +274,7 @@ model PublicTrackingToken {
 }
 
 model Attachment {
+ deletion AttachmentDeletion?
  customerVisible Boolean @default(false)
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
@@ -289,7 +290,25 @@ model Attachment {
  repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
  @@unique([repairOrderId, requestId])
+ @@unique([id, organizationId])
  @@index([organizationId, repairOrderId, createdAt, id])
+}
+
+model AttachmentDeletion {
+ id String @id @default(uuid()) @db.Uuid
+ attachmentId String @db.Uuid
+ organizationId String @db.Uuid
+ state String @default("PENDING") @db.VarChar(20)
+ attempts Int @default(0)
+ availableAt DateTime @default(now()) @db.Timestamptz(3)
+ leaseUntil DateTime? @db.Timestamptz(3)
+ leaseToken String? @db.Uuid
+ errorCode String? @db.VarChar(40)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ completedAt DateTime? @db.Timestamptz(3)
+ attachment Attachment @relation(fields: [attachmentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([attachmentId, organizationId])
+ @@index([state, availableAt, leaseUntil])
 }
 
 model RepairStatusHistory {

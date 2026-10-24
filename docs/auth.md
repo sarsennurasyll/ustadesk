@@ -23,7 +23,7 @@ Access JWT HS256 живёт 15 минут, содержит subject и sid. Ка
   membership; чужая сессия → 404. Повторный revoke собственной другой сессии
   успешен. POST /auth/logout отзывает текущую; следующий запрос с ней → 401.
 - POST /api/v1/auth/forgot-password `{email}` → 202 `{data:{accepted:true}}`
-  одинаково для известного/неизвестного email. Известному создаётся одноразовый
+  одинаково для известного/неизвестного email, без ожидания lookup/SMTP. Известному создаётся одноразовый
   token на 15 минут, предыдущие reset tokens отзываются. Token только в письме;
   API, логи и БД не содержат его открытого значения.
 - POST /api/v1/auth/reset-password `{token,password}` → 200 `{data:{reset:true}}`.
@@ -44,10 +44,15 @@ IP/email ключи хранятся только в виде digest. За rever
 
 Почтовый адаптер использует nodemailer только с literal loopback SMTP_HOST
 (localhost/127.0.0.1/::1) и SMTP_PORT из runner. Нет внешнего SMTP или fallback.
-Не настроен → 503 MAIL_UNCONFIGURED; SMTP failure → 503 MAIL_UNAVAILABLE,
-созданный недоставленный token инвалидируется. SMTP выполняется после commit;
-успех означает приём Mailpit, а не доставку во внешний mailbox. При падении
-процесса между commit/send токен не попадает к пользователю и истекает за 15 минут.
+Не настроен → 503 MAIL_UNCONFIGURED для любого email. HTTP 202 подтверждает только
+приём запроса: lookup/token issuance/SMTP выполняются в bounded volatile queue
+(64 pending на auth router). Переполнение → 503 RECOVERY_BUSY независимо от email.
+SMTP failure не меняет публичный ответ: недоставленный token инвалидируется,
+оператор получает RECOVERY_MAIL_UNAVAILABLE без email/token/raw error. Graceful
+shutdown ждёт pending recovery перед отключением Prisma; crash может потерять
+очередь, нужно повторить запрос. Raw token не хранится в outbox/БД, только hash.
+SMTP после commit; приём Mailpit не означает внешнюю доставку. При crash между
+commit/send недоставленный hash истекает за 15 минут. ADR-035.
 В конкурентных recovery только последний созданный token остаётся действующим;
 порядок получения писем может отличаться от порядка создания.
 
