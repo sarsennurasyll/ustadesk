@@ -50,13 +50,16 @@ export function createAuthService(prisma, secret, mailer, logger) {
    expiresAt: new Date(Date.now() + 30 * 86400000) } });
   return { ...publicIdentity(member), accessToken, refreshToken };
  }
- async function authenticateSession(authorization) {
-  let claims;
+ function accessClaims(authorization) {
   try {
    if (!/^Bearer [^ ]+$/.test(authorization ?? '')) throw unauthorized();
-   claims = jwt.verify(authorization.slice(7), signingSecret(), { algorithms: ['HS256'], issuer: 'ustadesk', audience: 'ustadesk-api' });
+   const claims = jwt.verify(authorization.slice(7), signingSecret(), { algorithms: ['HS256'], issuer: 'ustadesk', audience: 'ustadesk-api' });
    if (claims.type !== 'access' || typeof claims.sid !== 'string' || !/^[0-9a-f-]{36}$/.test(claims.sid)) throw unauthorized();
+   return claims;
   } catch { throw unauthorized(); }
+ }
+ async function authenticateSession(authorization) {
+  const claims = accessClaims(authorization);
   const session = await prisma.session.findUnique({ where: { id: claims.sid }, include: memberInclude });
   if (!session || session.revokedAt || session.expiresAt <= new Date() || !session.membership.active || session.membership.userId !== claims.sub) throw unauthorized();
   return session;
@@ -92,6 +95,31 @@ export function createAuthService(prisma, secret, mailer, logger) {
   async authenticate(authorization) {
    const session = await authenticateSession(authorization);
    return publicIdentity(session.membership);
+  },
+  // Socket dispatcher only: bounded live grants, never a cached authorization.
+  async authenticateMany(authorizations) {
+   if (authorizations.length > 128) throw new Error('Authentication batch limit exceeded');
+   const claims = new Map();
+   for (const header of authorizations) {
+    try { claims.set(header, accessClaims(header)); } catch { /* Invalid credentials are absent from the result. */ }
+   }
+   if (!claims.size) return new Map();
+   const sessions = await prisma.session.findMany({
+    where: { id: { in: [...new Set([...claims.values()].map(value => value.sid))] } },
+    select: { id: true, revokedAt: true, expiresAt: true, membership: {
+     select: { id: true, userId: true, organizationId: true, active: true, role: true },
+    } },
+   });
+   const byId = new Map(sessions.map(session => [session.id, session]));
+   const grants = new Map();
+   for (const [header, claim] of claims) {
+    const session = byId.get(claim.sid), member = session?.membership;
+    if (!session || session.revokedAt || session.expiresAt <= new Date() || !member.active || member.userId !== claim.sub) continue;
+    // A slow DB read must not extend JWT validity.
+    try { accessClaims(header); } catch { continue; }
+    grants.set(header, { organization: { id: member.organizationId }, membership: { id: member.id, role: member.role } });
+   }
+   return grants;
   },
   async switchOrganization(authorization, organizationId) {
    const candidate = await authenticateSession(authorization);

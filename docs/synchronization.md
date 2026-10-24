@@ -28,15 +28,30 @@ assignment/status/approval и доставку уведомлений. Это н
 Впервые наблюдаемый committed intake даёт kind=STATUS/topics=['repairs']; eventId
 здесь идентификатор intake, не inbox notification. Это обновляет unassigned intake
 без фиктивных inbox/delivery records. Источники имеют отдельные dedup keys; auth
-повторно проверяется после обоих чтений. Цена — один дополнительный indexed query
-на poll; per-socket polling пока сохраняется (AUD-006). Это bounded hints, не
+повторно проверяется после обоих чтений. Это bounded hints, не
 новый durable replay всех CRUD; reconnect требует REST snapshot. ADR-036.
+
+Опрос общий для HTTP server: последовательные пакеты до 128 различных access
+credentials, без перекрытия циклов. Одинаковые credentials разделяют чтения,
+но sequence и dedup остаются отдельными для каждого соединения. Сессии одного
+сотрудника проверяются независимо; отзыв одной не отключает остальные.
+Live Session/membership читаются пакетно до и после данных, JWT проверяется
+заново; TTL-кеша разрешений нет. Authorization projection не загружает email,
+password hash или refresh hash. Последние 100 событий выбираются отдельно для
+каждого recipient через parameterized LATERAL; intake scope — tenant для
+администрации и tenant/assigned member для мастера. Глобального LIMIT на всех
+сотрудников нет. Неизменённый wire contract не требует REST/OpenAPI изменений.
+При отсутствии соединений SQL-опрос прекращается. ADR-045; локальные численные
+замеры и ограничения — docs/audit/REMEDIATION_09.md.
 
 Expiry access JWT отключает socket таймером; revoke, organization switch,
 неактивная membership, изменение роли и отказ DB отключают его при следующем poll.
 Повторная проверка выполняется перед отправкой hints. Reconnect после server
  disconnect требует нового access token и нового подключения. Ошибки не логируют token.
 Shutdown закрывает transport и ожидает текущие DB операции.
+При большом числе пакетов или медленной БД фактическая задержка отзыва включает
+очередь текущего последовательного цикла; интервал не является жёстким SLA.
+Это один dispatcher на процесс, без межпроцессного pub/sub.
 
 Mobile src/synchronization реализует Query invalidation/resync и offline UX. Каждый handshake получает свежий access token через single-flight refresh, вне UI store. Reconnect и foreground инвалидируют все tenant queries, active observers перечитывают REST, inactive остаются stale. Hints дедуплицируются по sequence текущего подключения и группируются при текущем fetch. REST errors оставляют cached data; общий баннер не размонтирует формы. Мутации networkMode=always, retry=false: нет отложенной offline очереди и нет успеха без backend. Нативные устройства,
 production/multi-instance нагрузка и внешняя доставка в этой подзадаче не проверены.

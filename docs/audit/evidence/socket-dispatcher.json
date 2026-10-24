@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "404a9b75fa40d8f28cc7481dced1925b0db2a3ad",
+  "pollMs": 1000,
+  "warmupMs": 2000,
+  "measurementMs": 5000,
+  "before": [
+    {
+      "clients": 1,
+      "windowMs": 5001.58,
+      "queries": 50,
+      "queriesPerSecond": 10,
+      "summedDatabaseDurationMs": 44
+    },
+    {
+      "clients": 5,
+      "windowMs": 5001.93,
+      "queries": 250,
+      "queriesPerSecond": 49.98,
+      "summedDatabaseDurationMs": 213
+    },
+    {
+      "clients": 129,
+      "windowMs": 5002.23,
+      "queries": 6410,
+      "queriesPerSecond": 1281.43,
+      "summedDatabaseDurationMs": 5605
+    }
+  ],
+  "after": [
+    {
+      "clients": 1,
+      "windowMs": 5000.69,
+      "queries": 30,
+      "queriesPerSecond": 6,
+      "summedDatabaseDurationMs": 35
+    },
+    {
+      "clients": 5,
+      "windowMs": 5001.98,
+      "queries": 30,
+      "queriesPerSecond": 6,
+      "summedDatabaseDurationMs": 40
+    },
+    {
+      "clients": 129,
+      "windowMs": 5001.78,
+      "queries": 60,
+      "queriesPerSecond": 12,
+      "summedDatabaseDurationMs": 79
+    }
+  ],
+  "limits": [
+    "Synthetic idle employees; excludes handshake SQL",
+    "Same schema and credentials in both phases",
+    "Single process and local macOS; not production throughput",
+    "Read plans cover idle empty tenant; no populated-workload capacity claim"
+  ]
+}

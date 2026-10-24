@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { createAuthService } from '../auth/service.js';
+import { readHints, intakeScope } from './queries.js';
 
 // Hints only: REST remains the authority. Never accept client rooms or writes.
 export function attachSynchronization(server, { prisma, secret, pollMs = 1000 }) {
@@ -17,68 +18,89 @@ export function attachSynchronization(server, { prisma, secret, pollMs = 1000 })
    next();
   } catch { next(new Error('UNAUTHORIZED')); }
  });
+ const connections = new Map();
+ let timer, pending, closing = false;
+ const sameGrant = (grant, identity) => grant && grant.organization.id === identity.organization.id &&
+  grant.membership.id === identity.membership.id && grant.membership.role === identity.membership.role;
+ const schedule = (delay = pollMs) => {
+  if (closing || pending || timer || !connections.size) return;
+  timer = setTimeout(tick, delay); timer.unref();
+ };
+ async function dispatch() {
+  // Multiple tabs with one credential share reads. Different credentials retain
+  // independent revocation checks, even when they belong to the same member.
+  const groups = new Map();
+  for (const [socket, state] of connections) {
+   if (!groups.has(socket.data.header)) groups.set(socket.data.header, []);
+   groups.get(socket.data.header).push({ socket, state });
+  }
+  const headers = [...groups.keys()];
+  for (let offset = 0; offset < headers.length && !closing; offset += 128) {
+   const batch = headers.slice(offset, offset + 128);
+   try {
+    const current = await auth.authenticateMany(batch);
+    const active = batch.filter(header => {
+     const grant = current.get(header);
+     for (const { socket, state } of groups.get(header)) {
+      if (!sameGrant(grant, state.identity)) socket.disconnect(true);
+     }
+     return groups.get(header).some(({ socket }) => socket.connected);
+    });
+    if (!active.length) continue;
+    const hints = await readHints(prisma, active.map(header => current.get(header)));
+    // Re-read live session/membership after both asynchronous data reads. No
+    // cached grant may authorize queued hints after a revoke or role change.
+    const checked = await auth.authenticateMany(active);
+    for (const header of active) for (const { socket, state } of groups.get(header)) {
+     if (!sameGrant(checked.get(header), state.identity)) { socket.disconnect(true); continue; }
+     if (closing || !socket.connected || !connections.has(socket)) continue;
+     const next = new Map();
+     const emit = (row, topics) => socket.emit('sync:invalidate', { sequence: ++state.sequence, eventId: row.id, kind: row.kind, topics });
+     for (const row of (hints.byRecipient.get(state.identity.membership.id) ?? []).toReversed()) {
+      const key = 'notification:' + row.id, revision = JSON.stringify(row);
+      next.set(key, revision);
+      if (state.previous.get(key) !== revision) emit(row, row.kind === 'LOW_STOCK' ? ['inventory', 'notifications'] : ['repairs', 'notifications']);
+     }
+     for (const row of (hints.byScope.get(intakeScope(state.identity)) ?? []).toReversed()) {
+      const key = 'intake:' + row.id;
+      next.set(key, 'created');
+      if (!state.previous.has(key)) emit({ ...row, kind: 'STATUS' }, ['repairs']);
+     }
+     state.previous = next;
+    }
+   } catch {
+    // Infrastructure failure is fail-closed for this bounded batch.
+    for (const header of batch) for (const { socket } of groups.get(header)) socket.disconnect(true);
+   }
+  }
+ }
+ function tick() {
+  timer = undefined;
+  pending = dispatch().finally(() => { pending = undefined; schedule(); });
+ }
  io.on('connection', socket => {
+  if (closing) { socket.disconnect(true); return; }
   const identity = socket.data.identity;
   const tenant = `tenant:${identity.organization.id}`;
   socket.join([tenant, `${tenant}:role:${identity.membership.role}`, `${tenant}:member:${identity.membership.id}`]);
-  let stopped = false, timer, pending, sequence = 0;
-  let previous = new Map();
+  connections.set(socket, { identity, sequence: 0, previous: new Map() });
   const expires = setTimeout(() => socket.disconnect(true), Math.max(0, socket.data.exp * 1000 - Date.now()));
   expires.unref();
   socket.onAny((...args) => {
    const ack = args.at(-1);
    if (typeof ack === 'function') ack({ error: { code: 'FORBIDDEN', message: 'Server events only' } });
   });
-  const tick = () => {
-   pending = (async () => {
-    const current = await auth.authenticate(socket.data.header);
-    if (current.organization.id !== identity.organization.id || current.membership.id !== identity.membership.id || current.membership.role !== identity.membership.role) throw new Error();
-    const rows = await prisma.notificationEvent.findMany({
-     where: { organizationId: current.organization.id, recipientId: current.membership.id },
-     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100,
-     select: { id: true, kind: true, state: true, notification: { select: { id: true } }, channels: { orderBy: { channel: 'asc' }, select: { channel: true, state: true, attempts: true } } },
-    });
-    // Intake itself is the committed change source: unassigned orders have no
-    // recipient notification. Read a bounded, indexed projection with the same
-    // visibility as the REST workspace; never notify an unassigned technician.
-    const intakes = await prisma.repairOrder.findMany({
-     where: { organizationId: current.organization.id,
-      ...(current.membership.role === 'TECHNICIAN' ? { assignedMemberId: current.membership.id } : {}) },
-     orderBy: [{ acceptedAt: 'desc' }, { id: 'asc' }], take: 100, select: { id: true },
-    });
-    // Recheck after reading: no queued event is emitted with a known revoked credential.
-    const checked = await auth.authenticate(socket.data.header);
-    if (checked.membership.role !== identity.membership.role || checked.organization.id !== identity.organization.id || checked.membership.id !== identity.membership.id) throw new Error();
-    if (stopped || !socket.connected) return;
-    const next = new Map();
-    for (const row of rows.reverse()) {
-     const revision = JSON.stringify(row);
-     const key = 'notification:' + row.id;
-     next.set(key, revision);
-     if (previous.get(key) !== revision) socket.emit('sync:invalidate', {
-      sequence: ++sequence, eventId: row.id, kind: row.kind, topics: row.kind === 'LOW_STOCK' ? ['inventory', 'notifications'] : ['repairs', 'notifications'],
-     });
-    }
-    for (const row of intakes.reverse()) {
-     const key = 'intake:' + row.id;
-     next.set(key, 'created');
-     if (!previous.has(key)) socket.emit('sync:invalidate', {
-      sequence: ++sequence, eventId: row.id, kind: 'STATUS', topics: ['repairs'],
-     });
-    }
-    previous = next;
-   })().catch(() => socket.disconnect(true)).finally(() => {
-    if (!stopped) { timer = setTimeout(tick, pollMs); timer.unref(); }
-   });
-  };
-  socket.on('disconnect', () => { stopped = true; clearTimeout(timer); clearTimeout(expires); });
-  socket.data.drain = () => pending;
+  socket.on('disconnect', () => {
+   connections.delete(socket); clearTimeout(expires);
+   if (!connections.size) { clearTimeout(timer); timer = undefined; }
+  });
   socket.emit('sync:ready', { resync: true, sequence: 0 });
-  tick();
+  schedule(0);
  });
  return async () => {
-  const pending = [...io.sockets.sockets.values()].map(socket => socket.data.drain?.());
+  closing = true; clearTimeout(timer);
+  const drain = pending;
   await new Promise(resolve => io.close(resolve));
-  await Promise.allSettled(pending);
+  await drain;
  };
 }

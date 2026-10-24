@@ -543,3 +543,29 @@ runner controls; SHA-256 integrity is not a digital signature. Actual publicatio
 safe working-copy handover and GitHub Actions validation remain separate operations
 requiring owner authorization. The prepared original-tree clone does not include
 new maintenance code until that code is carried forward in the agreed handover.
+
+## ADR-045 — bounded shared synchronization polling
+
+AUD-006: separate socket timers repeat live session/member and event/intake SQL
+even for idle connections. Local 5-second measurement on the same synthetic
+principals: 5 connections used 250 queries, 129 used 6410. Replace these timers
+with one non-overlapping dispatcher per HTTP server, sequential batches of at
+most 128 distinct credentials. Duplicate tabs share reads; separate credentials
+still have independent revocation. Each connection retains its own sequence and
+bounded dedup snapshot. Without sockets there is no polling.
+
+Reuse access JWT validation and batch minimal live Session/membership grants
+before and after both data reads. Do not cache grants or relax signature, expiry,
+subject, role, membership/organization checks. Fetch parameterized LATERAL windows
+of 100 per recipient and 100 per tenant/assigned visibility, preserving ordering
+and preventing a busy recipient from starving another. Read only committed
+records and emit existing data-free hints. Fail closed on DB errors; shutdown
+awaits in-flight reads. No schema/dependency/wire-contract change.
+
+Per-socket auth caching was rejected because it extends revocation windows;
+one global event LIMIT breaks per-recipient recovery. Redis/pubsub adds a new
+operational dependency and was not needed for this local defect. Polling/CPU
+remain per process; batches and slow queries add latency, so this is not an
+instant-revocation SLA or production/multi-instance capacity certification.
+Existing indexes serve the measured read plans; no speculative migration.
+Evidence, behavioral/security races and limitations: audit/REMEDIATION_09.md.

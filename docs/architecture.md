@@ -147,7 +147,7 @@ bounded retries/lease recovery preserve history separately from inbox state.
 Expo always UNCONFIGURED, WhatsApp link-only, owner-controlled organization flags
 default off; own-member mobile history displays channel outcomes. ADR-031.
 
-Socket transport: modules/synchronization/socket.js reads committed recipient NotificationEvent snapshots, sends data-free REST invalidation hints and rechecks DB session/membership. Server owns tenant/role/member rooms; no client subscriptions. Recovery contract: docs/synchronization.md.
+Socket transport: modules/synchronization/socket.js owns one sequential poll loop per server, with live auth batches of at most 128 distinct credentials before/after data reads. queries.js reads per-recipient/per-visibility bounded snapshots through parameterized LATERAL, sharing equivalent scopes; per-connection sequence/dedup remain separate. No cached grants, idle SQL without connections or client subscriptions. Server owns rooms; hints contain no repair/customer data. ADR-045; recovery contract: docs/synchronization.md.
 
 Mobile synchronization: apps/mobile/src/synchronization uses authenticated Socket.IO credentials from the existing single-flight session refresh; reconnect/foreground invalidates tenant queries and refetches active REST observers. Sequence dedup is connection-scoped; drafts stay in mounted forms, mutations have no offline queue. Scheduled reminders use the existing notification worker/outbox (ADR-033).
 

@@ -238,6 +238,9 @@ optional notificationEmail/notificationPush booleans (default false), OWNER muta
 through existing endpoint; locale/timeZone remain required. ADR-031.
 
 Socket.IO: `/socket.io`, handshake auth.accessToken; server-only sync:ready / sync:invalidate, recipient scope, bounded hints and mandatory reconnect REST resync. See docs/synchronization.md and OpenAPI x-socket-io.
+ADR-045 changes only server polling: sequential batches, live grants before/after
+reads, the same 100-record limit per recipient/visibility and independent socket
+sequence. No REST endpoint, request/response or Socket.IO wire schema changed.
 
 Mobile synchronization: apps/mobile/src/synchronization uses authenticated Socket.IO credentials from the existing single-flight session refresh; reconnect/foreground invalidates tenant queries and refetches active REST observers. Sequence dedup is connection-scoped; drafts stay in mounted forms, mutations have no offline queue. Scheduled reminders use the existing notification worker/outbox (ADR-033).
 

@@ -57,3 +57,26 @@ A real Prisma extension counts returned page plus aggregate bytes (excluding
 auth/wire overhead), and EXPLAIN ANALYZE reads only the dedicated test DB.
 Before/after phase labels do not switch source revisions. Data is additive;
 private fixture/session/query logs remain ignored. No stock data is cleared.
+
+## Socket dispatcher
+
+`socket-dispatcher.js` measures idle real Socket.IO clients (1, 5, 129 distinct
+employees), using the default 1000ms poll, 2s warmup and a 5s measured window.
+Both phases reuse the same synthetic schema/principals. Handshake SQL is excluded;
+the after phase saves read-only EXPLAIN ANALYZE of notification/intake reads.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/socket-dispatcher.js \
+  .codex-progress/tmp/socket-benchmark before
+# Change implementation, then reuse the fixture while its synthetic JWTs are valid.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/socket-dispatcher.js \
+  .codex-progress/tmp/socket-benchmark after
+```
+
+An optional fourth argument selects an existing implementation module inside the
+repository for a baseline; phase labels never switch Git revisions. REMEDIATION_09
+used HEAD 404a9b7's socket source preserved in ignored evidence with its existing
+auth import resolved to the same project service. No checkout/history mutation.
+Only numerical summaries are publishable; private fixtures include synthetic
+access tokens and must stay ignored. SQL count is an idle workload measurement;
+empty-data query plans do not certify populated-tenant delivery throughput.
