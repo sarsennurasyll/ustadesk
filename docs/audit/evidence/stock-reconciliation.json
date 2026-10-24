@@ -1,0 +1,219 @@
+{
+  "baseline_commit": "7523eba0d40280b5c3f853302077716208cb76a2",
+  "environment": "macOS ARM64, Node24, local Docker PostgreSQL; dedicated synthetic test schema",
+  "same_fixture": true,
+  "before": [
+    {
+      "items": 0,
+      "cyclesPerItem": 0,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 4.64,
+      "p95Ms": 6.63,
+      "queries": 135,
+      "returnedRows": 0,
+      "returnedBytes": 30,
+      "heapDeltaBytes": 2915416
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 0,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 5.42,
+      "p95Ms": 23.48,
+      "queries": 165,
+      "returnedRows": 15,
+      "returnedBytes": 6615,
+      "heapDeltaBytes": 3058384
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 100,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 14.57,
+      "p95Ms": 18.49,
+      "queries": 180,
+      "returnedRows": 15,
+      "returnedBytes": 3040665,
+      "heapDeltaBytes": 29991048
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 1000,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 88.35,
+      "p95Ms": 114.09,
+      "queries": 180,
+      "returnedRows": 15,
+      "returnedBytes": 30364365,
+      "heapDeltaBytes": 70602152
+    },
+    {
+      "items": 25,
+      "cyclesPerItem": 10,
+      "page": 2,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 10.39,
+      "p95Ms": 11.84,
+      "queries": 180,
+      "returnedRows": 75,
+      "returnedBytes": 1567965,
+      "heapDeltaBytes": 16724088
+    }
+  ],
+  "after_first": [
+    {
+      "items": 0,
+      "cyclesPerItem": 0,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 10.08,
+      "p95Ms": 12.98,
+      "queries": 135,
+      "returnedRows": 0,
+      "returnedBytes": 30,
+      "heapDeltaBytes": 3094352
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 0,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 22.31,
+      "p95Ms": 49.74,
+      "queries": 150,
+      "returnedRows": 30,
+      "returnedBytes": 4485,
+      "heapDeltaBytes": 3410072
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 100,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 21.03,
+      "p95Ms": 42.64,
+      "queries": 150,
+      "returnedRows": 30,
+      "returnedBytes": 4665,
+      "heapDeltaBytes": 3364144
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 1000,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 18.11,
+      "p95Ms": 30.93,
+      "queries": 150,
+      "returnedRows": 30,
+      "returnedBytes": 4725,
+      "heapDeltaBytes": 3374896
+    },
+    {
+      "items": 25,
+      "cyclesPerItem": 10,
+      "page": 2,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 16.42,
+      "p95Ms": 26.74,
+      "queries": 150,
+      "returnedRows": 150,
+      "returnedBytes": 22905,
+      "heapDeltaBytes": 3780816
+    }
+  ],
+  "after_repeat": [
+    {
+      "items": 0,
+      "cyclesPerItem": 0,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 5.02,
+      "p95Ms": 10.13,
+      "queries": 135,
+      "returnedRows": 0,
+      "returnedBytes": 30,
+      "heapDeltaBytes": 3093360
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 0,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 5.83,
+      "p95Ms": 27.83,
+      "queries": 150,
+      "returnedRows": 30,
+      "returnedBytes": 4485,
+      "heapDeltaBytes": 3346096
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 100,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 6.75,
+      "p95Ms": 12.02,
+      "queries": 150,
+      "returnedRows": 30,
+      "returnedBytes": 4665,
+      "heapDeltaBytes": 3364512
+    },
+    {
+      "items": 1,
+      "cyclesPerItem": 1000,
+      "page": 1,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 7.88,
+      "p95Ms": 13.64,
+      "queries": 150,
+      "returnedRows": 30,
+      "returnedBytes": 4725,
+      "heapDeltaBytes": 3376968
+    },
+    {
+      "items": 25,
+      "cyclesPerItem": 10,
+      "page": 2,
+      "pageSize": 5,
+      "runs": 15,
+      "p50Ms": 7.81,
+      "p95Ms": 10.32,
+      "queries": 150,
+      "returnedRows": 150,
+      "returnedBytes": 22905,
+      "heapDeltaBytes": 3780944
+    }
+  ],
+  "plans": {
+    "stock-plan-3": {
+      "planningMs": 0.434,
+      "executionMs": 3.488,
+      "outputRows": 1
+    },
+    "stock-plan-4": {
+      "planningMs": 0.36,
+      "executionMs": 1.35,
+      "outputRows": 5
+    }
+  },
+  "note": "15 measured reads plus warmup. Returned bytes include the selected page and its aggregate, exclude auth and wire overhead. Latency/heap descriptive; first after overlapped focused tests, repeat ran after those finished. No production SLA."
+}

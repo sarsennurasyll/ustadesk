@@ -118,8 +118,9 @@ WIP and cancelled-order treatment. No payroll/overhead or period reporting.
 Financial report aggregates tenant-scoped journals in PostgreSQL numeric, returning
 one row of tiyn strings; no full-history materialization in Node (ADR-042).
 Each journal is grouped before joining, preserving per-order debt/credit and saved
-CONSUME costs. Reconciliation still loads histories for paginated items; that
-remaining AUD-005 subcase needs separate measurement/optimization.
+CONSUME costs. Reconciliation fetches only page scalars and SQL numeric totals
+for those tenant item IDs (ADR-043), with page/ledgers/count in RepeatableRead.
+Signed drift remains read-only; Node no longer loads either report’s journals.
 
 Tracking: modules/public, PublicTrackingToken migration 202610230015_tracking;
 admin tenant issue/revoke, random 32-byte hash-at-rest capability, 1–30d scope,

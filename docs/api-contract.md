@@ -203,6 +203,12 @@ physical/value/reserved balance with movement/consumption/reserve journals.
 Signed deltas and reconciled boolean; read-only, scoped pagination. Both return
 the data envelope, Cache-Control: no-store, strict shared query validation (400),
 live finance RBAC (403), RepeatableRead snapshots. Exact schemas in OpenAPI.
+Reconciliation SQL numeric aggregates are restricted to the selected page’s
+tenant item IDs. Page scalars, ledgers and count share one RepeatableRead snapshot;
+response keys/types, name/id sorting and signed differences are unchanged. Empty
+and out-of-range pages return [] with the correct tenant total. No automatic
+correction or full journal materialization in Node.js (ADR-043).
+
 Mobile admin dashboard: repairs/reports.jsx, ru/kk/en, exact tiyn display,
 retry and loading/error/empty/offline states.
 

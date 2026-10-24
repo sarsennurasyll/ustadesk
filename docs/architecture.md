@@ -114,7 +114,9 @@ Mobile src/repairs/parts.jsx owns selection and retry. Payments are implemented 
 one tenant-scoped PostgreSQL numeric aggregate (financial-query.js), with each
 journal grouped before joining; only nine integer-tiyn strings reach Node.
 Existing RepeatableRead and per-order debt/credit semantics remain (ADR-042).
-Paginated stock reconciliation still materializes selected items’ journal history.
+Stock reconciliation selects bounded page scalars and aggregates only those tenant
+item IDs in SQL numeric; page, journal totals and count share RepeatableRead.
+It returns signed drift without repairs, never nested journal history (ADR-043).
 
 Manual payments: Payment/Refund/RepairDiscount composite tenant relations, admin-only
 ledger and atomic audit under Organization → Repair locks. Exact order balance uses

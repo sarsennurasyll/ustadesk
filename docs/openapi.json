@@ -6037,7 +6037,7 @@
     "/api/v1/reports/stock-reconciliation": {
       "get": {
         "summary": "Read-only paginated stock ledger reconciliation",
-        "description": "OWNER/ADMINISTRATOR, active membership tenant only, RepeatableRead snapshot. Strict query. See ADR-025 for recognition and costing; cash refunds never erase earned revenue. No external payment processing.",
+        "description": "OWNER/ADMINISTRATOR, active membership tenant only. Paginated stable name/id inventory page (max 100), current balances, tenant-scoped SQL numeric movement/CONSUME/active-reservation totals and signed drift, all in one RepeatableRead snapshot including total count. Only page scalars and per-item aggregate rows reach Node.js; no journal history is returned. Read-only, no automatic balance corrections. See ADR-025/043.",
         "security": [
           {
             "bearerAuth": []

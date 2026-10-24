@@ -489,3 +489,30 @@ not database work to constant time. Small/empty tenants have query/planning
 overhead; benchmark latency is descriptive, not a production SLA. Stock
 reconciliation and per-socket polling remain separate audit work. Measurements,
 exact HTTP/DB differential/tenant/rollback/concurrency checks: REMEDIATION_07.md.
+
+
+## ADR-043 — SQL stock reconciliation for the selected inventory page
+
+The remaining AUD-005 path paginated items but included their complete movement/
+reservation/CONSUME histories in Node. A single synthetic item with 1000 cycles
+returned about 2 MB/call and p50 88 ms. Preserve the existing page order/offset,
+query bounds and API types; select only six scalar item fields, then run one
+parameterized SQL aggregate limited to those tenant-scoped IDs. Empty pages skip
+the aggregate. Page/aggregate/count stay in one RepeatableRead transaction.
+
+Sum movements, consumption and active reserves independently before joining.
+CONSUME subtracts the reservation quantity per operation and adds its saved
+negative value, matching previous semantics; RELEASE/RESERVE are excluded from
+consumption and only status=RESERVED counts toward reserved quantity. Numeric
+SUM/text results preserve exact large/signed ledgers; Node BigInt computes only
+per-page differences. Missing ledger results fail rather than silently claiming
+reconciliation. No balance update, history cleanup, cache, DDL or dependency.
+
+A client-provided item/organization list was rejected: IDs originate solely in
+the authorized server page, and each SQL journal plus reservation relation has
+its own tenant predicate. Existing movement/item indexes support selected-page
+reads. EXPLAIN shows one/five output rows on the measured fixtures; reservation
+queries may still scan/filter broader histories in PostgreSQL. Node transfer is
+bounded by page size, not all DB work or deep-offset pagination. An extra raw
+aggregate has small overhead for an item with no history; measured history-heavy
+reads improve substantially. Evidence/limitations: audit/REMEDIATION_08.md.

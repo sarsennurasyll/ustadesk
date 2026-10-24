@@ -1,6 +1,7 @@
 import { AuthError, createAuthService } from '../auth/service.js';
 import { financialBalance } from '../payments/service.js';
 import { financialQuery } from './financial-query.js';
+import { reconciliationQuery } from './reconciliation-query.js';
 const integer = value => BigInt(value?.toString() ?? '0');
 export function financialTotals(rows) {
  const totals = { revenueMinor: 0n, costMinor: 0n, workInProgressCostMinor: 0n, receiptsMinor: 0n, refundsMinor: 0n, debtMinor: 0n, creditMinor: 0n };
@@ -36,15 +37,14 @@ export function createReportService(prisma, secret) {
    const organizationId = await access(header);
    return prisma.$transaction(async tx => {
     const rows = await tx.inventoryItem.findMany({ where: { organizationId }, orderBy: [{ name: 'asc' }, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize,
-     include: { movements: true, reservations: { include: { operations: { where: { action: 'CONSUME' } } } } },
+     select: { id: true, name: true, sku: true, quantity: true, reservedQuantity: true, stockValueMinor: true },
     });
+    const ledgers = rows.length ? await tx.$queryRaw(reconciliationQuery(organizationId, rows.map(row => row.id))) : [];
+    const byItem = new Map(ledgers.map(row => [row.id, row]));
     const items = rows.map(row => {
-     const operations = row.reservations.flatMap(reservation => reservation.operations.map(operation => ({ ...operation, quantity: reservation.quantity })));
-     const ledgerQuantity = row.movements.reduce((sum, entry) => sum + BigInt(entry.quantity), 0n) - operations.reduce((sum, op) => sum + BigInt(op.quantity), 0n);
-     const ledgerValue = [...row.movements, ...operations].reduce((sum, entry) => sum + integer(entry.valueDeltaMinor), 0n);
-     const ledgerReserved = row.reservations.filter(entry => entry.status === 'RESERVED').reduce((sum, entry) => sum + BigInt(entry.quantity), 0n);
-     const quantityDelta = (BigInt(row.quantity) - ledgerQuantity).toString(), valueDeltaMinor = (integer(row.stockValueMinor) - ledgerValue).toString(), reservedDelta = (BigInt(row.reservedQuantity) - ledgerReserved).toString();
-     return { id: row.id, name: row.name, sku: row.sku, quantity: row.quantity, reservedQuantity: row.reservedQuantity, stockValueMinor: row.stockValueMinor.toString(), ledgerQuantity: ledgerQuantity.toString(), ledgerValueMinor: ledgerValue.toString(), ledgerReservedQuantity: ledgerReserved.toString(), quantityDelta, valueDeltaMinor, reservedDelta, reconciled: [quantityDelta, valueDeltaMinor, reservedDelta].every(value => value === '0') };
+     const { ledgerQuantity, ledgerValueMinor, ledgerReservedQuantity } = byItem.get(row.id);
+     const quantityDelta = (BigInt(row.quantity) - BigInt(ledgerQuantity)).toString(), valueDeltaMinor = (integer(row.stockValueMinor) - BigInt(ledgerValueMinor)).toString(), reservedDelta = (BigInt(row.reservedQuantity) - BigInt(ledgerReservedQuantity)).toString();
+     return { id: row.id, name: row.name, sku: row.sku, quantity: row.quantity, reservedQuantity: row.reservedQuantity, stockValueMinor: row.stockValueMinor.toString(), ledgerQuantity, ledgerValueMinor, ledgerReservedQuantity, quantityDelta, valueDeltaMinor, reservedDelta, reconciled: [quantityDelta, valueDeltaMinor, reservedDelta].every(value => value === '0') };
     });
     return { items, pagination: { page, pageSize, total: await tx.inventoryItem.count({ where: { organizationId } }) } };
    }, { isolationLevel: 'RepeatableRead' });

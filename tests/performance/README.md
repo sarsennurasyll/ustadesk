@@ -35,3 +35,25 @@ DB. No production performance promise or flaky CI timing threshold. Latency and
 heap delta depend on cache/GC/other processes; heap delta is not retained/peak
 allocation. Raw plans, query parameters, tokens and fixtures stay inside ignored
 workspace evidence; only redacted numerical summaries belong in public reports.
+
+## Stock reconciliation
+
+Use `tests/performance/stock-reconciliation.js` with the same evidence-directory
+and before/after arguments. For REMEDIATION_08 the baseline source was 7523eba.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node --expose-gc \
+  tests/performance/stock-reconciliation.js .codex-progress/tmp/stock-benchmark before
+# Make the implementation change; the next run reuses the original fixture.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node --expose-gc \
+  tests/performance/stock-reconciliation.js .codex-progress/tmp/stock-benchmark after
+```
+
+Cases: no items, one empty item, one item with 100/1000 historical cycles, and
+page 2/size 5 from 25 items. Each cycle has a receipt, negative adjustment,
+consumed/released reservations, their real operations; a final active reservation
+is also present. Expected ledgers are exact from those synthetic entries.
+A real Prisma extension counts returned page plus aggregate bytes (excluding
+auth/wire overhead), and EXPLAIN ANALYZE reads only the dedicated test DB.
+Before/after phase labels do not switch source revisions. Data is additive;
+private fixture/session/query logs remain ignored. No stock data is cleared.
