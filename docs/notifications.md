@@ -159,19 +159,47 @@ scheduled.js читает только Organization.id страницами100 �
 но не прекращает обход других организаций. После обхода функция выбрасывает
 первую ошибку; массив всех ошибок/tenant IDs не накапливается. Ошибка чтения
 страницы немедленно отклоняет вызов. Worker по-прежнему пишет только фиксированный
-NOTIFICATION_SCAN_FAILED без raw SQL/PII и затем обрабатывает уже доступный inbox.
+NOTIFICATION_SCAN_FAILED без raw SQL/PII; inbox также обрабатывается между tenants.
 Частичный успех не выдаётся за успешный scan; неудачный tenant повторится при
 следующем минутном обходе, успешные события останутся неизменными.
 
 При остановке worker после текущего page read/tenant transaction не начинает
 новый tenant или inbox/channel claim. Уже начатая tenant transaction завершается
 или откатывается обычным способом; затем shutdown дожидается результата.
-ShouldStop — внутренний checkpoint, не HTTP параметр. Прежние locks/transaction
+shouldStop — внутренний checkpoint, не HTTP параметр. Прежние locks/transaction
 timeout/RBAC/leases сохранены; новые схемы, endpoints и доставки не добавлены.
 
 ADR-048, audit/REMEDIATION_13.md и scheduled-tenants.test.js покрывают границы
 страниц, реальные SQL faults, rollback/retry и stop races. На1000 synthetic
 организаций max query result уменьшился1000→100 IDs. Полный scan всё ещё делает
-работу для каждого tenant и предшествует inbox/channel turn; долгий lock или
+работу для каждого tenant; долгий lock или
 большой fanout по-прежнему может задержать доставку. Это не ограничение всей
 латентности/heap и не production SLA.
+
+## Доставка между организациями
+
+Worker передаёт внутренний betweenTenants hook: после завершения/rollback одной
+tenant transaction выполняется один обычный inbox claim/delivery и один channel
+claim/delivery. При успехе очередь проверяется снова на следующей границе tenant;
+при пустой очереди/ошибке — не чаще одного такого прохода за250ms в пределах scan.
+После завершения scan обычный adaptive drain продолжается как прежде. Callback
+не вызывается под Organization lock; внешнее I/O не удерживает этот tenant-lock.
+
+Это одна последовательная promise chain, без нового background loop/таймеров/
+параллельных scans. Stop проверяется до новой организации и перед обоими claims;
+дожидается in-flight работы. Ошибка claim фиксируется только безопасным
+NOTIFICATION_WORKER_FAILED и не прерывает планирование остальных tenants.
+Ошибка tenant по-прежнему отклоняет scan после обхода. Leases/fencing, persisted
+availableAt/attempts, recipients, SMTP/Expo settings и dedup не изменены.
+
+Четыре real-DB regressions: scan-delivery.test.js. Два ready inbox/EMAIL доходят
+до завершения последней организации, future RETRY остаётся прежним; независимый
+client получает Organization FOR UPDATE NOWAIT во время inbox transaction;
+остановка не начинает следующий tenant/channel;150 пустых tenants не вызывают
+poll для каждого. Реальный CHECK fault claim UPDATE не выдаёт ложный receipt и
+не останавливает tenant producer. ADR-049, audit/REMEDIATION_14.md.
+
+Медленный первый tenant, page read, один большой fanout или SMTP по-прежнему
+задерживают следующую границу. Доставка увеличивает длительность всего scan и
+добавляет idle poll SQL; это измеренное улучшение времени первого результата при
+многих tenants, не отдельный SLA или полная независимость scheduler/delivery.

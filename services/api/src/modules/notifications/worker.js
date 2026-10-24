@@ -69,24 +69,35 @@ export async function runOnce(prisma) {
 export function startNotificationWorker(prisma, logger) {
  let stopped = false, timer, pending;
  let nextScan = 0;
+ const workerFailed = () => {
+  logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed');
+  return false;
+ };
+ const drain = async () => {
+  if (stopped) return false;
+  const inboxProgress = await runOnce(prisma);
+  // Finish the claim already in flight, but never acquire another after stop.
+  if (stopped) return false;
+  const channelProgress = await runDeliveryOnce(prisma);
+  return inboxProgress || channelProgress;
+ };
  const tick = () => {
   pending = (async () => {
    if (Date.now() >= nextScan) {
     nextScan = Date.now() + 60000;
-    try { await enqueueScheduledNotifications(prisma, new Date(), { shouldStop: () => stopped }); }
+    let nextDelivery = 0;
+    const betweenTenants = async () => {
+     if (Date.now() < nextDelivery) return;
+     // A queue fault must not abort scheduling healthy later tenants.
+     const progress = await drain().catch(workerFailed);
+     nextDelivery = Date.now() + (progress ? 0 : 250);
+    };
+    try { await enqueueScheduledNotifications(prisma, new Date(), { shouldStop: () => stopped, betweenTenants }); }
     catch { logger.error({ code: 'NOTIFICATION_SCAN_FAILED' }, 'Notification scan failed'); }
    }
-   if (stopped) return false;
-   const inboxProgress = await runOnce(prisma);
-   // Finish the claim already in flight, but never acquire another after stop.
-   if (stopped) return false;
-   const channelProgress = await runDeliveryOnce(prisma);
-   return inboxProgress || channelProgress;
-  })().catch(() => {
-   logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed');
-   return false;
-  }).then(progress => {
-   // One inbox + channel per turn, yielding to the event loop between turns.
+   return drain();
+  })().catch(workerFailed).then(progress => {
+   // Each drain handles one inbox + channel; scans also drain between tenants.
    // Only idle/error cycles wait; persisted availableAt still governs retries.
    if (!stopped) { timer = setTimeout(tick, progress ? 0 : 250); timer.unref(); }
   });

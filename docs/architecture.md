@@ -151,8 +151,10 @@ active recipients. Rechecks status/deadline to skip stale selections; all pages
 remain in the same tenant transaction/lock (ADR-047).
 Organization traversal uses ordered id-only pages100; failed tenants roll back
 independently while later tenants still run. The first error is rethrown after
-traversal, and worker shutdown checks before the next tenant (ADR-048). A full
-scan still precedes delivery turns; per-page bounds are not a scan latency SLA.
+traversal, and worker shutdown checks before the next tenant (ADR-048). The worker
+drains inbox/channel work between settled tenant transactions, throttling idle/
+error attempts250ms (ADR-049). No overlapping loops or delivery under tenant
+locks; one slow tenant/SMTP can still delay the next drain, without a latency SLA.
 
 08-02 adds NotificationDelivery intents atomically with inbox receipt. Channel
 worker sends through loopback Mailpit outside transactions, then fenced completion;

@@ -639,3 +639,28 @@ ten extra page queries; total per-tenant DB work remains. Newly inserted IDs bef
 the cursor wait for the next scan. A long lock/large tenant still delays the full
 scan and inbox turn; this is not a latency/heap bound or production capacity claim.
 Rollback/retry, stop races, measurements: audit/REMEDIATION_13.md.
+
+## ADR-049 — interleave bounded delivery outside tenant transactions
+
+Waiting for the entire scheduled traversal delayed an existing100-event backlog
+behind1000 empty tenants: first committed receipt2566.77ms. A real last-tenant
+barrier also kept ready inbox/loopback email at0 until the scan finished.
+Use an internal betweenTenants hook after each completed/rolled-back tenant
+transaction. Worker drains at most one inbox and one channel per hook, immediately
+eligible at the next boundary after progress and throttled250ms after idle/error.
+Final adaptive queue draining remains. Delivery errors log the fixed safe code
+and do not abort tenant scheduling; tenant errors retain honest scan rejection.
+
+Keep one sequential promise chain and existing stop checks, leases, transaction
+boundaries and channel adapters. No external I/O under the Organization lock;
+an independent NOWAIT lock test proves it during an interleaved inbox transaction.
+Queue claim/receipt/backoff SQL and public HTTP/Socket schemas stay unchanged.
+
+A second concurrent scheduling loop would require additional startup/shutdown and
+connection arbitration. Per-tenant unconditional idle polling adds avoidable SQL.
+Both were rejected for this defect. The new hook is internal, not an HTTP option
+or persisted runner state. Direct full-scan callers without a hook keep their
+existing semantics. At1000 tenants first receipt42.62ms; whole scan lasts longer
+because it includes delivery work. One long tenant/page read/SMTP still blocks
+the next boundary. This is not independent scheduling or a production latency SLA.
+Evidence and actual gates: audit/REMEDIATION_14.md.

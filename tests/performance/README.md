@@ -177,3 +177,28 @@ Real Prisma query results count pages/max IDs/unique visited tenants; query even
 count SQL. Read-only EXPLAIN ANALYZE covers Organization selection, never inserts.
 Raw fixture URLs/plans stay ignored. This bounds each returned organization page,
 not total DB work, heap or latency; no production capacity claim.
+
+## Delivery during scheduled traversal
+
+`scan-delivery.js` measures100 already committed inbox events behind1/100/1000
+otherwise empty organizations. Before/after use the same schemas/tenants, adding
+a fresh synthetic100-event backlog for each phase; no events/receipts are reset.
+SMTP/push settings are disabled for this inbox workload. Observer polls persisted
+receipts through a separate real Prisma client every5ms; first/last timings include
+that observation delay. Last-tenant read marks scan traversal, not transaction
+completion; query counts include worker SQL and exclude observer/setup queries.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scan-delivery.js \
+  .codex-progress/tmp/scan-delivery-benchmark before
+# Change implementation, then reuse the original fixture.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scan-delivery.js \
+  .codex-progress/tmp/scan-delivery-benchmark after
+```
+
+Optional fourth argument selects a preserved worker module inside the repo; phase
+labels never check out revisions. REMEDIATION_14 baseline840a72e uses preserved
+worker/scheduled sources with relative imports resolved to unchanged dependencies.
+Each phase verifies100 unique committed receipts, one attempt, all tenants visited
+and no worker error. Raw fixture URLs stay ignored. This workload measures inbox
+latency during traversal, not native/external channel delivery or production SLA.

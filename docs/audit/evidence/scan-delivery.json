@@ -1,0 +1,117 @@
+{
+  "date": "2026-10-24",
+  "baseline": "840a72e074c734803d0023f30e9568ce99947f60",
+  "scope": "Sequential delivery between settled tenant transactions; acceptance IP bucket isolation",
+  "before": [
+    {
+      "tenants": 1,
+      "backlog": 100,
+      "firstReceiptMs": 38.91,
+      "lastReceiptMs": 1326.86,
+      "lastTenantReadMs": 10.58,
+      "workerQueries": 1806,
+      "receipts": 100
+    },
+    {
+      "tenants": 100,
+      "backlog": 100,
+      "firstReceiptMs": 301.5,
+      "lastReceiptMs": 1638.94,
+      "lastTenantReadMs": 281.19,
+      "workerQueries": 2302,
+      "receipts": 100
+    },
+    {
+      "tenants": 1000,
+      "backlog": 100,
+      "firstReceiptMs": 2566.77,
+      "lastReceiptMs": 3623.41,
+      "lastTenantReadMs": 2541.95,
+      "workerQueries": 6811,
+      "receipts": 100
+    }
+  ],
+  "after": [
+    {
+      "tenants": 1,
+      "backlog": 100,
+      "firstReceiptMs": 41.58,
+      "lastReceiptMs": 1227.67,
+      "lastTenantReadMs": 9.79,
+      "workerQueries": 1806,
+      "receipts": 100
+    },
+    {
+      "tenants": 100,
+      "backlog": 100,
+      "firstReceiptMs": 33.19,
+      "lastReceiptMs": 1133.32,
+      "lastTenantReadMs": 1123.26,
+      "workerQueries": 2305,
+      "receipts": 100
+    },
+    {
+      "tenants": 1000,
+      "backlog": 100,
+      "firstReceiptMs": 42.62,
+      "lastReceiptMs": 1206.25,
+      "lastTenantReadMs": 3113.68,
+      "workerQueries": 6865,
+      "receipts": 100
+    }
+  ],
+  "notification_regression_before": {
+    "passed": 0,
+    "failed": 4
+  },
+  "notification_focused_after": {
+    "passed": 62,
+    "failed": 0
+  },
+  "isolation_regression_before": {
+    "passed": 16,
+    "failed": 1
+  },
+  "isolation_focused_after": {
+    "passed": 21,
+    "failed": 0
+  },
+  "final_tests": {
+    "numPassedTests": 458,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "retained_failed_runs": [
+    {
+      "phase": "after",
+      "passed": 142,
+      "failed": 64,
+      "pending": 251,
+      "reason": "PostgreSQL process SIGSEGV during migration DDL; automatic recovery observed; root cause unresolved"
+    },
+    {
+      "phase": "final-checked",
+      "passed": 456,
+      "failed": 1,
+      "pending": 0,
+      "reason": "Acceptance shared IP bucket; fixed with isolated schema, limiter preserved"
+    }
+  ],
+  "limits": [
+    "A single slow tenant/page read/SMTP still delays next drain",
+    "Whole scan takes longer and includes extra idle probes; no SQL reduction claim",
+    "Timings include observer polling and local load, not a production SLA",
+    "One observed PostgreSQL SIGSEGV has not been independently root-caused"
+  ],
+  "automation_tests": {
+    "passed": 208,
+    "exit": 0
+  },
+  "postgres_incident": {
+    "version": "17.11",
+    "architecture": "arm64",
+    "signal": 11,
+    "root_cause_established": false,
+    "automatic_recovery_observed": true
+  }
+}

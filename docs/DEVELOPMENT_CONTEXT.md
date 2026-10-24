@@ -157,8 +157,10 @@ DEADLINE reads id/expectedAt in keyset pages100 and bulk-enqueues with live
 status/deadline/recipient checks, preserving JS ISO keys (ADR-047). Per-pair
 upserts/full repair objects are gone. Tenant traversal uses id-only keyset pages100,
 continues after per-tenant rollback and rethrows the first error; stop checks before
-the next tenant (ADR-048). Full scan still precedes delivery; large fanout/locked
-tenants have no general timeout guarantee. See audit/REMEDIATION_13.md.
+the next tenant (ADR-048). Worker drains one inbox/channel pair between settled
+tenant transactions, throttling idle/error attempts250ms (ADR-049). No parallel
+scan/delivery loops; a single slow tenant or SMTP still delays the next drain.
+See audit/REMEDIATION_14.md; no general latency guarantee.
 Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
 202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
 Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner
