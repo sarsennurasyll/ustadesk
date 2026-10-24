@@ -1,0 +1,189 @@
+{
+  "baselineCommit": "b66d8effa5ceeef24ed86df7b76842452f123e89",
+  "before": [
+    {
+      "items": 0,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 14.55,
+      "observedLockMs": 8.38,
+      "queries": 7,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "items": 0,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 4.14,
+      "observedLockMs": 2.66,
+      "queries": 7,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "items": 100,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 492.59,
+      "observedLockMs": 488.92,
+      "queries": 607,
+      "returnedInventoryRows": 100,
+      "errorCode": null,
+      "events": 200
+    },
+    {
+      "items": 100,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 488.75,
+      "observedLockMs": 485.76,
+      "queries": 607,
+      "returnedInventoryRows": 100,
+      "errorCode": null,
+      "events": 200
+    },
+    {
+      "items": 1000,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 5011.72,
+      "observedLockMs": 5005.03,
+      "queries": 5494,
+      "returnedInventoryRows": 1000,
+      "errorCode": "P2028",
+      "events": 0
+    },
+    {
+      "items": 1000,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 5007.24,
+      "observedLockMs": 5000.81,
+      "queries": 4847,
+      "returnedInventoryRows": 1000,
+      "errorCode": "P2028",
+      "events": 0
+    },
+    {
+      "items": 3000,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 5009.24,
+      "observedLockMs": 5000.82,
+      "queries": 4932,
+      "returnedInventoryRows": 3000,
+      "errorCode": "P2028",
+      "events": 0
+    },
+    {
+      "items": 3000,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 5006.25,
+      "observedLockMs": 5000.47,
+      "queries": 4887,
+      "returnedInventoryRows": 3000,
+      "errorCode": "P2028",
+      "events": 0
+    }
+  ],
+  "after": [
+    {
+      "items": 0,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 53.37,
+      "observedLockMs": 27.52,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "items": 0,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 4.05,
+      "observedLockMs": 2.42,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "items": 100,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 26.88,
+      "observedLockMs": 19.45,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 200
+    },
+    {
+      "items": 100,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 8.04,
+      "observedLockMs": 6.53,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 200
+    },
+    {
+      "items": 1000,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 138.06,
+      "observedLockMs": 125.57,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 2000
+    },
+    {
+      "items": 1000,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 23.5,
+      "observedLockMs": 21.96,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 2000
+    },
+    {
+      "items": 3000,
+      "recipients": 2,
+      "repeat": false,
+      "elapsedMs": 330.34,
+      "observedLockMs": 316.68,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 6000
+    },
+    {
+      "items": 3000,
+      "recipients": 2,
+      "repeat": true,
+      "elapsedMs": 58.7,
+      "observedLockMs": 56.62,
+      "queries": 6,
+      "returnedInventoryRows": 0,
+      "errorCode": null,
+      "events": 6000
+    }
+  ],
+  "limits": [
+    "Synthetic same inventory and recipients, next UTC day for equivalent new events",
+    "Client-observed lock interval, not server-only timing",
+    "No deadline backlog or production capacity claim",
+    "Before P2028 cases rolled back the whole tenant enqueue"
+  ]
+}

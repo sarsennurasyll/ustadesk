@@ -143,6 +143,9 @@ lease/retry/dedup boundaries; external transports are not implemented in 08-01.
 The worker yields between active inbox/channel turns and waits 250ms only on
 idle/error cycles. Stop checkpoints finish in-flight work without a new claim;
 lease/backoff and domain transactions are unchanged (docs/notifications.md).
+Scheduled LOW_STOCK uses scheduled-stock.js INSERT SELECT under the existing
+Organization lock instead of Node fanout; same recipient/daily dedup/default
+outbox fields, no schema change. Deadline producer remains unchanged. ADR-046.
 
 08-02 adds NotificationDelivery intents atomically with inbox receipt. Channel
 worker sends through loopback Mailpit outside transactions, then fenced completion;

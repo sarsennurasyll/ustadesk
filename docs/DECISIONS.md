@@ -569,3 +569,25 @@ remain per process; batches and slow queries add latency, so this is not an
 instant-revocation SLA or production/multi-instance capacity certification.
 Existing indexes serve the measured read plans; no speculative migration.
 Evidence, behavioral/security races and limitations: audit/REMEDIATION_09.md.
+
+## ADR-046 — set-based low-stock enqueue under the tenant lock
+
+POT-002 stock scan reproduced N+1 work: 100 items/two administrators generated607
+SQL queries; 1000/3000 items exceeded the default5s transaction limit (P2028),
+rolling back all tenant notifications while holding the Organization lock.
+Keep that lock and transaction, replace only LOW_STOCK fanout with parameterized
+INSERT SELECT. Filter quantity-reservedQuantity <= minimumQuantity and active
+OWNER/ADMINISTRATOR in SQL, explicitly join tenant-scoped items/members. Preserve
+the existing JS UTC-day key, unique tenant/recipient/dedup conflict target and
+DO NOTHING semantics. Database UUID/default fields produce new pending events;
+duplicates never replace existing IDs, state, attempts or leases.
+
+Removing the shared stock-writer lock would change consistency; extending the
+timeout would keep the contention/N+1 cause. Neither was chosen. No migration,
+new dependency, HTTP contract or external delivery. The helper requires the
+caller's held Organization lock. Real stock-service races in both directions,
+rollback, tenant/RBAC/daily dedup and query budget protect this requirement.
+Existing indexes serve the measured SELECT plan. Bulk output/database work still
+grows with fanout; tenant and deadline scans remain unchanged. This is a measured
+stock-path fix, not a general bounded scheduler or production SLA. Evidence:
+audit/REMEDIATION_11.md.

@@ -102,3 +102,25 @@ Mobile «Ещё» показывает history/settings, локализован�
 pagination, offline/error/empty и форму номера, открывающую только подготовленный
 WhatsApp текст по явному действию пользователя. Отправку подтверждает сам пользователь
 в WhatsApp. Темы сохранены. Socket/reconnect resync относится к 08-03.
+
+## Планировщик и низкий остаток
+
+Минутный scan в scheduled.js создаёт DEADLINE для незавершённых заказов с expectedAt
+не позднее следующих24 часов (dedup на значение deadline) и LOW_STOCK один раз на
+UTC день для active OWNER/ADMINISTRATOR. Stock predicate: quantity-reservedQuantity
+<=minimumQuantity, включая равенство/нулевой остаток. Recipient и item обязаны
+принадлежать той же организации. Notification state/delivery и REST contract прежние.
+
+LOW_STOCK теперь создаётся одним parameterized INSERT SELECT на tenant в прежней
+transaction после захвата Organization lock, общего со stock writers. Inventory
+и member arrays не загружаются в Node; per-pair upserts удалены. Уникальный ключ
+organizationId/recipientId/dedupKey и ON CONFLICT DO NOTHING сохраняют исходные
+event IDs, attempts, leases и receipts при повторном/параллельном scan. Новые UUID
+выдаёт pg_catalog.gen_random_uuid(), остальные pending/default timestamps — БД.
+История не переписывается, сбой statement откатывает прежнюю tenant transaction.
+
+ADR-046, audit/REMEDIATION_11.md и scheduled-stock.test.js описывают actual SQL
+budget, UTC/role/tenant tests и обе последовательности гонки с реальным stock
+movement/ledger. Сокращён срок удержания lock в измеренном workload; lock не снят.
+SQL output всё ещё растёт как qualifying items × recipients. Список tenants и
+DEADLINE scan пока остаются прежними; большой fanout не получил бесконечный timeout.

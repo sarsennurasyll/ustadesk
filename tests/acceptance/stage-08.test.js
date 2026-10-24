@@ -5,6 +5,8 @@ import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { createFormControl } from 'react-hook-form';
 import { beforeAll, afterAll, it, expect } from 'vitest';
 import { repairHarness } from '../integration/repair-workplace.js';
+import { isolatedTestUrl } from '../integration/test-schema-url.js';
+import { prepareTestSchema } from '../integration/prepare-test-schema.js';
 import { enqueueScheduledNotifications } from '../../services/api/src/modules/notifications/scheduled.js';
 import { enqueueRepairEvent } from '../../services/api/src/modules/notifications/outbox.js';
 import { runOnce, claimNext, deliverClaim, MAX_ATTEMPTS } from '../../services/api/src/modules/notifications/worker.js';
@@ -18,7 +20,13 @@ const now = new Date('2030-01-01T12:00:00Z');
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(fn) { for (let i = 0; i < 100; i++) { if (fn()) return; await pause(20); } throw new Error('Condition timed out'); }
 beforeAll(async () => {
- h = await repairHarness(); server = h.app.listen(0, '127.0.0.1'); await once(server, 'listening');
+ // This suite scans every tenant and drains every due job in its schema.
+ // Match portalHarness isolation rather than consuming parallel suites' events.
+ const previous = process.env.TEST_DATABASE_URL, database = isolatedTestUrl(previous);
+ await prepareTestSchema(database);
+ process.env.TEST_DATABASE_URL = database;
+ try { h = await repairHarness(); } finally { process.env.TEST_DATABASE_URL = previous; }
+ server = h.app.listen(0, '127.0.0.1'); await once(server, 'listening');
  stop = attachSynchronization(server, { prisma: h.prisma, secret: process.env.JWT_ACCESS_SECRET, pollMs: 30 });
  url = `http://127.0.0.1:${server.address().port}`;
 });

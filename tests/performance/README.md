@@ -105,3 +105,29 @@ while drain time waits for committed receipts; neither is external-delivery SLA.
 SQL counts exclude independent observer queries. Claim EXPLAIN is plan-only,
 because ANALYZE would execute the locking SELECT. Runtime/private fixture values
 remain ignored. REMEDIATION_10 compares baseline 8b7e58e with adaptive scheduling.
+
+## Scheduled low-stock enqueue
+
+`scheduled-stock.js` measures 0/100/1000/3000 qualifying items and two active
+administrators, in isolated schemas with real PostgreSQL. A repeated scan tests
+daily dedup. Both phases reuse inventory/recipients; after uses the next UTC day
+so equivalent events can be appended without resetting/deleting outbox history.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-stock.js \
+  .codex-progress/tmp/scheduled-benchmark before
+# Change implementation, then reuse the fixture for the second phase.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-stock.js \
+  .codex-progress/tmp/scheduled-benchmark after
+```
+
+Optional fourth argument selects a preserved baseline module inside the repo;
+phase never checks out a Git revision. Counts include producer SQL/transaction
+statements, exclude independent verification queries. Client-side query observers
+measure the interval from lock SELECT completion to COMMIT/ROLLBACK; these are
+approximate observed lock intervals, not server-only measurements. Timeout errors
+and rollback are recorded honestly. Read-only EXPLAIN ANALYZE executes only the
+candidate SELECT, never INSERT, against the dedicated synthetic DB. Inventory
+object counts reflect actual Prisma results, not a mocked return or wire-byte
+estimate. Full raw plans/errors/fixture URLs stay ignored; only numerical summaries
+are public. REMEDIATION_11 baseline: b66d8ef.

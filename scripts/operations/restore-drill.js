@@ -23,7 +23,11 @@ export function drillSource(value) {
  return url;
 }
 function pg(command, url, args) {
- const result = spawnSync(command, args, { env: { ...process.env, PGHOST: url.hostname, PGPORT: url.port || '5432', PGUSER: decodeURIComponent(url.username), PGPASSWORD: decodeURIComponent(url.password), PGDATABASE: url.pathname.slice(1) }, encoding: 'utf8', timeout: 120000 });
+ // Many retained test schemas make pg_dump's catalog query large enough to use
+ // parallel hash workers and exceed Docker's small /dev/shm. Scope serial query
+ // planning to these local drill connections; do not change server settings.
+ const drillPgOptions = [process.env.PGOPTIONS, '-c max_parallel_workers_per_gather=0'].filter(Boolean).join(' ');
+ const result = spawnSync(command, args, { env: { ...process.env, PGOPTIONS: drillPgOptions, PGHOST: url.hostname, PGPORT: url.port || '5432', PGUSER: decodeURIComponent(url.username), PGPASSWORD: decodeURIComponent(url.password), PGDATABASE: url.pathname.slice(1) }, encoding: 'utf8', timeout: 120000 });
  if (result.error || result.status !== 0) throw new Error(`${command} failed; no fallback or destructive retry`);
 }
 // New database only; never restores over dev/test, never cleans source or target.

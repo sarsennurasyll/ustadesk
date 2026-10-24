@@ -54,6 +54,15 @@ device/repair через настоящий API. `scripts/operations/restore-dri
 Это проверка PostgreSQL schema/data, не восстановление S3: PDF/фото bytes требуют
 отдельной согласованной копии private object store и сверки SHA-256.
 
+Локальный drill передаёт pg_dump/pg_restore session-only PGOPTIONS
+`-c max_parallel_workers_per_gather=0`. Большое число сохранённых test schemas
+может заставить catalog query использовать parallel hash и исчерпать Docker
+/dev/shm64MiB. Serial planning избегает этого требования для drill connections;
+глобальные PostgreSQL/Docker настройки и полнота dump/restore не меняются.
+Ошибки по-прежнему останавливают проверку; fallback, clean или удаление schemas
+не выполняются. Реальные restore/FK/auth assertions и сохранность исходной
+server setting проверяет task-09-04; диагностика: audit/REMEDIATION_11.md.
+
 ## Наблюдение, остановка, восстановление
 
 `/health` проверяет DB, но не готовность S3/SMTP. Проверять ошибки API, возраст

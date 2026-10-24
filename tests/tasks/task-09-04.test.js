@@ -2,9 +2,10 @@ import { beforeAll, afterAll, it, expect } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import { repairHarness } from '../integration/repair-workplace.js';
 import { drillSource, postgresTools, restoreDrill } from '../../scripts/operations/restore-drill.js';
-let h, restored, order;
+let h, restored, order, parallelWorkers;
 beforeAll(async () => {
  h = await repairHarness(); order = (await h.create()).body.data;
+ parallelWorkers = (await h.prisma.$queryRaw`SELECT current_setting('max_parallel_workers_per_gather') AS value`)[0].value;
  const result = await restoreDrill(process.env.TEST_DATABASE_URL);
  restored = new PrismaClient({ datasources: { db: { url: result.url } } });
 }, 120000);
@@ -13,6 +14,7 @@ it('restores real repair records and tenant relationships into a distinct databa
  expect((await restored.$queryRaw`SELECT current_database() AS name`)[0].name).toMatch(/^ustadesk_restore_/);
  expect((await restored.repairOrder.findUniqueOrThrow({ where: { id: order.id } })).customerId).toBe(h.customer.id);
  expect((await restored.customer.findUniqueOrThrow({ where: { id: h.customer.id } })).organizationId).toBe(h.actor.organization.id);
+ expect((await h.prisma.$queryRaw`SELECT current_setting('max_parallel_workers_per_gather') AS value`)[0].value).toBe(parallelWorkers);
 });
 it('restores foreign keys and unique constraints', async () => {
  await expect(restored.device.create({ data: { organizationId: h.foreign.organization.id, customerId: h.customer.id, type: 'Phone', manufacturer: 'Synthetic', model: 'Invalid cross tenant' } })).rejects.toMatchObject({ code: 'P2003' });

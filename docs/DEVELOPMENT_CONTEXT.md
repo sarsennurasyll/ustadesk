@@ -151,8 +151,10 @@ Notifications: modules/notifications — recipient transactional outbox from rep
 assignment/status and approval decisions; local inbox worker starts with API,
 30s fenced lease/5 attempts, atomic receipt/history, own-member tenant REST.
 Worker yields between active inbox/channel cycles, idle/error wait250ms; stop
-finishes in-flight work and checks before new claims. Scheduled scan remains
-minute-based; its tenant-lock/large-backlog capacity is a separate open limit.
+finishes in-flight work and checks before new claims. Minute scheduled scan keeps
+the Organization lock; LOW_STOCK uses parameterized INSERT SELECT (ADR-046),
+not item/recipient arrays and per-pair upserts. Deadline/tenant traversal and very
+large fanout still need separate capacity checks; no general timeout guarantee.
 Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
 202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
 Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner
@@ -170,5 +172,7 @@ Mobile repair search debounce 350ms/list staleTime 15s; mutation/reconnect inval
 
 Локальная эксплуатация: docs/OPERATIONS.md, PILOT_CHECKLIST.md; restore-drill.js
 восстанавливает только синтетическую isolated test schema в новую localhost DB,
-не очищает исходные данные. CI lint/tests/build без deploy; S3 recovery/device
+не очищает исходные данные. Dump/restore connections use session-only parallel
+query0 to avoid catalog-query /dev/shm exhaustion; server settings stay unchanged.
+CI lint/tests/build без deploy; S3 recovery/device
 и production остаются отдельными ручными проверками.
