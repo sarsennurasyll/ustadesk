@@ -516,3 +516,30 @@ queries may still scan/filter broader histories in PostgreSQL. Node transfer is
 bounded by page size, not all DB work or deep-offset pagination. An extra raw
 aggregate has small overhead for an item with no history; measured history-heavy
 reads improve substantially. Evidence/limitations: audit/REMEDIATION_08.md.
+
+## ADR-044 — Explicit authorship attestation without rewriting runner receipts
+
+An identity-only Git rewrite changes commit IDs, while completed task journals bind
+original verified snapshots, transaction IDs and SHA receipts. Replacing those JSON
+values would destroy provenance. Keep all original records byte-identical and add
+a separate protected attestation: complete bijective old/new history map, exact raw
+commit comparison (only approved identity and mapped parents may change), original
+bundle and hashes of original state/gate evidence. Other developers remain intact.
+
+Maintenance is local, lock-protected and never publishes or rewrites existing refs.
+Explicit activation requires both local and actual remote branch tips to descend
+the corrected anchor, with no mixed original ancestry. Preserve old objects in a
+new archival ref; install immutable package before the atomic active pointer. Each
+runner preflight/completion/push checks the active mode and evidence. Resolve only
+bound old receipts in memory, retaining the ordinary remote ancestry requirement,
+model sandbox, all mandatory gates and secret/history scans. Without activation
+the original path is unchanged. Rollback mode requires both histories restored;
+archive/package are retained and transitions are idempotent across interruptions.
+
+Silent SHA substitution, regenerated success receipts and automatic force push were
+rejected. This supports one explicitly reviewed rewrite, not chained migrations or
+pending publications. It trusts protected local maintenance metadata like existing
+runner controls; SHA-256 integrity is not a digital signature. Actual publication,
+safe working-copy handover and GitHub Actions validation remain separate operations
+requiring owner authorization. The prepared original-tree clone does not include
+new maintenance code until that code is carried forward in the agreed handover.

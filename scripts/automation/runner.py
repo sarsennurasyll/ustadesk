@@ -390,6 +390,10 @@ class Pipeline:
         files += [str(p.relative_to(self.root)) for p in (self.root / '.codex-progress/tasks').glob('*.json')]
         files += [str(p.relative_to(self.root)) for p in (self.root / '.codex-progress/migration-backup').rglob('*.json')]
         files += [str(p.relative_to(self.root)) for p in (self.root / '.codex-progress/github').glob('*.json')]
+        migration = self.root / '.codex-progress/github/history-migrations'
+        if migration.is_symlink():
+            raise RuntimeError('Unsafe authorship migration path')
+        files += [str(p.relative_to(self.root)) for p in migration.rglob('*') if p.is_file() or p.is_symlink()]
         files += [str(p.relative_to(self.root)) for p in (self.root / '.agents/skills').rglob('*') if p.is_file()]
         hashes = {}
         for f in sorted(files):

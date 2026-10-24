@@ -265,7 +265,33 @@ class GitHubSync:
                 code,_=self.run(['git','merge-base','--is-ancestor',tip,head],ok=(0,1),record=False)
                 if code:
                     raise SyncError('Remote branch ahead/diverged; reconcile manually before development')
+        self.validate_authorship_migration()
         return {'repository': REPOSITORY, 'branch': BRANCH, 'authenticated': True}
+
+    def validate_authorship_migration(self, tip=None):
+        from authorship_migration import load_active, MigrationError
+        try:
+            active = load_active(self)
+            if active:
+                tip = tip or self.remote_tip()
+                if tip:
+                    code, _ = self.run(['git', 'cat-file', '-e', tip+'^{commit}'], ok=(0, 128), record=False)
+                    if code:
+                        self.git('fetch', '--no-tags', 'origin', REF, timeout=60)
+                active[0].check_heads(active[1], tip)
+            return active
+        except (MigrationError, OSError, ValueError, KeyError, TypeError) as exc:
+            raise SyncError('Authorship attestation invalid: ' + str(exc)) from exc
+
+    def resolve_completed_commit(self, identifier, receipt, tip=None):
+        active = self.validate_authorship_migration(tip)
+        if active:
+            from authorship_migration import MigrationError
+            try:
+                return active[0].resolve(identifier, receipt, active[1])
+            except MigrationError as exc:
+                raise SyncError(str(exc)) from exc
+        return receipt.get('commit')
 
     def paths(self):
         data = self.git('ls-files','--cached','--others','--exclude-standard','-z',record=False)
@@ -582,6 +608,7 @@ class GitHubSync:
                 if self.head() != sha:
                     raise SyncError('HEAD differs from pending commit')
                 tip = self.remote_tip()
+                self.validate_authorship_migration(tip)
                 if tip and tip != sha:
                     self.git('fetch','--no-tags','origin',REF,timeout=60)
                     code,_ = self.run(['git','merge-base','--is-ancestor',tip,sha],ok=(0,1),record=False)
@@ -655,6 +682,7 @@ class GitHubSync:
         tip=self.remote_tip()
         if not tip:
             raise SyncError('Development branch is missing on GitHub')
+        sha = self.resolve_completed_commit(stage['id'], receipt, tip)
         if tip != sha:
             self.git('fetch','--no-tags','origin',REF,timeout=60)
             code,_=self.run(['git','merge-base','--is-ancestor',sha,tip],ok=(0,1),record=False)

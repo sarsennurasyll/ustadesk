@@ -297,6 +297,76 @@ python3 -B -m unittest discover -s scripts/automation -p 'test_*.py' -v
 установленной версии. Небезопасные режимы не используются.
 
 
+## Локальная подготовка миграции Git-авторства
+
+Обычный runner не переписывает историю. Отдельная maintenance-команда
+`scripts/automation/authorship_migration.py` готовит проверенный пакет совместимости
+старых receipts с историей, где исправлены только author/committer. Она не делает
+commit, push, force push, merge или переключение рабочей ветки. Выполнять её нужно
+при остановленном runner; используется тот же advisory lock без очистки его файла.
+
+Локальные `user.name` / `user.email` задают будущую identity; migration не меняет
+Git-конфигурацию. Для UstaDesk владелец подтвердил `NURASSYL SARSEN` и
+`sarsennurasyll@gmail.com`. Глобальную конфигурацию менять не требуется.
+
+Подготовка из корня проекта, **без активации и без публикации**:
+
+```bash
+python3 -B scripts/automation/authorship_migration.py prepare \
+  --candidate "$PWD/.codex-progress/tmp/git-authorship-20261024/prepared" \
+  --output "$PWD/.codex-progress/tmp/git-authorship-20261024/runner-package" \
+  --old-name noname --old-email noname@gmail.com \
+  --new-name 'NURASSYL SARSEN' --new-email sarsennurasyll@gmail.com
+python3 -B scripts/automation/authorship_migration.py status
+```
+
+Candidate должен быть отдельным чистым клоном внутри репозитория на разрешённой
+ветке. У всех задач должны быть завершённые состояния и подтверждённые транзакции;
+pending/running/blocked не мигрируются. Повторный `prepare` идемпотентен только
+при неизменённых исходных HEAD/state/evidence и том же кандидате.
+
+Проверяются реальные raw Git objects: полная взаимно однозначная карта old→new,
+parents, каждый tree, сообщения, даты/часовые пояса и сохранение identity остальных
+разработчиков. Допустима только указанная точная замена имени/email. Пакет содержит
+original.bundle, карту и SHA-256 исходных JSON state/journals/evidence. Исходные
+receipts, verified snapshots и Git transaction journals не редактируются.
+
+После **отдельно разрешённой и выполненной** замены истории на GitHub и безопасного
+перехода локальной ветки на исправленную историю выполняется:
+
+```bash
+python3 -B scripts/automation/authorship_migration.py activate \
+  --package "$PWD/.codex-progress/tmp/git-authorship-20261024/runner-package"
+```
+
+Это не команда публикации: она проверит совпадение разрешённой remote branch,
+локальной/удалённой истории с новым anchor и отсутствие смешения двух историй.
+Исходные objects сохраняются под новым локальным archival ref; существующие refs
+не перемещаются. Проверенный пакет копируется в защищённый
+`.codex-progress/github/history-migrations/packages/<sha256>/`, затем последним
+атомарно записывается active.json. Повтор после прерывания безопасен. Не меняйте
+active.json или журналы вручную и не удаляйте архив/package после активации.
+
+При действующей attestation runner проверяет исходную evidence и разрешает старый
+receipt в новый SHA **только в памяти**, после чего требует принадлежность SHA
+реальной remote history. Код модели, secret/history scans, тесты и публикационные
+проверки остаются обязательными. Изменение связанных файлов/карты, неверный режим
+или история останавливают работу. Без attestation действует прежний механизм.
+Финальная cumulative regression обычного `run` сохраняется.
+
+Откат требует отдельного согласованного возвращения **обеих** веток к исходной
+истории. После этого `rollback --package <тот же путь>` переключит только локальный
+режим attestation на original, сохранив package/archive/receipts. Сам инструмент
+историю не откатывает и публикацию не выполняет. Поддерживается одна миграция;
+повторное переписывание поверх неё требует отдельной проверки, а не замены пакета.
+
+Перед реальной публикацией необходимо также сохранить проверенный maintenance-код:
+подготовленный 39-commit candidate содержит прежний tree, без этих новых файлов.
+Нельзя потерять текущий diff при переключении истории. Этот переход и публикация
+оформляются отдельным согласованным действием; `run` сейчас не является командой
+переписывания авторства. Наличие успешных локальных тестов не подтверждает GitHub
+Actions: CI на GitHub проверяется отдельно после разрешённой публикации.
+
 ## GitHub: подключение и первая авторизация
 
 Разрешённый репозиторий: https://github.com/sarsennurasyll/ustadesk .

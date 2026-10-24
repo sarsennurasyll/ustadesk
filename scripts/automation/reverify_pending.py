@@ -31,7 +31,7 @@ def reverify_pending(pipeline, identifier):
         if pipeline.github.journal(identifier) is not None:
             raise RuntimeError('Existing publication transaction must use its original commit/recovery; journal preserved')
         dependency = task['depends_on'][-1] if task['depends_on'] else None
-        expected_head = state_for(pipeline.root, dependency).get('github', {}).get('commit') if dependency else None
+        expected_head = pipeline.github.resolve_completed_commit(dependency, state_for(pipeline.root, dependency).get('github', {})) if dependency else None
         if pipeline.github.head() != expected_head:
             raise RuntimeError('HEAD differs from the confirmed dependency; refusing a duplicate or unrelated commit')
         original = pipeline.root / state['evidence']

@@ -34,6 +34,7 @@ class ReverifyPendingTests(unittest.TestCase):
         repo = mock.Mock(spec=GitHubSync)
         repo.journal.return_value = None
         repo.head.return_value = 'b' * 40
+        repo.resolve_completed_commit.side_effect = lambda identifier, receipt: receipt.get('commit')
         repo.snapshot.return_value = 'new-snapshot'
         repo.reverify_if_uncommitted.return_value = False
         repo.synchronize.side_effect = AssertionError('Publication forbidden in reverify command')

@@ -1,5 +1,12 @@
 # UstaDesk — краткий контекст продолжения
 
+Runner maintenance: authorship_migration.py prepares an identity-only raw-object
+attestation with original bundle/state/evidence hashes. Explicit activation requires
+both local/remote corrected ancestry; github_sync resolves bound old receipts only
+in memory. Journals/snapshots stay unchanged, registry is protected (ADR-044).
+Preparation does not activate/publish; the protected history-migrations/active.json
+records activation. Further history rewrites require separate owner approval.
+
 Foundation contracts: shared health/error schemas и Axios subpath `@ustadesk/shared/client`;
 mobile API wrapper сохраняет прежние imports/default ENV. ADR-009. Stage-01
 acceptance проверяет реальный client → Express → PostgreSQL и ошибки.
