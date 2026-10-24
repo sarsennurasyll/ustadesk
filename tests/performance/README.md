@@ -131,3 +131,26 @@ candidate SELECT, never INSERT, against the dedicated synthetic DB. Inventory
 object counts reflect actual Prisma results, not a mocked return or wire-byte
 estimate. Full raw plans/errors/fixture URLs stay ignored; only numerical summaries
 are public. REMEDIATION_11 baseline: b66d8ef.
+
+## Scheduled deadline enqueue
+
+`scheduled-deadlines.js` measures0/100/500/1000 due orders with owner/admin/assigned
+technician recipients. Same isolated schemas/orders/recipients in both phases;
+after advances only the synthetic deadline by1ms, preserving immutable history.
+Repeat uses the same deadline and verifies dedup. Transaction failures retain
+previous committed counts, never report partial uncommitted inserts as success.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-deadlines.js \
+  .codex-progress/tmp/deadline-benchmark before
+# Change implementation, then reuse the original fixture.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-deadlines.js \
+  .codex-progress/tmp/deadline-benchmark after
+```
+
+Optional fourth argument selects a preserved module inside the repo; no checkout
+or automatic revision switch. Timings/lock observations use real DB queries;
+repair bytes count JSON of actual findMany/findFirstOrThrow results, not network
+protocol bytes or retained heap. Read-only EXPLAIN ANALYZE covers candidate SELECT
+and a source page, never INSERT. Raw fixture URLs/errors/plans stay ignored.
+REMEDIATION_12 baseline:472d8e0. No production/million-order throughput claim.

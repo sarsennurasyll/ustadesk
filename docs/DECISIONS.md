@@ -591,3 +591,25 @@ Existing indexes serve the measured SELECT plan. Bulk output/database work still
 grows with fanout; tenant and deadline scans remain unchanged. This is a measured
 stock-path fix, not a general bounded scheduler or production SLA. Evidence:
 audit/REMEDIATION_11.md.
+
+## ADR-047 — bounded deadline projections and bulk recipient enqueue
+
+DEADLINE N+1 reproduced P2028 at1000 orders/three recipients, rolling back the
+tenant transaction. At500 it used5506 SQL and materialized full repairs twice.
+Keep the Organization lock and whole-tenant transaction; read id/expectedAt in
+keyset pages100 with fixed now+24h cutoff, bulk INSERT SELECT per page. Preserve
+active tenant OWNER/ADMINISTRATOR or assigned-member recipient policy, existing
+conflict key and DO NOTHING behavior. Scalar JS ISO dedup keys are retained to
+avoid formatting drift for milliseconds, offsets and early years.
+
+SQL rejoins current tenant repair/active membership, requiring the selected
+deadline unchanged and status still open. This avoids stale preselection after
+concurrent maintenance writes; it is statement-snapshot consistency, not a
+continuous row-lock guarantee. All pages roll back together. A transient id
+cursor restarts each minute, not a new durable queue checkpoint.
+
+Raising timeout, dropping the tenant lock, one huge VALUES payload and SQL ISO
+reformatting were rejected. No schema/endpoint/dependency change; domain status/
+assignment/approval producers keep their existing outbox helper. Existing plans
+can scan more DB rows than page output; no general O(pageSize) DB/latency claim.
+Local cases, key parity, rollback and limits: audit/REMEDIATION_12.md.

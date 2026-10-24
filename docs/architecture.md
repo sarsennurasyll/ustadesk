@@ -145,7 +145,10 @@ idle/error cycles. Stop checkpoints finish in-flight work without a new claim;
 lease/backoff and domain transactions are unchanged (docs/notifications.md).
 Scheduled LOW_STOCK uses scheduled-stock.js INSERT SELECT under the existing
 Organization lock instead of Node fanout; same recipient/daily dedup/default
-outbox fields, no schema change. Deadline producer remains unchanged. ADR-046.
+outbox fields, no schema change (ADR-046). scheduled-deadlines.js reads keyset
+pages of100 id/expectedAt, keeps JS ISO keys and bulk joins current tenant repair/
+active recipients. Rechecks status/deadline to skip stale selections; all pages
+remain in the same tenant transaction/lock (ADR-047).
 
 08-02 adds NotificationDelivery intents atomically with inbox receipt. Channel
 worker sends through loopback Mailpit outside transactions, then fenced completion;

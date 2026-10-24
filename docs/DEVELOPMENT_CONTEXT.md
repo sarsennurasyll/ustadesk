@@ -152,9 +152,11 @@ assignment/status and approval decisions; local inbox worker starts with API,
 30s fenced lease/5 attempts, atomic receipt/history, own-member tenant REST.
 Worker yields between active inbox/channel cycles, idle/error wait250ms; stop
 finishes in-flight work and checks before new claims. Minute scheduled scan keeps
-the Organization lock; LOW_STOCK uses parameterized INSERT SELECT (ADR-046),
-not item/recipient arrays and per-pair upserts. Deadline/tenant traversal and very
-large fanout still need separate capacity checks; no general timeout guarantee.
+the Organization lock; LOW_STOCK uses parameterized INSERT SELECT (ADR-046).
+DEADLINE reads id/expectedAt in keyset pages100 and bulk-enqueues with live
+status/deadline/recipient checks, preserving JS ISO keys (ADR-047). Per-pair
+upserts/full repair objects are gone. Tenant traversal and very large fanout
+still need separate capacity checks; no general timeout guarantee.
 Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
 202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
 Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner

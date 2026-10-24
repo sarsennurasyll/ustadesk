@@ -122,5 +122,27 @@ event IDs, attempts, leases и receipts при повторном/паралле
 ADR-046, audit/REMEDIATION_11.md и scheduled-stock.test.js описывают actual SQL
 budget, UTC/role/tenant tests и обе последовательности гонки с реальным stock
 movement/ledger. Сокращён срок удержания lock в измеренном workload; lock не снят.
-SQL output всё ещё растёт как qualifying items × recipients. Список tenants и
-DEADLINE scan пока остаются прежними; большой fanout не получил бесконечный timeout.
+SQL output всё ещё растёт как qualifying items × recipients. Список tenants
+остаётся прежним; большой fanout не получил бесконечный timeout.
+
+## Пакетный DEADLINE scan
+
+scheduled-deadlines.js читает только id/expectedAt страницами100 по id ASC/gt,
+с фиксированным cutoff now+24h. Просроченные заказы входят; null expectedAt и
+DELIVERED/CANCELLED/DECLINED исключаются. Каждая страница даёт один bulk INSERT
+SELECT с tenant-scoped RepairOrder/OrganizationMember: active OWNER/ADMINISTRATOR
+или назначенный member, без дубля, если назначенный уже администратор.
+
+Ключ deadline:id:expectedAt.toISOString() по-прежнему строится в JS, сохраняя
+старые milliseconds/UTC/early-year значения. SQL проверяет, что expectedAt
+по-прежнему равно прочитанному значению и статус остаётся открытым на момент
+INSERT statement snapshot; stale selection пропускается. Повторный scan не
+перезаписывает существующий event/lease/attempt. Новое значение expectedAt даёт
+новый ключ. Это snapshot-проверка, не непрерывная блокировка всех repair rows.
+
+Все страницы остаются в прежней Organization-locked transaction: сбой последней
+откатывает и предыдущие inserts. Progress cursor временный, не durable replay;
+новые/изменённые строки вне пройденного cursor проверяются следующим минутным
+scan. В Node не материализуются полные orders/recipient arrays, но DB работа и
+число output rows всё ещё зависят от fanout. ADR-047, audit/REMEDIATION_12.md,
+scheduled-deadlines.test.js и tests/performance/scheduled-deadlines.js.

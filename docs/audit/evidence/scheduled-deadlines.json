@@ -1,0 +1,206 @@
+{
+  "baselineCommit": "472d8e08476ba5cf4e701818f0a5b6e1830275ec",
+  "before": [
+    {
+      "orders": 0,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 12.37,
+      "observedLockMs": 7.76,
+      "queries": 6,
+      "maxRepairRowsPerResult": 0,
+      "returnedRepairBytes": 2,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "orders": 0,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 3.68,
+      "observedLockMs": 2.1,
+      "queries": 6,
+      "maxRepairRowsPerResult": 0,
+      "returnedRepairBytes": 2,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "orders": 100,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 766.29,
+      "observedLockMs": 763.44,
+      "queries": 1106,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 121501,
+      "errorCode": null,
+      "events": 300
+    },
+    {
+      "orders": 100,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 729.29,
+      "observedLockMs": 727.88,
+      "queries": 1106,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 121501,
+      "errorCode": null,
+      "events": 300
+    },
+    {
+      "orders": 500,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 3724.27,
+      "observedLockMs": 3720.22,
+      "queries": 5506,
+      "maxRepairRowsPerResult": 500,
+      "returnedRepairBytes": 607501,
+      "errorCode": null,
+      "events": 1500
+    },
+    {
+      "orders": 500,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 4842.7,
+      "observedLockMs": 4841.29,
+      "queries": 5506,
+      "maxRepairRowsPerResult": 500,
+      "returnedRepairBytes": 607501,
+      "errorCode": null,
+      "events": 1500
+    },
+    {
+      "orders": 1000,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 5016.5,
+      "observedLockMs": 5000.96,
+      "queries": 4993,
+      "maxRepairRowsPerResult": 1000,
+      "returnedRepairBytes": 883579,
+      "errorCode": "P2028",
+      "events": 0
+    },
+    {
+      "orders": 1000,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 5003.25,
+      "observedLockMs": 5000.34,
+      "queries": 4831,
+      "maxRepairRowsPerResult": 1000,
+      "returnedRepairBytes": 874474,
+      "errorCode": "P2028",
+      "events": 0
+    }
+  ],
+  "after": [
+    {
+      "orders": 0,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 29.49,
+      "observedLockMs": 22.55,
+      "queries": 6,
+      "maxRepairRowsPerResult": 0,
+      "returnedRepairBytes": 2,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "orders": 0,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 5.05,
+      "observedLockMs": 3.18,
+      "queries": 6,
+      "maxRepairRowsPerResult": 0,
+      "returnedRepairBytes": 2,
+      "errorCode": null,
+      "events": 0
+    },
+    {
+      "orders": 100,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 39.92,
+      "observedLockMs": 36.88,
+      "queries": 8,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 8603,
+      "errorCode": null,
+      "events": 300
+    },
+    {
+      "orders": 100,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 13.21,
+      "observedLockMs": 11.61,
+      "queries": 8,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 8603,
+      "errorCode": null,
+      "events": 300
+    },
+    {
+      "orders": 500,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 107.07,
+      "observedLockMs": 102.82,
+      "queries": 16,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 43007,
+      "errorCode": null,
+      "events": 1500
+    },
+    {
+      "orders": 500,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 43.86,
+      "observedLockMs": 41.45,
+      "queries": 16,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 43007,
+      "errorCode": null,
+      "events": 1500
+    },
+    {
+      "orders": 1000,
+      "recipients": 3,
+      "repeat": false,
+      "elapsedMs": 318.8,
+      "observedLockMs": 314.9,
+      "queries": 26,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 86012,
+      "errorCode": null,
+      "events": 3000
+    },
+    {
+      "orders": 1000,
+      "recipients": 3,
+      "repeat": true,
+      "elapsedMs": 100.89,
+      "observedLockMs": 99.26,
+      "queries": 26,
+      "maxRepairRowsPerResult": 100,
+      "returnedRepairBytes": 86012,
+      "errorCode": null,
+      "events": 3000
+    }
+  ],
+  "limits": [
+    "Same synthetic orders/recipients; deadline advanced1ms for equivalent fresh events",
+    "Client-observed lock intervals, not server-only timing",
+    "Returned JSON bytes exclude wire protocol and authentication",
+    "Timeout observations are partial work rolled back atomically",
+    "No production or many-tenant capacity claim"
+  ]
+}
