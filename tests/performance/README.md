@@ -154,3 +154,26 @@ repair bytes count JSON of actual findMany/findFirstOrThrow results, not network
 protocol bytes or retained heap. Read-only EXPLAIN ANALYZE covers candidate SELECT
 and a source page, never INSERT. Raw fixture URLs/errors/plans stay ignored.
 REMEDIATION_12 baseline:472d8e0. No production/million-order throughput claim.
+
+## Scheduled tenant traversal
+
+`scheduled-tenants.js` measures1/100/1000 synthetic organizations, each with an
+active owner and one low-stock item. Both phases reuse the same private schemas/
+tenants/items; after advances the UTC day to exercise equivalent fresh inserts,
+and each repeat checks unchanged dedup counts. No prior events are cleared.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-tenants.js \
+  .codex-progress/tmp/tenant-benchmark before
+# Change implementation, then reuse the original fixture.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-tenants.js \
+  .codex-progress/tmp/tenant-benchmark after
+```
+
+Optional fourth argument selects a preserved module inside the repository; phase
+labels never switch Git revisions. REMEDIATION_13 uses original f93806e source
+with only its two relative helper imports resolved to their unchanged modules.
+Real Prisma query results count pages/max IDs/unique visited tenants; query events
+count SQL. Read-only EXPLAIN ANALYZE covers Organization selection, never inserts.
+Raw fixture URLs/plans stay ignored. This bounds each returned organization page,
+not total DB work, heap or latency; no production capacity claim.

@@ -1,0 +1,148 @@
+{
+  "date": "2026-10-24",
+  "baseline": "f93806e5c6046f838b3b42def8a8ab94630078dc",
+  "scope": "Scheduled organization pagination, tenant failure isolation and shutdown checkpoints; same locks/transactions/keys",
+  "before": [
+    {
+      "tenants": 1,
+      "repeat": false,
+      "elapsedMs": 16.4,
+      "queries": 6,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 1,
+      "events": 1
+    },
+    {
+      "tenants": 1,
+      "repeat": true,
+      "elapsedMs": 3.56,
+      "queries": 6,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 1,
+      "events": 1
+    },
+    {
+      "tenants": 100,
+      "repeat": false,
+      "elapsedMs": 252.33,
+      "queries": 501,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 100,
+      "events": 100
+    },
+    {
+      "tenants": 100,
+      "repeat": true,
+      "elapsedMs": 235.03,
+      "queries": 501,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 100,
+      "events": 100
+    },
+    {
+      "tenants": 1000,
+      "repeat": false,
+      "elapsedMs": 2956.75,
+      "queries": 5001,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 1000,
+      "events": 1000
+    },
+    {
+      "tenants": 1000,
+      "repeat": true,
+      "elapsedMs": 2622.78,
+      "queries": 5001,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 1000,
+      "events": 1000
+    }
+  ],
+  "after": [
+    {
+      "tenants": 1,
+      "repeat": false,
+      "elapsedMs": 20.14,
+      "queries": 6,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 1,
+      "events": 1
+    },
+    {
+      "tenants": 1,
+      "repeat": true,
+      "elapsedMs": 4.04,
+      "queries": 6,
+      "pages": 1,
+      "maxOrganizationRowsPerResult": 1,
+      "events": 1
+    },
+    {
+      "tenants": 100,
+      "repeat": false,
+      "elapsedMs": 270.34,
+      "queries": 502,
+      "pages": 2,
+      "maxOrganizationRowsPerResult": 100,
+      "events": 100
+    },
+    {
+      "tenants": 100,
+      "repeat": true,
+      "elapsedMs": 211.34,
+      "queries": 502,
+      "pages": 2,
+      "maxOrganizationRowsPerResult": 100,
+      "events": 100
+    },
+    {
+      "tenants": 1000,
+      "repeat": false,
+      "elapsedMs": 2883.33,
+      "queries": 5011,
+      "pages": 11,
+      "maxOrganizationRowsPerResult": 100,
+      "events": 1000
+    },
+    {
+      "tenants": 1000,
+      "repeat": true,
+      "elapsedMs": 3073.78,
+      "queries": 5011,
+      "pages": 11,
+      "maxOrganizationRowsPerResult": 100,
+      "events": 1000
+    }
+  ],
+  "regressions": {
+    "baseline": {
+      "passed": 1,
+      "failed": 7
+    },
+    "focused_after": {
+      "passed": 58,
+      "failed": 0
+    }
+  },
+  "tests": {
+    "numPassedTests": 453,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "organization_first_page_plan": {
+    "actual_result_rows": 100,
+    "source_rows": 1000,
+    "strategy": "Sequential Scan + top-N sort",
+    "execution_ms": 0.213
+  },
+  "limits": [
+    "Per-page row bound, not total DB work or heap/latency bound",
+    "Full scan still precedes delivery; lock/large fanout may delay healthy tenants",
+    "Temporary cursor; newly inserted IDs before cursor wait for the next scan",
+    "Local synthetic workload; no native-device or production capacity certification"
+  ],
+  "automation_tests": {
+    "passed": 208,
+    "exit": 0
+  }
+}

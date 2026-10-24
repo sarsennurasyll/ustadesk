@@ -122,8 +122,8 @@ event IDs, attempts, leases и receipts при повторном/паралле
 ADR-046, audit/REMEDIATION_11.md и scheduled-stock.test.js описывают actual SQL
 budget, UTC/role/tenant tests и обе последовательности гонки с реальным stock
 movement/ledger. Сокращён срок удержания lock в измеренном workload; lock не снят.
-SQL output всё ещё растёт как qualifying items × recipients. Список tenants
-остаётся прежним; большой fanout не получил бесконечный timeout.
+SQL output всё ещё растёт как qualifying items × recipients; большой fanout не
+получил бесконечный timeout. Обход организаций описан ниже отдельно.
 
 ## Пакетный DEADLINE scan
 
@@ -146,3 +146,32 @@ INSERT statement snapshot; stale selection пропускается. Повто�
 scan. В Node не материализуются полные orders/recipient arrays, но DB работа и
 число output rows всё ещё зависят от fanout. ADR-047, audit/REMEDIATION_12.md,
 scheduled-deadlines.test.js и tests/performance/scheduled-deadlines.js.
+
+## Обход организаций и частичные ошибки
+
+scheduled.js читает только Organization.id страницами100 по id ASC/gt. Вызов
+фиксирует now/cutoff/UTC день для всего обхода. Cursor живёт только в памяти;
+следующий scan начинает заново, сохраняя существующие dedup keys и receipts.
+Новая организация с id до пройденного cursor попадёт в следующий scan. Это не
+единый snapshot всех tenants и не durable checkpoint.
+
+Ошибка tenant откатывает всю его transaction, включая DEADLINE и LOW_STOCK,
+но не прекращает обход других организаций. После обхода функция выбрасывает
+первую ошибку; массив всех ошибок/tenant IDs не накапливается. Ошибка чтения
+страницы немедленно отклоняет вызов. Worker по-прежнему пишет только фиксированный
+NOTIFICATION_SCAN_FAILED без raw SQL/PII и затем обрабатывает уже доступный inbox.
+Частичный успех не выдаётся за успешный scan; неудачный tenant повторится при
+следующем минутном обходе, успешные события останутся неизменными.
+
+При остановке worker после текущего page read/tenant transaction не начинает
+новый tenant или inbox/channel claim. Уже начатая tenant transaction завершается
+или откатывается обычным способом; затем shutdown дожидается результата.
+ShouldStop — внутренний checkpoint, не HTTP параметр. Прежние locks/transaction
+timeout/RBAC/leases сохранены; новые схемы, endpoints и доставки не добавлены.
+
+ADR-048, audit/REMEDIATION_13.md и scheduled-tenants.test.js покрывают границы
+страниц, реальные SQL faults, rollback/retry и stop races. На1000 synthetic
+организаций max query result уменьшился1000→100 IDs. Полный scan всё ещё делает
+работу для каждого tenant и предшествует inbox/channel turn; долгий lock или
+большой fanout по-прежнему может задержать доставку. Это не ограничение всей
+латентности/heap и не production SLA.

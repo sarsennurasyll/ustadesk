@@ -73,7 +73,7 @@ export function startNotificationWorker(prisma, logger) {
   pending = (async () => {
    if (Date.now() >= nextScan) {
     nextScan = Date.now() + 60000;
-    try { await enqueueScheduledNotifications(prisma); }
+    try { await enqueueScheduledNotifications(prisma, new Date(), { shouldStop: () => stopped }); }
     catch { logger.error({ code: 'NOTIFICATION_SCAN_FAILED' }, 'Notification scan failed'); }
    }
    if (stopped) return false;

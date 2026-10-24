@@ -613,3 +613,29 @@ reformatting were rejected. No schema/endpoint/dependency change; domain status/
 assignment/approval producers keep their existing outbox helper. Existing plans
 can scan more DB rows than page output; no general O(pageSize) DB/latency claim.
 Local cases, key parity, rollback and limits: audit/REMEDIATION_12.md.
+
+## ADR-048 — paged tenant traversal with independent failure reporting
+
+A real NotificationEvent CHECK fault in the first organization prevented healthy
+later tenants from enqueuing. Worker shutdown during a page read or transaction
+still scanned all previously loaded tenants. Read only Organization.id in ordered
+keyset pages100, and check worker stop before each next tenant. Keep the existing
+whole-tenant lock/transaction and fixed scan instant. Finish an in-flight tenant
+normally; start no next tenant/claim after stop.
+
+Catch transaction failures per tenant and continue traversal, retaining/rethrowing
+only the first error at the end. The worker keeps fixed-code safe logging; a
+partially successful scan is never reported as successful. Page-read failure
+still aborts immediately. The next scan restarts from the beginning, relying on
+existing event dedup/lease preservation, without a new durable cursor/state.
+
+Fail-fast across all tenants was rejected because it starves healthy organizations;
+swallowing errors hides failures. Parallel tenant transactions or a new persisted
+scheduler would expand concurrency/recovery scope and were not needed for this
+reproducer. No schema/dependency/HTTP contract change or timeout increase.
+
+On1000 synthetic tenants the largest organization result fell1000→100 IDs, with
+ten extra page queries; total per-tenant DB work remains. Newly inserted IDs before
+the cursor wait for the next scan. A long lock/large tenant still delays the full
+scan and inbox turn; this is not a latency/heap bound or production capacity claim.
+Rollback/retry, stop races, measurements: audit/REMEDIATION_13.md.
