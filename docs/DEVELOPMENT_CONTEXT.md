@@ -150,6 +150,9 @@ nullable settings migration 202610230018. ADR-029; docs/customer-portal.md.
 Notifications: modules/notifications — recipient transactional outbox from repair
 assignment/status and approval decisions; local inbox worker starts with API,
 30s fenced lease/5 attempts, atomic receipt/history, own-member tenant REST.
+Worker yields between active inbox/channel cycles, idle/error wait250ms; stop
+finishes in-flight work and checks before new claims. Scheduled scan remains
+minute-based; its tenant-lock/large-backlog capacity is a separate open limit.
 Migration 202610230019; ADR-030, docs/notifications.md. Channel delivery adds
 202610230020_notification_delivery: separate Mailpit SMTP intents/lease/history,
 Expo terminal UNCONFIGURED, WhatsApp link-only REST, ru/kk/en templates, owner

@@ -140,6 +140,9 @@ Notifications implemented in modules/notifications: producer uses caller domain
 transaction; independent local worker claims recipient events, atomically commits
 inbox receipt/history, and exposes own-member tenant REST history. ADR-030 covers
 lease/retry/dedup boundaries; external transports are not implemented in 08-01.
+The worker yields between active inbox/channel turns and waits 250ms only on
+idle/error cycles. Stop checkpoints finish in-flight work without a new claim;
+lease/backoff and domain transactions are unchanged (docs/notifications.md).
 
 08-02 adds NotificationDelivery intents atomically with inbox receipt. Channel
 worker sends through loopback Mailpit outside transactions, then fenced completion;

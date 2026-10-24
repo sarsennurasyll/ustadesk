@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "8b7e58ea5666d4d5270f83bc37bcd473bbd3a958",
+  "before": [
+    {
+      "events": 1,
+      "drainMs": 57.16,
+      "receiptsPerSecond": 17.5,
+      "p95TerminalWriteMs": 46.3,
+      "queries": 25
+    },
+    {
+      "events": 25,
+      "drainMs": 7000.18,
+      "receiptsPerSecond": 3.57,
+      "p95TerminalWriteMs": 6683.74,
+      "queries": 457
+    },
+    {
+      "events": 100,
+      "drainMs": 28446.63,
+      "receiptsPerSecond": 3.52,
+      "p95TerminalWriteMs": 27012.13,
+      "queries": 1808
+    }
+  ],
+  "after": [
+    {
+      "events": 1,
+      "drainMs": 73.05,
+      "receiptsPerSecond": 13.69,
+      "p95TerminalWriteMs": 64.02,
+      "queries": 31
+    },
+    {
+      "events": 25,
+      "drainMs": 418.97,
+      "receiptsPerSecond": 59.67,
+      "p95TerminalWriteMs": 399.11,
+      "queries": 463
+    },
+    {
+      "events": 100,
+      "drainMs": 1109.29,
+      "receiptsPerSecond": 90.15,
+      "p95TerminalWriteMs": 1036.33,
+      "queries": 1813
+    }
+  ],
+  "scope": "Local committed inbox receipts; channels disabled for benchmark; real Mailpit covered separately",
+  "limits": [
+    "Same schemas/recipients, equivalent appended immutable jobs; no terminal state reset",
+    "SQL totals roughly unchanged; removed artificial per-job idle wait",
+    "No production delivery SLA; scheduler and transport latency remain"
+  ]
+}

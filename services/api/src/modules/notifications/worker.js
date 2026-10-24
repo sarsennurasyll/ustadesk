@@ -76,9 +76,19 @@ export function startNotificationWorker(prisma, logger) {
     try { await enqueueScheduledNotifications(prisma); }
     catch { logger.error({ code: 'NOTIFICATION_SCAN_FAILED' }, 'Notification scan failed'); }
    }
-   await runOnce(prisma); await runDeliveryOnce(prisma);
-  })().catch(() => logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed')).finally(() => {
-   if (!stopped) { timer = setTimeout(tick, 250); timer.unref(); }
+   if (stopped) return false;
+   const inboxProgress = await runOnce(prisma);
+   // Finish the claim already in flight, but never acquire another after stop.
+   if (stopped) return false;
+   const channelProgress = await runDeliveryOnce(prisma);
+   return inboxProgress || channelProgress;
+  })().catch(() => {
+   logger.error({ code: 'NOTIFICATION_WORKER_FAILED' }, 'Notification worker failed');
+   return false;
+  }).then(progress => {
+   // One inbox + channel per turn, yielding to the event loop between turns.
+   // Only idle/error cycles wait; persisted availableAt still governs retries.
+   if (!stopped) { timer = setTimeout(tick, progress ? 0 : 250); timer.unref(); }
   });
  };
  tick();

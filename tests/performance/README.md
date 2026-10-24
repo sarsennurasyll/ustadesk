@@ -80,3 +80,28 @@ auth import resolved to the same project service. No checkout/history mutation.
 Only numerical summaries are publishable; private fixtures include synthetic
 access tokens and must stay ignored. SQL count is an idle workload measurement;
 empty-data query plans do not certify populated-tenant delivery throughput.
+
+## Notification worker
+
+`notification-worker.js` measures complete inbox backlogs of 1/25/100 committed
+events on real PostgreSQL. Each case has its own isolated schema so its global
+worker cannot consume another suite's jobs. Before/after reuse the same schemas,
+recipients and settings, appending equivalent fresh immutable events instead of
+resetting terminal records or deleting history. Channels are off in this inbox
+workload; real Mailpit/channel fairness is covered by integration tests.
+
+```bash
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/notification-worker.js \
+  .codex-progress/tmp/worker-benchmark before
+# Make the implementation change; reuse the fixture for the second phase.
+PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/notification-worker.js \
+  .codex-progress/tmp/worker-benchmark after
+```
+
+An optional fourth argument selects an existing baseline module within the
+repository; phase labels never change Git revisions. The benchmark checks real
+committed receipts/attempts. p95 observes terminal writes inside their transaction,
+while drain time waits for committed receipts; neither is external-delivery SLA.
+SQL counts exclude independent observer queries. Claim EXPLAIN is plan-only,
+because ANALYZE would execute the locking SELECT. Runtime/private fixture values
+remain ignored. REMEDIATION_10 compares baseline 8b7e58e with adaptive scheduling.
