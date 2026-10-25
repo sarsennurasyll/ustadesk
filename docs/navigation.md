@@ -1,6 +1,14 @@
 # Мобильный каркас
 
-Expo Router 55: `/` — Главная (repair dashboard + health), `/orders` — Заказы,
+Текущая матрица: Expo58.0.19, Router58.0.26, React Native0.88.0 и React19.3.0.
+Portal/root React DOM также19.3.0; direct root test dependencies предотвращают
+вторую React instance при monorepo peer resolution (ADR-050).
+[SDK58 requirements](https://docs.expo.dev/versions/v58.0.0/): Android7+,
+compile SDK37/target36; iOS16.4+, Xcode26.4+. Android Expo Go58 проверяется на
+owned API36 emulator. Standalone Android/iOS build и физический iOS device этим
+не сертифицированы; EAS/store/production публикаций нет. Старый Go55 не подходит.
+
+Expo Router 58: `/` — Главная (repair dashboard + health), `/orders` — Заказы,
 `/customers` — Клиенты, `/stock` — Склад, `/more` — Ещё (язык и тема).
 Заказы, CRM и склад используют настоящие REST endpoints; home содержит dashboard
 и доступные роли отчёты. Вкладки находятся в app/(protected) и доступны после

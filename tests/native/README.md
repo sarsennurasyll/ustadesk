@@ -1,7 +1,7 @@
 # Android navigation regressions
 
 These tests operate a real app in an explicitly selected **owned, read-only,
-disposable Pixel_6 API36 emulator**, through ADB/UIAutomator. They use Expo Go 55,
+disposable Pixel_6 API36 emulator**, through ADB/UIAutomator. They use Expo Go 58,
 the real Express API and a newly migrated PostgreSQL `test_run_*` schema. They are
 separate from Vitest and not automatically run by CI or the development runner.
 No DB reset/teardown, production URL, external mail or publication is used.
@@ -21,7 +21,7 @@ PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/native/mobile-fixture.js \
   .codex-progress/tmp/mobile-native
 
 __UNSAFE_EXPO_HOME_DIRECTORY="$PWD/.codex-progress/cache/expo-native" EXPO_NO_TELEMETRY=1 \
-EXPO_OFFLINE=1 TMPDIR="$PWD/.codex-progress/tmp" \
+NODE_OPTIONS=--dns-result-order=ipv4first EXPO_OFFLINE=1 TMPDIR="$PWD/.codex-progress/tmp" \
 EXPO_PUBLIC_API_URL=http://127.0.0.1:3104 \
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" \
 npm run start -w apps/mobile -- --localhost --port 8084
@@ -32,6 +32,13 @@ control); a conflict must stop the fixture, never stop another process. Syntheti
 credentials are written to the private ignored evidence file; do not publish it.
 The proxy can discard one **real successful** payment response after DB commit;
 the test checks the persisted ledger and captured retry keys, not a mocked API.
+
+Node24 can resolve `localhost` to `::1` first; SDK58 Metro then listens only on
+IPv6. The scoped NODE_OPTIONS above binds this test server to127.0.0.1 without
+opening LAN access. Confirm the listener and `/status` before deep-link tests;
+Expo Go's cached bundle can make earlier cold-start tests appear functional even
+when a fresh IPv4 project download cannot connect. No proxy is required in the
+verified workflow. Do not use `--lan` to work around a loopback mismatch.
 
 ```bash
 ADB="$HOME/Library/Android/sdk/platform-tools/adb"
@@ -47,6 +54,8 @@ python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
   --evidence .codex-progress/tmp/mobile-native --suite compact
 python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
   --evidence .codex-progress/tmp/mobile-native --suite preferences
+python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
+  --evidence .codex-progress/tmp/mobile-native --suite links
 ```
 
 `compact` checks 360dp navigation, camera lifecycle on tab/back, dark auth in all
@@ -65,6 +74,22 @@ Run `preferences` in a fresh owned read-only AVD with no previous UstaDesk
 preferences. It verifies ru/system defaults, real SecureStore cold restarts for
 en/dark, kk/system and ru/light, live OS theme changes and logout independence.
 It force-stops only Expo Go in that emulator and retains the vault between starts.
+
+`links` runs after logout with Russian controls. It cold-opens `/login` with valid
+Unicode and6144 bytes of malformed percent escapes, verifies anonymous UI and
+responsive English/Russian switching. It uses the installed Router in the actual
+Hermes app and the existing `cold_restart` readiness procedure; no URI parser
+mock. Host parser checks keep their separate2s bound. Run `preferences` first in a fresh read-only AVD
+if combining suites, then `links`, `core`, `layouts`, `compact`. The core fixture
+must still have no earlier payment scenario. Host tests separately exercise the
+Router codecs through32768 malformed octets in bounded child processes.
+
+Install the matching official Expo Go APK into the owned read-only overlay; old
+SDK55 Go cannot execute the SDK58 app. Versioned downloads are linked from
+[Expo's installation page](https://expo.dev/go). No Expo account, EAS upload or
+store publication is involved. A system-app ANR/boot overlay is a failed native
+attempt, never a passing app result; retain the failed log, confirm its package,
+recover only the owned emulator and rerun. Never suppress an UstaDesk/Expo Go ANR.
 
 Money regressions use decimal KZT input `12.34` and require persisted API/DB
 `amountMinor=1234`, including one lost real response and a same-key retry.

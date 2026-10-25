@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-25",
+  "baseline": "63796931c0210b628e420363f071713b17f4a155",
+  "sdk": {
+    "expo": "58.0.19",
+    "router": "58.0.26",
+    "react_native": "0.88.0",
+    "react": "19.3.0",
+    "react_dom": "19.3.0",
+    "go": "58.0.5"
+  },
+  "transitions": {
+    "56": {
+      "install": 0,
+      "version-check": 0,
+      "android-export": 0
+    },
+    "57": {
+      "install": 0,
+      "version-check": 0,
+      "android-export": 0
+    },
+    "58": {
+      "install": 0,
+      "version-check": 0,
+      "android-export": 0
+    }
+  },
+  "baseline_parser": {
+    "exit": null,
+    "timeout": true,
+    "bound_ms": 2000,
+    "input_bytes": 6146,
+    "dependency": "query-string@7.1.3 / decode-uri-component@0.2.2"
+  },
+  "tests": {
+    "numPassedTests": 463,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "native": {
+    "preferences": {
+      "passed": 9,
+      "failed": 0
+    },
+    "links": {
+      "passed": 6,
+      "failed": 0
+    },
+    "core": {
+      "passed": 19,
+      "failed": 0
+    },
+    "layouts": {
+      "passed": 12,
+      "failed": 0
+    },
+    "compact": {
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "native_total": 57,
+  "test_payment": {
+    "rows": 1,
+    "amount_minor": "1234",
+    "requests": 2,
+    "same_idempotency_key": true,
+    "external_money_transfer": false
+  },
+  "doctor": {
+    "before_passed": 19,
+    "before_total": 20,
+    "final_passed": 20,
+    "total": 20
+  },
+  "clean_install": {
+    "clean-ci": 0,
+    "clean-ls": 0,
+    "clean-runtime": 0
+  },
+  "automation_tests": {
+    "passed": 208,
+    "exit": 0
+  },
+  "npm_audit_before": {
+    "high": 5,
+    "moderate": 3,
+    "critical": 0,
+    "exit": 1
+  },
+  "npm_audit_after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 5,
+    "critical": 0,
+    "total": 5,
+    "exit": 1
+  },
+  "metro": {
+    "before_listener": "::1",
+    "final_listener": "127.0.0.1",
+    "dns_order": "ipv4first",
+    "diagnostic_proxy_in_verified_runs": false
+  },
+  "postgres_probe": {
+    "process_runs": 8,
+    "added_schemas": 8,
+    "failures": 0,
+    "new_server_failure_events": 0,
+    "core_dump_available": false,
+    "root_cause_established": false
+  },
+  "retained_failed_attempts": [
+    "Doctor duplicate React",
+    "Cold emulator System UI ANR overlay",
+    "Candidate links readiness/IPv6 transport and selector issues"
+  ],
+  "limitations": [
+    "Five High npm records remain for CLI Zod3/node-forge and parents",
+    "PostgreSQL historical SIGSEGV remains unresolved",
+    "Standalone Android/iOS/device/production not certified",
+    "SDK58 minimum iOS16.4, Android compile SDK37/target36"
+  ]
+}

@@ -1,6 +1,8 @@
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { it, expect } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { registerSchema, loginSchema, customerCreateSchema, deviceCreateSchema } from '@ustadesk/shared';
 
 // Resolve the same workspace dependencies used by the mobile forms. This runs
@@ -8,6 +10,17 @@ import { registerSchema, loginSchema, customerCreateSchema, deviceCreateSchema }
 const mobile = createRequire(new URL('../../apps/mobile/package.json', import.meta.url));
 const { createFormControl } = mobile('react-hook-form');
 const { zodResolver } = mobile('@hookform/resolvers/zod');
+
+it('renders workspace mobile hooks with the root React renderer without a second React instance', () => {
+ const mobileReact = mobile('react');
+ const { useForm } = mobile('react-hook-form');
+ function Consumer() {
+  const [label] = mobileReact.useState('Synthetic shared renderer');
+  const control = useForm({ defaultValues: { email: 'synthetic@example.test' } });
+  return createElement('span', null, label + ':' + control.getValues('email'));
+ }
+ expect(renderToStaticMarkup(createElement(Consumer))).toBe('<span>Synthetic shared renderer:synthetic@example.test</span>');
+});
 function form(schema, values) {
  const control = createFormControl({ defaultValues: values, resolver: zodResolver(schema) });
  Object.keys(values).forEach(name => control.register(name));

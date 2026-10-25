@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import subprocess
 import time
 import urllib.request
@@ -18,7 +19,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', required=True)
 parser.add_argument('--serial', default='emulator-5580')
 parser.add_argument('--phase', choices=['baseline', 'after'], default='after')
-parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences'], default='core')
+parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links'], default='core')
 parser.add_argument('--adb', default=str(pathlib.Path(os.environ.get('ANDROID_HOME', pathlib.Path.home() / 'Library/Android/sdk')) / 'platform-tools/adb'))
 args = parser.parse_args()
 OUT = pathlib.Path(args.evidence).resolve()
@@ -417,12 +418,12 @@ def selected(text):
     return node is not None and node.get('selected') == 'true'
 
 
-def cold_restart(expected):
+def cold_restart(expected, uri='exp://127.0.0.1:8084'):
     # Only Expo Go in the explicitly selected owned emulator; keep its vault.
     time.sleep(1)
     adb('shell', 'am', 'force-stop', 'host.exp.exponent')
     time.sleep(1)
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'exp://127.0.0.1:8084', 'host.exp.exponent')
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(uri), 'host.exp.exponent')
     wait_for(expected, contains=True, seconds=60)
 
 
@@ -469,6 +470,27 @@ def preference_restart():
     check('theme survives logout and anonymous cold restart', lambda: selected('Светлая'))
 
 
+def linking():
+    top()
+    anonymous()
+    cases = [('unicode', '%D2%B0%D1%81%D1%82%D0%B0%2Brepair'), ('malformed', '%C0' * 2048)]
+    for name, query in cases:
+        uri = 'exp://127.0.0.1:8084/--/login?probe=' + query
+        cold_restart('Email', uri)
+        check(name + ' deep link stays anonymous', lambda: find('Email') is not None and find('Заказы', contains=True) is None)
+        scroll_to('English')
+        tap('English')
+        top()
+        wait_for('Sign in')
+        check(name + ' deep link leaves JavaScript responsive', lambda: find('Sign in') is not None)
+        scroll_to('Русский')
+        tap('Русский')
+        top()
+        wait_for('Вход')
+        check(name + ' deep link permits returning to Russian', lambda: find('Вход') is not None)
+        screenshot('links-' + name + '-responsive')
+
+
 try:
     if args.suite == 'layouts':
         layouts()
@@ -478,6 +500,8 @@ try:
         cutout()
     elif args.suite == 'preferences':
         preference_restart()
+    elif args.suite == 'links':
+        linking()
     else:
         main()
 except Exception as error:

@@ -664,3 +664,38 @@ existing semantics. At1000 tenants first receipt42.62ms; whole scan lasts longer
 because it includes delivery work. One long tenant/page read/SMTP still blocks
 the next boundary. This is not independent scheduling or a production latency SLA.
 Evidence and actual gates: audit/REMEDIATION_14.md.
+
+## ADR-050 — upstream Router security fix with the supported SDK matrix
+
+The legacy Expo Router55 → query-string7 → decode-uri-component0.2 chain has
+an exponential malformed-URI decoder. A real6146-byte synthetic query exceeded
+a bounded2s child process. Direct decoder0.5 override was already shown to break
+the CommonJS consumer. Published SDK56/57 still use query-string7; Router58 removes
+that chain and uses URL/URLSearchParams/safe decode functions instead.
+
+Upgrade55→56→57→58 sequentially, matching each Expo bundledNativeModules matrix
+and checking versions/export at every step. Final Expo58.0.19/Router58.0.26/
+RN0.88.0 require React19.3.0. Pin portal React/DOM and declare the root tests'
+actual React/DOM dependencies at19.3.0. This removes the19.3.1 peer copy reported
+by Doctor without a global React override. A real root renderer/mobile hooks
+SSR test guards compatibility; application JavaScript/JSX/API contracts stay.
+
+Do not vendor a decoder, invent a patched version, add scanner exceptions or force
+an ESM decoder into a CJS caller. A temporary isolated file-adapter experiment was
+not adopted; there is no shim in the product. Keeping the vulnerable old graph
+would preserve the defect. The official SDK upgrade has greater native scope, so
+require matching Expo Go58 and actual native regression evidence, not only audit.
+
+New native links suite cold-opens valid/malformed queries and verifies anonymous,
+responsive UI and locale changes. Keep the existing payment retry/role/layout/
+preferences checks. For macOS Node24 local testing, scope
+NODE_OPTIONS=--dns-result-order=ipv4first to Metro --localhost so its listener is
+127.0.0.1 rather than IPv6-only ::1. A diagnostic IPv4 proxy reproduced the
+transport difference and is removed before verified runs; no LAN listener is used.
+
+SDK58 minimum iOS is16.4 and Android native compile SDK37/target36; app supports
+Android7+. Standalone builds/iOS/device/production remain separately unverified.
+The full audit still has5 High records for forge/Zod and their Expo CLI parents;
+no acceptance of those risks. The earlier single PostgreSQL SIGSEGV is unresolved:
+8 additive migration probes passed with no new crash log, and no core was available.
+Evidence, failed attempts and actual gates: audit/REMEDIATION_15.md.

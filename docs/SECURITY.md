@@ -141,10 +141,44 @@ exit 1**. Ушли deepmerge-ts и две родительские записи 
   блоке публичный Expo server не запускался; при дальнейшей отладке ограничить
   listener localhost. Это ограничение exposure, не исправление decoder.
 
-Metadata latest SDK 55/CLI/Router и advisory проверены 24.10.2026; совместимые
-версии остаются 55.0.32/55.0.37/55.0.18. Решение для реальных пользователей и
-внешнего signing ещё открыто; принятия риска/production допуска этим нет.
-Подробные результаты и ограничения: docs/audit/REMEDIATION_03.md.
+В том блоке проверялась установленная SDK55/CLI/Router цепочка
+55.0.32/55.0.37/55.0.18. Это исторический результат, текущая повторная проверка
+25.10.2026 и обновлённая матрица описаны ниже. Принятия остаточного риска/
+production допуска этим нет. Исторические результаты: audit/REMEDIATION_03.md.
+
+## Router URI dependency remediation (25.10.2026)
+
+AUD-011 исправлен ещё частично: Expo/Router58 удаляют legacy query-string и
+decode-uri-component из application dependency graph. Реальный старый parser
+на malformed percent input6146 bytes не завершился за2s в bounded child process.
+Новый Router использует URL/URLSearchParams и safe URI decoding; реальные codecs
+проходят проверку malformed sequences до32768 octets, arrays/null/Unicode и
+external-vs-internal links. Нет decoder override, allowlist или локальной копии
+upstream с выдуманной patched version. [Advisory GHSA-vcc3-ghjq-m6fr](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr).
+
+Последовательный55→56→57→58 upgrade сопровождался Expo version check и Android
+export на каждой матрице. Expo58.0.19, Router58.0.26, RN0.88.0, React/DOM19.3.0;
+portal и root test renderer согласованы с mobile, Doctor20/20 без suppressions.
+SSR test действительно монтирует mobile hooks через root renderer; native tests
+работают в owned read-only Pixel_6 API36 с официальным Expo Go58.0.5. Детали,
+failed attempts и фактические gates: ADR-050, audit/REMEDIATION_15.md.
+
+Полный npm audit: **5 high,0 moderate,0 critical; exit1**. Исчезли3 записи одной
+первичной URI vulnerability и её родителей, не три независимых vulnerabilities.
+`npm audit --audit-level=critical` остаётся exit0. Остаток не принят и не скрыт:
+
+- node-forge1.4.0 и @expo/code-signing-certificates остаются в Expo CLI58.1.15.
+  [Advisory](https://github.com/advisories/GHSA-86w9-cpqp-85rv) всё ещё не указывает
+  patched release; registry latest1.4.0. Внешние signing/OTA/upload не выполнялись.
+- CLI58.1.15 по-прежнему требует Zod^3.25.76; patched4.6.6+ установлен в app/API,
+  но не объявляется совместимой заменой CLI Zod3 без проверки его consumers.
+  [Advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Родительские CLI/
+  expo High записи также остаются. Это две первичные проблемы, пять npm записей.
+
+Standalone Android/iOS и production не сертифицированы. SDK58 platform minimums
+и build tools изменились; см. navigation.md. Отдельный PostgreSQL SIGSEGV из
+предыдущего full run не считается исправленным: повтор8 migrations не воспроизвёл
+сбой, core dump отсутствует. Данные/volumes и конфигурация сервера не менялись.
 
 ## Ограничения
 

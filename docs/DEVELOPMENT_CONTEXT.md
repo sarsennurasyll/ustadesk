@@ -22,8 +22,11 @@ Express, PostgreSQL/Prisma; React Web/Vite для клиентского пор�
 
 Текущее техническое основание: npm workspaces, Node 24 LTS, ESLint/Vitest и shared
 Zod validation (packages/shared/src/index.js). API: Express 5, Prisma 6/PostgreSQL, реальный GET /health, Organization/User/OrganizationMember/Session migrations,
-Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile: Expo Router 55,
-пять вкладок, UI kit/light/dark, ru/kk/en (ru default), Axios health и Query.
+Zod ENV, Pino redaction, единые ошибки и graceful shutdown. Mobile: Expo/Router 58,
+React Native0.88/React19.3.0, пять вкладок, UI kit/light/dark, ru/kk/en (ru default),
+Axios health и Query. Root test renderer и portal React/DOM закреплены на19.3.0
+для одного React instance; Doctor20/20, ADR-050. Legacy query-string/decoder chain
+удалена upstream Router58; CLI Zod3/node-forge High остаются открытыми в SECURITY.md.
 Mobile orders: fixed search/create/filter header and filter sheet; repair detail
 uses retained section panels (draft/retry keys survive section changes), More has
 separate account/inbox/scanner/settings. Auth consumes real safe-area insets;

@@ -9,7 +9,7 @@ Expo Router каркас реализованы; customer-web — React/Vite tra
 этого документа не означает прохождение этапа 01. Подробные критерии принадлежат
 IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
 
-- apps/mobile: React Native + Expo Router, JavaScript/JSX; Query для server state,
+- apps/mobile: React Native0.88 + Expo/Router58 + React19.3.0, JavaScript/JSX; Query для server state,
   Zustand для локального UI/identity, Axios для API, light/dark и ru/kk/en.
   RHF/shared Zod формы, SecureStore и protected routes реализованы. Контроллер
   src/auth/session.js владеет refresh single-flight; runtime.js — native vault/Query.
@@ -21,7 +21,9 @@ IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
   Preferences hydrate before the first UI from a separate versioned SecureStore
   record (locale/theme allowlist only). Portable controller owns validation,
   serialized writes and failure/retry; native adapter owns the vault key (ADR-040).
-- apps/customer-web: React Web/Vite, только клиентские capability-ссылки и разрешённые поля.
+- apps/customer-web: React19.3.0/DOM19.3.0/Vite, только клиентские capability-ссылки и разрешённые поля.
+  Root tests declare the same renderer pair directly; native React resolves once
+  across workspaces. No global decoder override or CommonJS/ESM shim (ADR-050).
 - services/api: Node LTS + Express; module routes/controllers/services/policies/schemas.
   Domain service владеет бизнес-инвариантом и транзакцией, policy — проверкой доступа.
 - services/api/prisma: PostgreSQL schema и новая additive migration для каждого изменения.
