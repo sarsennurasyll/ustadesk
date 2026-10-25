@@ -8,6 +8,15 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
 
 ## Проверенные границы
 
+- Private files (ADR-059): photo upload/revoke используют pinned transaction
+  auth/ReadCommitted после scoped Repair lock. Photo URL выдаётся после повторной
+  ACL проверки по завершении storage signing/setup; прежние60s URLs не отзываются
+  этим исправлением. PDF create проверяет admin после capture и Organization wait.
+  PDF bytes после S3 GET проходят live pinned admin checks до/после audit insert
+  в ReadCommitted; auth denial после FK wait откатывает audit без выдачи bytes.
+  Реальные HTTP/PG/S3 и loopback delay proxy: audit/REMEDIATION_24.md. No SQL
+  spans storage/rendering; snapshot/compensation/durable deletion сохранены.
+
 - Diagnosis/estimate/approval (ADR-058): private auth и данные используют один
   transaction connection; post-lock create/issue pin user/member/tenant, revoke
   повторно проверяет live admin session после Repair lock до receipt/effect.

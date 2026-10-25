@@ -3244,7 +3244,7 @@
             "description": "STORAGE_UNAVAILABLE"
           }
         },
-        "description": "Raw JPEG/PNG/WebP, 1 byte to 8 MiB, maximum 24 million decoded pixels. Server verifies content, strips metadata and emits JPEG <=2048px. Required UUID requestId: identical bytes and MIME replay original; changed or revoked payload returns 409. No client object keys or organizationId. S3 side effects outside DB transaction.",
+        "description": "Raw JPEG/PNG/WebP, 1 byte to 8 MiB, maximum 24 million decoded pixels. Server verifies content, strips metadata and emits JPEG <=2048px. Required UUID requestId: identical bytes and MIME replay original; changed or revoked payload returns 409. No client object keys or organizationId. S3 side effects outside DB transaction. Transaction-bound auth pins original membership/tenant and rechecks live role/session and assignment after the scoped Repair lock; explicit ReadCommitted supports one-connection pools and snapshot defaults. Assigned TECHNICIAN remains allowed. Upload compensation and durable revoke/deletion semantics stay unchanged.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3467,7 +3467,7 @@
             "description": "STORAGE_UNAVAILABLE"
           }
         },
-        "description": "Cache-Control private, no-store. Bearer capability expires after 60 seconds; session revoke prevents new URLs, issued URLs live until expiry or object deletion. No anonymous metadata API. Local S3 endpoint must be reachable from device."
+        "description": "Cache-Control private, no-store. Bearer capability expires after 60 seconds; session revoke prevents new URLs, issued URLs live until expiry or object deletion. No anonymous metadata API. Local S3 endpoint must be reachable from device. After asynchronous storage signing/setup, recheck live session, tenant/assignment and non-revoked attachment before returning the URL. Denial releases no new URL. Previously released URLs retain their original TTL or physical-deletion lifetime; later revocation cannot retract an admitted response."
       }
     },
     "/api/v1/repairs/{repairId}/attachments/{id}": {
@@ -3554,7 +3554,7 @@
             "description": "STORAGE_UNAVAILABLE"
           }
         },
-        "description": "Atomically revokes metadata/public visibility, audits and enqueues one durable AttachmentDeletion job. Repeated own scoped DELETE is idempotent. 200 confirms logical revocation, not physical deletion: worker retries S3 removal at most 5 times using a fenced lease. New signing/public API reads fail immediately; a previously issued presigned URL can remain valid until deletion or its original 60-second expiry."
+        "description": "Atomically revokes metadata/public visibility, audits and enqueues one durable AttachmentDeletion job. Repeated own scoped DELETE is idempotent. 200 confirms logical revocation, not physical deletion: worker retries S3 removal at most 5 times using a fenced lease. New signing/public API reads fail immediately; a previously issued presigned URL can remain valid until deletion or its original 60-second expiry. Transaction-bound auth pins original membership/tenant and rechecks live role/session and assignment after the scoped Repair lock; explicit ReadCommitted supports one-connection pools and snapshot defaults. Assigned TECHNICIAN remains allowed. Upload compensation and durable revoke/deletion semantics stay unchanged."
       }
     },
     "/api/v1/repairs/workspace": {
@@ -6477,7 +6477,8 @@
           "503": {
             "description": "Storage unavailable or integrity failure"
           }
-        }
+        },
+        "description": " Recheck pinned live admin membership/tenant after the RepeatableRead capture before returning a saved receipt or rendering. Final Document/audit transaction uses transaction-bound auth and explicit ReadCommitted, rechecked after Organization lock before replay/write. Rejection after S3 upload removes only this request candidate; saved snapshots/files stay immutable."
       }
     },
     "/api/v1/documents/{id}/download": {
@@ -6529,7 +6530,8 @@
           "503": {
             "description": "Storage unavailable or integrity failure"
           }
-        }
+        },
+        "description": " After S3 GET/integrity check, authorize pinned live admin/tenant inside a ReadCommitted audit transaction before and after the audit insert, which may wait on an FK lock. Auth failure rolls back that audit and releases no PDF bytes; later revocation cannot cancel an admitted response."
       }
     },
     "/api/v1/public/tracking/{token}/portal": {

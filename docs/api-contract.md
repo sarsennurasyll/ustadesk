@@ -148,7 +148,7 @@ assignment and restricted transitions stay forbidden. A revoke after final admis
 does not cancel an admitted transaction. Read/projection contracts are unchanged.
 
 
-Attachments (04-03): POST/GET /api/v1/repairs/{repairId}/attachments, GET /{id}/download, DELETE /{id}. OWNER/ADMINISTRATOR или assigned TECHNICIAN, tenant/live session checks на каждом пути. POST raw JPEG/PNG/WebP <=8MiB, UUID query requestId обязателен; content checked/re-encoded JPEG <=2048px без metadata. Same bytes+MIME/key повторяет 201/id, changed/revoked key 409. List data.items/pagination; поля id/mime/size/createdAt. Download data.url/expiresIn=60, no-store, временная bearer capability; session revoke запрещает новую подпись, выданная живёт до TTL/удаления bytes. DELETE revoke, повтор 404. Foreign/nested mismatch 404; malformed 400, size 413, type/content 415, storage 503. Только private local S3. Точный OpenAPI 0.4.2; failure semantics docs/stages/04.md, ADR-017.
+Attachments (04-03): POST/GET /api/v1/repairs/{repairId}/attachments, GET /{id}/download, DELETE /{id}. OWNER/ADMINISTRATOR или assigned TECHNICIAN, tenant/live session checks на каждом пути. POST raw JPEG/PNG/WebP <=8MiB, UUID query requestId обязателен; content checked/re-encoded JPEG <=2048px без metadata. Same bytes+MIME/key повторяет 201/id, changed/revoked key 409. List data.items/pagination; поля id/mime/size/createdAt. Download data.url/expiresIn=60, no-store, временная bearer capability; session revoke запрещает новую подпись, выданная живёт до TTL/удаления bytes. DELETE logical revoke, повтор200 receipt (ADR-034). Foreign/nested mismatch 404; malformed 400, size 413, type/content 415, storage 503. Только private local S3. Точный OpenAPI 0.4.2; failure semantics docs/stages/04.md, ADR-017.
 
 Repair workplace (04-04): GET /repairs/workspace — pagination/search/status/priority/
 assignedMemberId(UUID|unassigned)/overdue(true|false). OWNER/ADMINISTRATOR tenant queue,
@@ -164,6 +164,17 @@ UTC calendar chart включая сегодня. TECHNICIAN получает т
 и их действия; финансовых показателей нет. OpenAPI 0.4.3.
 
 Dashboard latestActions — безопасная activity projection: id/action/createdAt/repairOrderId/actorId, без details и organizationId. Полный audit endpoint остаётся OWNER-only.
+
+File admission (ADR-059): upload/revoke используют transaction auth и pinned
+membership/tenant после scoped Repair lock, явно ReadCommitted; assigned TECHNICIAN
+разрешён. Photo download после storage signing/setup повторно проверяет live
+session/assignment и non-revoked row до URL release. PDF create проверяет admin
+после snapshot capture до receipt/render и после Organization lock в final
+ReadCommitted transaction до replay/write. PDF download после S3 GET/SHA-256
+проверяет pinned admin до/после audit insert в ReadCommitted: auth denial после
+FK wait откатывает audit и не возвращает bytes. Wire fields/codes, snapshot,
+компенсация кандидата и durable deletion прежние. Это final admission, не отмена
+уже допущенного ответа или ранее выданного60s URL.
 
 Diagnostics (05-01): POST /diagnostics + GET /repairs/{id}/diagnostics, exact schemas OpenAPI 0.5.0. OWNER/ADMINISTRATOR or assigned TECHNICIAN, live tenant membership. Append only in DIAGNOSIS; correction is a new immutable entry. Read history in any status, createdAt desc/id desc, page/pageSize<=100. requestId optional: same actor/order/findings/outcome repeats 201/id even after status advances; mismatch 409 IDEMPOTENCY_CONFLICT, wrong status 409 INVALID_STATUS, foreign/unassigned 404, invalid input 400. Atomic DIAGNOSTIC_ADDED audit references entry; full audit remains OWNER-only. Outcome does not change repair status.
 

@@ -1,0 +1,205 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "7cb1df76ad7755b3d63c7930d7bdc1c602f4575d",
+  "result": "fixed",
+  "scope": "private photo and PDF admission after storage/database waits",
+  "baseline": {
+    "numPassedTests": 15,
+    "numFailedTests": 23,
+    "numPendingTests": 0
+  },
+  "baselineErrors": [
+    "P2028 (pool1)",
+    "P2010/database40001 (photo snapshot assignment wait)"
+  ],
+  "baselinePhotoUrlReturnedAfterRevocation": true,
+  "baselinePdfReturnedAfterRevocation": true,
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 697,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "focusedTestsPassed": 46,
+    "cases": [
+      {
+        "case": "executes and replays UPLOAD with one transaction connection and real S3",
+        "passed": true
+      },
+      {
+        "case": "executes and replays REVOKE with one transaction connection and real S3",
+        "passed": true
+      },
+      {
+        "case": "executes and replays PDF_CREATE with one transaction connection and real S3",
+        "passed": true
+      },
+      {
+        "case": "denies foreign UPLOAD on one connection without writes",
+        "passed": true
+      },
+      {
+        "case": "denies foreign REVOKE on one connection without writes",
+        "passed": true
+      },
+      {
+        "case": "denies foreign PDF_CREATE on one connection without writes",
+        "passed": true
+      },
+      {
+        "case": "denies queued UPLOAD after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued REVOKE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued PDF_CREATE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued UPLOAD after deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued REVOKE after deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued PDF_CREATE after deactivation",
+        "passed": true
+      },
+      {
+        "case": "applies current role policy for queued UPLOAD after downgrade",
+        "passed": true
+      },
+      {
+        "case": "applies current role policy for queued REVOKE after downgrade",
+        "passed": true
+      },
+      {
+        "case": "applies current role policy for queued PDF_CREATE after downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot UPLOAD after technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot REVOKE after technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot PDF creation after queued administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "does not return a signed photo URL after logout during real S3 setup",
+        "passed": true
+      },
+      {
+        "case": "does not return a signed photo URL after inactive during real S3 setup",
+        "passed": true
+      },
+      {
+        "case": "does not return a signed photo URL after unassign during real S3 setup",
+        "passed": true
+      },
+      {
+        "case": "does not return a signed photo URL after revoke during real S3 setup",
+        "passed": true
+      },
+      {
+        "case": "does not return PDF bytes after logout during a real S3 GET",
+        "passed": true
+      },
+      {
+        "case": "does not return PDF bytes after inactive during a real S3 GET",
+        "passed": true
+      },
+      {
+        "case": "does not return PDF bytes after downgrade during a real S3 GET",
+        "passed": true
+      },
+      {
+        "case": "rejects PDF publication after logout during a real S3 PUT and removes only its candidate",
+        "passed": true
+      },
+      {
+        "case": "rejects PDF publication after inactive during a real S3 PUT and removes only its candidate",
+        "passed": true
+      },
+      {
+        "case": "rejects PDF publication after downgrade during a real S3 PUT and removes only its candidate",
+        "passed": true
+      },
+      {
+        "case": "rejects photo upload after logout during S3 PUT and cleans its candidate",
+        "passed": true
+      },
+      {
+        "case": "rejects photo upload after unassign during S3 PUT and cleans its candidate",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized slow SIGN working with one connection",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized slow PDF_READ working with one connection",
+        "passed": true
+      },
+      {
+        "case": "does not return an existing PDF receipt after logout during capture",
+        "passed": true
+      },
+      {
+        "case": "does not return an existing PDF receipt after inactive during capture",
+        "passed": true
+      },
+      {
+        "case": "does not return an existing PDF receipt after downgrade during capture",
+        "passed": true
+      },
+      {
+        "case": "rolls back PDF download audit after logout while its FK write waits",
+        "passed": true
+      },
+      {
+        "case": "rolls back PDF download audit after inactive while its FK write waits",
+        "passed": true
+      },
+      {
+        "case": "rolls back PDF download audit after downgrade while its FK write waits",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "writeIsolation": "ReadCommitted",
+    "pdfCaptureIsolation": "RepeatableRead",
+    "storage": "real loopback S3 with a forwarding response-delay proxy",
+    "deniedDownloadAuditRolledBack": true,
+    "candidateCleanupVerified": true,
+    "previousPresignedUrlTtlSeconds": 60,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Revocation after final admission does not cancel an admitted response",
+    "Previously released URLs retain original TTL or physical-deletion lifetime",
+    "Crash orphan window remains; no new GC",
+    "Other module helpers require separate review",
+    "Previous supervisor EPERM, historical PostgreSQL SIGSEGV and vendor High remain open",
+    "No new native/device/production verification"
+  ]
+}

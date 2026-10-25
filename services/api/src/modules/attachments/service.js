@@ -6,9 +6,10 @@ const missing = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 const view = ({ id, mime, size, createdAt }) => ({ id, mime, size, createdAt });
 export function createAttachmentService(prisma, secret, storage = createStorage()) {
  const auth = createAuthService(prisma, secret);
- async function scope(header, repairOrderId, db = prisma) {
-  const identity = await auth.authenticate(header);
+ async function scope(header, repairOrderId, db = prisma, expected) {
+  const identity = await (db === prisma ? auth : createAuthService(db, secret)).authenticate(header);
   const organizationId = identity.organization.id, actorId = identity.membership.id;
+  if (expected && (organizationId !== expected.organizationId || actorId !== expected.actorId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   if (!['OWNER', 'ADMINISTRATOR', 'TECHNICIAN'].includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
   const repair = await db.repairOrder.findFirst({ where: { id: repairOrderId, organizationId, ...(identity.membership.role === 'TECHNICIAN' ? { assignedMemberId: actorId } : {}) } });
   if (!repair) throw missing();
@@ -23,7 +24,7 @@ export function createAttachmentService(prisma, secret, storage = createStorage(
  return {
   scope,
   async upload(header, repairOrderId, requestId, bytes, mime) {
-   await scope(header, repairOrderId);
+   const initial = await scope(header, repairOrderId);
    const normalized = await normalizeImage(bytes, mime);
    const fingerprint = createHash('sha256').update(mime).update(bytes).digest('hex');
    const objectKey = `repairs/${randomUUID()}/${randomUUID()}.jpg`;
@@ -31,9 +32,9 @@ export function createAttachmentService(prisma, secret, storage = createStorage(
    let result;
    try {
     result = await prisma.$transaction(async tx => {
-     const access = await scope(header, repairOrderId, tx);
-     await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid FOR UPDATE`;
-     await scope(header, repairOrderId, tx);
+     const access = await scope(header, repairOrderId, tx, initial);
+     await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid AND "organizationId" = ${access.organizationId}::uuid FOR UPDATE`;
+     await scope(header, repairOrderId, tx, access);
      const prior = await tx.attachment.findUnique({ where: { repairOrderId_requestId: { repairOrderId, requestId } } });
      if (prior) {
       if (prior.fingerprint !== fingerprint || prior.revokedAt) throw new AuthError(409, 'IDEMPOTENCY_CONFLICT', 'Upload request changed or revoked');
@@ -42,7 +43,7 @@ export function createAttachmentService(prisma, secret, storage = createStorage(
      const item = await tx.attachment.create({ data: { ...access, repairOrderId, requestId, fingerprint, objectKey, size: normalized.length } });
      await tx.auditLog.create({ data: { ...access, repairOrderId, action: 'ATTACHMENT_ADDED', details: { attachmentId: item.id } } });
      return item;
-    });
+    }, { isolationLevel: 'ReadCommitted' });
    } catch (err) { await storage.remove(objectKey); throw err; }
    if (result.objectKey !== objectKey) await storage.remove(objectKey);
    return view(result);
@@ -55,13 +56,16 @@ export function createAttachmentService(prisma, secret, storage = createStorage(
   },
   async download(header, repairOrderId, id) {
    const item = await attachment(header, repairOrderId, id);
-   return { url: await storage.sign(item.objectKey), expiresIn: 60 };
+   const url = await storage.sign(item.objectKey);
+   // Storage initialization may wait on the network; authorize URL release again.
+   await attachment(header, repairOrderId, id);
+   return { url, expiresIn: 60 };
   },
   async revoke(header, repairOrderId, id) {
    await prisma.$transaction(async tx => {
-    await scope(header, repairOrderId, tx);
-    await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid FOR UPDATE`;
-    const access = await scope(header, repairOrderId, tx);
+    const initial = await scope(header, repairOrderId, tx);
+    await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid AND "organizationId" = ${initial.organizationId}::uuid FOR UPDATE`;
+    const access = await scope(header, repairOrderId, tx, initial);
     const item = await tx.attachment.findFirst({ where: { id, organizationId: access.organizationId, repairOrderId } });
     if (!item) throw missing();
     if (!item.revokedAt) {
@@ -70,7 +74,7 @@ export function createAttachmentService(prisma, secret, storage = createStorage(
     }
     await tx.attachmentDeletion.upsert({ where: { attachmentId_organizationId: { attachmentId: id, organizationId: access.organizationId } },
      create: { attachmentId: id, organizationId: access.organizationId }, update: {} });
-   });
+   }, { isolationLevel: 'ReadCommitted' });
    return { id, revoked: true };
   },
  };

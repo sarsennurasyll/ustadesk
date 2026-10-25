@@ -931,3 +931,33 @@ remain in their original owning transactions. A final admission is a point in
 time: later revocation does not cancel an admitted transaction. Forty-one real
 HTTP/PostgreSQL cases cover pool1, foreign/assigned scope, live revocation, snapshot
 status/assignment and both decision/revoke schedules. Evidence: audit/REMEDIATION_23.md.
+
+## ADR-059 — authorize file release and persistence after storage/database waits
+
+Attachment upload/revoke authenticated through the root client from interactive
+transactions, requiring a second connection (P2028 with pool1) and inheriting
+stale snapshot defaults (SQL40001 on assignment changes). Bind scope auth to its
+DB client, pin original membership/tenant, scope Repair locks to that tenant and
+explicitly use ReadCommitted for writes. Preserve assigned TECHNICIAN policy,
+upload compensation and durable deletion jobs; no migration/storage replacement.
+
+Document persistence checked admin only before the Organization wait; logout,
+deactivation or downgrade could commit before document insertion. Reauthenticate
+inside capture and after capture before receipt/render. Final persistence uses
+transaction auth before/after Organization lock and ReadCommitted. Source capture
+stays RepeatableRead and immutable; rendering/S3 stay outside SQL. Compensate only
+the rejected/losing candidate, preserving saved snapshots/files.
+
+Signing/setup and S3 reads can wait after initial ACL. Recheck photo session,
+assignment, tenant and non-revoked attachment after signing before URL release.
+For PDFs, after GET/digest check use a ReadCommitted audit transaction with pinned
+admin checks before/after audit insert. Its implicit FK wait can outlive access;
+denial must roll back audit and release no bytes. An extra root check before
+audit alone leaves this gap. No transaction spans S3 or rendering.
+
+Alternative larger pools/timeouts or pre-storage auth alone leave the race. No
+new explicit locks/global DB settings, blind retries or capability TTL bypass.
+Authorization remains an admission point: already released photo URLs retain
+original <=60s TTL until physical deletion; later revoke cannot retract an admitted
+response. Thirty-eight real HTTP/PG/S3 cases use a loopback forwarding proxy to
+delay real signed responses without mocking storage. Audit/REMEDIATION_24.md.

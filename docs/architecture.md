@@ -154,6 +154,13 @@ Documents belong to modules/documents (ADR-027): RepeatableRead source capture,
 PDFKit/Noto Sans rendering, private loopback S3, then atomic Document/audit insert.
 Saved snapshots and PDF bytes are immutable through the API; downloads validate
 live admin membership, tenant and SHA-256. No public storage capability is issued.
+ADR-059: attachment writes use transaction auth/pinned member-tenant after scoped
+Repair locks in ReadCommitted; photo URL release rechecks ACL after signing/setup.
+PDF capture stays RepeatableRead with fresh auth before receipt/render. Final
+persistence rechecks admin after Organization lock in ReadCommitted. Download
+reads/checks S3 outside SQL, then checks admin before/after audit insert in a short
+ReadCommitted transaction; delayed denial rolls audit back and releases no bytes.
+No SQL spans storage/rendering; existing TTL/compensation windows stay.
 
 Portal approval reuses modules/approvals via separate fragment capability route,
 never the tracking capability. Stable per-payload requestId and explicit consent

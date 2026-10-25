@@ -8,8 +8,9 @@ const missing = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 const project = row => ({ id: row.id, type: row.type, locale: row.locale, createdAt: row.createdAt });
 export function createDocumentService(prisma, secret) {
  const auth = createAuthService(prisma, secret), storage = createStorage();
- async function access(header) {
-  const identity = await auth.authenticate(header);
+ async function access(header, db = prisma, expected) {
+  const identity = await (db === prisma ? auth : createAuthService(db, secret)).authenticate(header);
+  if (expected && (identity.organization.id !== expected.organizationId || identity.membership.id !== expected.actorId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   if (!['OWNER', 'ADMINISTRATOR'].includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
   return { organizationId: identity.organization.id, actorId: identity.membership.id };
  }
@@ -24,6 +25,7 @@ export function createDocumentService(prisma, secret) {
    const { organizationId, actorId } = await access(header);
    const requestId = input.requestId ?? randomUUID(), fingerprint = digest(JSON.stringify([actorId, input.repairOrderId, input.type, input.locale]));
    const captured = await prisma.$transaction(async tx => {
+    await access(header, tx, { organizationId, actorId });
     const repair = await tx.repairOrder.findFirst({ where: { id: input.repairOrderId, organizationId }, include: { organization: true, customer: true, device: true } });
     if (!repair) throw missing();
     const previous = await tx.document.findUnique({ where: { organizationId_requestId: { organizationId, requestId } } });
@@ -43,6 +45,7 @@ export function createDocumentService(prisma, secret) {
     const snapshot = JSON.parse(JSON.stringify({ version: 1, type: input.type, locale: input.locale, createdAt: createdAt.toISOString(), organization: { name: repair.organization.name, requisites: settings?.requisites ?? null }, number: repair.number, customer: repair.customer.name, device: [repair.device.type, repair.device.manufacturer, repair.device.model].join(' '), issue: repair.reportedIssue, accessories: repair.accessories, condition: repair.condition, diagnostics, works: works.map(row => row.description), estimate: estimate && { version: estimate.version, expiresAt: estimate.expiresAt, risk: estimate.risk, items: estimate.items.map(item => ({ description: item.description, quantity: item.quantity, unitPriceMinor: item.unitPriceMinor.toFixed(0), totalMinor: item.totalMinor.toFixed(0) })) }, balance: financialBalance(estimate?.totalMinor ?? repair.preliminaryPriceMinor, ...sums), qr: `ustadesk:document:${id}` }));
     return { id, snapshot, createdAt };
    }, { isolationLevel: "RepeatableRead" });
+   await access(header, prisma, { organizationId, actorId });
    if (!captured.snapshot) return captured;
    const { id, snapshot, createdAt } = captured;
    const bytes = await renderPdf(snapshot), storageKey = `documents/${organizationId}/${id}.pdf`;
@@ -50,9 +53,9 @@ export function createDocumentService(prisma, secret) {
    let result;
    try {
     result = await prisma.$transaction(async tx => {
-     const current = await access(header);
-     if (current.organizationId !== organizationId || current.actorId !== actorId) throw missing();
+     await access(header, tx, { organizationId, actorId });
      await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId}::uuid FOR UPDATE`;
+     await access(header, tx, { organizationId, actorId });
      const previous = await tx.document.findUnique({ where: { organizationId_requestId: { organizationId, requestId } } });
      if (previous) {
       if (previous.fingerprint !== fingerprint) throw new AuthError(409, "IDEMPOTENCY_CONFLICT", "Request payload changed");
@@ -62,7 +65,7 @@ export function createDocumentService(prisma, secret) {
     const row = await tx.document.create({ data: { id, organizationId, repairOrderId: input.repairOrderId, actorId, requestId, fingerprint, type: input.type, locale: input.locale, snapshot, storageKey, sha256: digest(bytes), createdAt } });
     await tx.auditLog.create({ data: { ...where, actorId, action: 'DOCUMENT_CREATED', details: { documentId: id, type: input.type } } });
     return project(row);
-    });
+    }, { isolationLevel: 'ReadCommitted' });
    } catch (err) { await storage.remove(storageKey); throw err; }
    if (result.id !== id) await storage.remove(storageKey);
    return result;
@@ -73,7 +76,12 @@ export function createDocumentService(prisma, secret) {
    if (!row) throw missing();
    const bytes = await storage.getPdf(row.storageKey);
    if (digest(bytes) !== row.sha256) throw new AuthError(503, 'DOCUMENT_INTEGRITY_ERROR', 'Document unavailable');
-   await prisma.auditLog.create({ data: { organizationId, repairOrderId: row.repairOrderId, actorId, action: 'DOCUMENT_DOWNLOADED', details: { documentId: id } } });
+   await prisma.$transaction(async tx => {
+    await access(header, tx, { organizationId, actorId });
+    await tx.auditLog.create({ data: { organizationId, repairOrderId: row.repairOrderId, actorId, action: 'DOCUMENT_DOWNLOADED', details: { documentId: id } } });
+    // The audit insert itself may wait on a foreign-key lock; denial rolls it back.
+    await access(header, tx, { organizationId, actorId });
+   }, { isolationLevel: 'ReadCommitted' });
    return bytes;
   },
  };

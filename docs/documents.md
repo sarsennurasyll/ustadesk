@@ -12,6 +12,14 @@ GET `/api/v1/documents/{id}/download` возвращает application/pdf attac
 Tracking/approval capability не разрешает download. Заголовки private/no-store,
 no-referrer, nosniff. Скачивания записываются в audit, storage keys не выдаются.
 
+ADR-059: после S3 GET/SHA-256 admin/tenant проверяется заново в короткой
+ReadCommitted audit transaction до/после INSERT. Сам INSERT может ждать FK lock;
+при потере доступа audit откатывается и PDF не возвращается. Create проверяет
+pinned member/tenant после capture до receipt/render и после Organization lock
+до persistence/retry. Auth использует transaction connection. Snapshot остаётся
+RepeatableRead, S3/rendering вне SQL. Поздний отзыв после final admission не
+отменяет уже допущенный HTTP response.
+
 Согласованный RepeatableRead snapshot содержит название и реквизиты организации,
 номер/дату, клиента/устройство, данные приёма, диагностику, последнюю смету с
 позициями и публичные работы, целочисленный финансовый баланс в тиынах.

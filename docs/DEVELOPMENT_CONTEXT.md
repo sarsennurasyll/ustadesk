@@ -169,6 +169,12 @@ live capability byte proxy (no S3 URLs), migration 202610230017; ADR-028.
 Documents: modules/documents, six PDF types/ru-kk-en embedded Noto Sans;
 Document migration 202610230016_documents, RepeatableRead immutable API snapshot,
 private S3 bytes+SHA-256 and live admin tenant download, optional requestId retry.
+ADR-059: attachment upload/revoke use transaction auth/pinned member-tenant and
+ReadCommitted; photo URL release rechecks ACL after signing/setup. PDF capture
+stays RepeatableRead with fresh auth before receipt/render; final persistence
+rechecks admin after Organization lock in ReadCommitted. Download checks admin
+before/after audit insert in ReadCommitted after S3 GET, rolling audit back on
+delayed denial. No SQL spans S3; old URL TTL/snapshot/compensation stay.
 Organization settings support optional requisites; docs/documents.md, ADR-027.
 
 Portal approval: `/approval/{id}#capability`, issued relative URL in approvals;
