@@ -10,8 +10,8 @@ const project = ({ fingerprint, ...row }) => { void fingerprint; return { ...row
 const models = { PAYMENT: 'payment', REFUND: 'refund', DISCOUNT: 'repairDiscount' };
 export function createPaymentService(prisma, secret) {
  const auth = createAuthService(prisma, secret);
- async function access(header) {
-  const identity = await auth.authenticate(header);
+ async function access(header, authenticator = auth) {
+  const identity = await authenticator.authenticate(header);
   if (!['OWNER', 'ADMINISTRATOR'].includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
   return { organizationId: identity.organization.id, actorId: identity.membership.id };
  }
@@ -42,11 +42,26 @@ export function createPaymentService(prisma, secret) {
    const { organizationId, actorId } = await access(header), model = models[kind];
    const fingerprint = createHash('sha256').update(JSON.stringify([actorId, input])).digest('hex');
    const write = async tx => {
+    // Snapshot isolation would keep a pre-wait grant even on another DB read.
+    if (!prisma.$transaction) {
+     const [{ isolation }] = await tx.$queryRaw`SELECT current_setting('transaction_isolation') AS isolation`;
+     if (isolation !== 'read committed') throw new Error('Payment writes require ReadCommitted transaction isolation');
+    }
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId}::uuid FOR UPDATE`;
+    const authenticator = createAuthService(tx, secret);
+    const recheck = async () => {
+     const current = await access(header, authenticator);
+     if (current.organizationId !== organizationId || current.actorId !== actorId) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
+    };
+    // Serialize role changes before any private lookup, including refund links.
+    await recheck();
     const payment = kind === 'REFUND' ? await tx.payment.findFirst({ where: { id: input.paymentId, organizationId } }) : null;
     if (kind === 'REFUND' && !payment) throw missing();
     const repairOrderId = payment?.repairOrderId ?? input.repairOrderId;
     await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid AND "organizationId" = ${organizationId}::uuid FOR UPDATE`;
+    // A grant read before lock waits may already have been revoked. Check the
+    // current session/membership through this transaction before replay or write.
+    await recheck();
     const repair = await order(tx, organizationId, repairOrderId);
     const previous = await tx[model].findUnique({ where: { organizationId_requestKey: { organizationId, requestKey } } });
     if (previous) {
@@ -66,7 +81,7 @@ export function createPaymentService(prisma, secret) {
     return project(row);
    };
    // Accept a real interactive transaction client for composition/rollback checks.
-   return prisma.$transaction ? prisma.$transaction(write) : write(prisma);
+   return prisma.$transaction ? prisma.$transaction(write, { isolationLevel: 'ReadCommitted' }) : write(prisma);
   },
  };
 }

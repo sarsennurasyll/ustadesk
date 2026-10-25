@@ -723,3 +723,41 @@ after real serialization, in addition to unit/build/audit checks. The official
 v4 patch applies to constrained collections; it does not bound every unbounded
 schema or patch legacy v3. Evidence: audit/REMEDIATION_16.md. This is a verified
 compatibility decision and test improvement, not a claim that AUD-011 is closed.
+
+## ADR-052 — reauthorize queued financial writes inside their transaction
+
+POT-001 is confirmed for payment/refund/discount writes: a valid administrator
+request can wait behind the owner's Organization lock and commit a new ledger
+row after the owner has downgraded/deactivated that membership. Logout while
+waiting on either Organization or Repair also previously allowed201 and an audit
+row. Admission-only authentication is stale across these waits.
+
+Keep the existing lock order, append-only ledger, actor-bound idempotency and
+atomic audit. Reuse createAuthService bound to the actual interactive transaction:
+recheck current session/JWT, active membership, role and original tenant/actor
+after Organization lock, before private refund lookup; recheck after Repair lock,
+before receipt replay or insertion. This gives403 for a committed downgrade and401
+for revoked/inactive sessions. Do not cache grants, trust role claims or use the
+root connection for a read that belongs to an enclosing transaction.
+
+Re-reading alone is insufficient under RepeatableRead: the same real HTTP race
+still writes201 when its connection defaults to snapshot isolation. Root writes
+therefore explicitly request ReadCommitted. Existing internal transaction
+composition is supported only at ReadCommitted; fail before any lock or write
+for RepeatableRead/Serializable, rather than silently authorizing from the old
+snapshot. The rollback/composition regression at ReadCommitted remains passing.
+These are per-transaction choices; no server/global database settings change.
+
+The final live authorization check is the admission point for the locked write.
+Role mutations use Organization serialization; session revocation does not take
+that lock, so a revoke after the final check does not cancel an already-authorized
+short transaction. No guarantee of asynchronous cancellation is introduced. Reads
+and other mutation modules retain their existing contracts and require separate
+review; do not infer a global concurrency proof from this change.
+
+The alternative of a check only after Organization misses logout during Repair
+lock wait; a check only after Repair allows a stale refund permission to reach
+private lookup first. Both cases have real HTTP/independent PostgreSQL regression
+tests, including observed blocking PIDs, ledger/audit checks and authorized replay.
+No schema/migration, external charge or transport/UI contract change is needed.
+Details and validation: audit/REMEDIATION_17.md.

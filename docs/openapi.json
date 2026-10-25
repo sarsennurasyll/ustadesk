@@ -5331,7 +5331,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
+        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Revalidate the live session, active membership and role inside the transaction after each lock wait, before private lookups, idempotent replay or ledger writes. A committed downgrade rejects queued writes with 403; deactivation or session revocation rejects with 401. A revocation after the final authorization check does not cancel an in-flight write. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
         "parameters": [
           {
             "in": "header",
@@ -5508,7 +5508,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
+        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Revalidate the live session, active membership and role inside the transaction after each lock wait, before private lookups, idempotent replay or ledger writes. A committed downgrade rejects queued writes with 403; deactivation or session revocation rejects with 401. A revocation after the final authorization check does not cancel an in-flight write. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
         "parameters": [
           {
             "in": "header",
@@ -5685,7 +5685,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
+        "description": "OWNER/ADMINISTRATOR only. Append-only ledger and audit in one transaction. Organization then repair row lock. Revalidate the live session, active membership and role inside the transaction after each lock wait, before private lookups, idempotent replay or ledger writes. A committed downgrade rejects queued writes with 403; deactivation or session revocation rejects with 401. A revocation after the final authorization check does not cancel an in-flight write. Key scoped to tenant and operation; same actor and normalized payload returns original 201 receipt; changed actor/payload returns 409. No external charge, refund or Kaspi API is called. Refund inherits original payment method and cannot exceed its unrefunded amount. Discounts cannot exceed current price minus prior discounts.",
         "parameters": [
           {
             "in": "header",

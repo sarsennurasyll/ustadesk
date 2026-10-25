@@ -123,6 +123,11 @@ It returns signed drift without repairs, never nested journal history (ADR-043).
 Manual payments: Payment/Refund/RepairDiscount composite tenant relations, admin-only
 ledger and atomic audit under Organization → Repair locks. Exact order balance uses
 latest estimate/intake price, discounts and net receipts; distinct from revenue.
+Live session/membership/role checks run through the transaction client after each
+lock wait, before refund lookup/replay/write (ADR-052). A later session revoke
+does not cancel a transaction admitted at the final authorization check.
+Root writes explicitly select ReadCommitted; composition rejects snapshot isolation
+before any financial effect so a transaction cannot reuse a pre-wait grant.
 Mobile repairs/payments.jsx owns manual forms, history and preserved retry keys.
 
 Documents belong to modules/documents (ADR-027): RepeatableRead source capture,

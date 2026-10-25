@@ -182,6 +182,14 @@ balance. Provisional price is distinct from revenue/profit. Refunds link origina
 payment and inherit its method; over-refund → REFUND_EXCEEDS_PAYMENT, discount over
 price → DISCOUNT_EXCEEDS_TOTAL. New estimate below discounts → ESTIMATE_BELOW_DISCOUNT.
 Append-only, atomic audit and common Organization → Repair lock; no external charge.
+ADR-052: recheck the live session, active membership and role inside the transaction
+after Organization and again after Repair lock waits, before private refund lookup,
+receipt replay or new writes. Committed downgrade →403; deactivation/session revoke
+→401. A revocation after the final authorization check does not cancel an already
+authorized in-flight transaction. This guarantee covers these three financial POSTs.
+Root writes explicitly use ReadCommitted even with a different connection default.
+Internal composition requires a ReadCommitted transaction; snapshot isolation is
+rejected before locks/writes because a second read would retain a stale grant.
 Exact schemas/responses: docs/openapi.json. Mobile repairs/payments.jsx retains
 body/key across uncertain failures; explicit retry cannot create a second receipt.
 

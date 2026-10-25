@@ -21,6 +21,14 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
   Полный набор доменных ACL: task-03–08 и stage acceptance, цикл двух
   организаций: task-09-01. Это тесты конкретных путей, не формальное доказательство
   отсутствия всех возможных race conditions.
+- Financial POSTs (ADR-052): payment/refund/discount повторно проверяют persisted
+  session/active membership/role через transaction client после Organization и
+  Repair locks. Первая проверка предшествует private refund lookup, вторая —
+  replay/write. Real HTTP/DB race tests подтверждают403 после committed downgrade,
+  401 после deactivation/logout во время ожидания и отсутствие ledger/audit effects.
+  Уже авторизованная последней проверкой транзакция может завершиться при более
+  позднем отзыве сессии; async cancellation не обещается. Другие mutation modules
+  не объявляются проверенными этим исправлением. audit/REMEDIATION_17.md.
 - SQL: raw queries в API — Prisma tagged templates с bind parameters;
   пользовательская сортировка ограничена shared Zod. Нет Unsafe raw query calls.
   task-09-02 сохраняет и ищет SQL/markup payload как данные, проверяет чужой

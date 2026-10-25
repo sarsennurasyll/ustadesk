@@ -47,6 +47,10 @@ identity API register/login/me, refresh rotation/reuse, session list/revoke/logo
 password recovery и membership switch реализованы в modules/auth; settings/members/
 one-use Mailpit invitations — modules/organizations, employee queries/mutations —
 modules/members (ADR-010/011/012, docs/auth.md).
+Payments/refunds/discounts recheck live session/membership/role inside the transaction
+after each Organization→Repair lock wait, before lookup/replay/write (ADR-052).
+Root writes force ReadCommitted; composed snapshot transactions fail before writes.
+financial-access-race.test.js proves queued revocation with real HTTP/PG blockers.
 Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
 Startup validates JWT secret >=32. Recovery responds before lookup/SMTP: bounded
 volatile queue, safe failure codes, graceful drain, no delivery promise across

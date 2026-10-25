@@ -1,0 +1,93 @@
+{
+  "date": "2026-10-25",
+  "baseline": {
+    "initialNegativeCasesFailed": 6,
+    "initialPositiveCasesPassed": 1,
+    "observedDeniedWrite": {
+      "status": 201,
+      "ledgerRows": 1,
+      "auditRows": 1
+    },
+    "repeatableReadDefaultStillFailedBeforeIsolationFix": true
+  },
+  "finding": "POT-001 financial POST scope confirmed",
+  "result": "fixed",
+  "cases": [
+    {
+      "case": "denies queued PAYMENT after the owner commits an administrator downgrade",
+      "passed": true
+    },
+    {
+      "case": "denies queued REFUND after the owner commits an administrator downgrade",
+      "passed": true
+    },
+    {
+      "case": "denies queued DISCOUNT after the owner commits an administrator downgrade",
+      "passed": true
+    },
+    {
+      "case": "denies a queued financial write after the owner deactivates membership and revokes sessions",
+      "passed": true
+    },
+    {
+      "case": "denies a queued financial write when logout commits before the organization lock is released",
+      "passed": true
+    },
+    {
+      "case": "rechecks refund permissions before looking up even a missing linked payment",
+      "passed": true
+    },
+    {
+      "case": "uses fresh grants even when the financial connection defaults to Repeatable Read",
+      "passed": true
+    },
+    {
+      "case": "rejects composition inside RepeatableRead rather than authorizing from a stale snapshot",
+      "passed": true
+    },
+    {
+      "case": "rejects composition inside Serializable rather than authorizing from a stale snapshot",
+      "passed": true
+    },
+    {
+      "case": "rechecks the session after waiting on the repair lock as well as the organization lock",
+      "passed": true
+    },
+    {
+      "case": "preserves committed receipts and requires current authorization even for an idempotent replay",
+      "passed": true
+    }
+  ],
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 479,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "automationTestsPassed": 208,
+    "rootWriteIsolation": "ReadCommitted",
+    "unsupportedComposition": [
+      "RepeatableRead",
+      "Serializable"
+    ],
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "A session revoke after final authorization does not cancel an admitted write",
+    "Other mutation modules require separate concurrency review",
+    "Vendor Zod3/node-forge findings remain open",
+    "Historical PostgreSQL SIGSEGV unresolved; no server or volume changes",
+    "No native/device/production checks in this server-only change"
+  ],
+  "baselineCommit": "28f1aa72a1a17412e67e3ca34275d183c1fc1fe4"
+}
