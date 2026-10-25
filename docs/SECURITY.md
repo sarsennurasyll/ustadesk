@@ -29,6 +29,13 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
   Уже авторизованная последней проверкой транзакция может завершиться при более
   позднем отзыве сессии; async cancellation не обещается. Другие mutation modules
   не объявляются проверенными этим исправлением. audit/REMEDIATION_17.md.
+- Stock/catalog/intake POSTs (ADR-053): движения склада, создание позиции/
+  поставщика и приёмка заказа reauthorize после Organization lock в ReadCommitted
+  через transaction client. Отозванный queued request не меняет carrying value,
+  остатки, справочники, номер заказа, status history или audit. Реальные FK wait
+  также учитываются: catalog insert раньше мог ждать владельца уже после auth.
+  Same-key replay требует свежего доступа. Reservation/assigned-technician и
+  journal mutations требуют отдельной проверки; audit/REMEDIATION_18.md.
 - SQL: raw queries в API — Prisma tagged templates с bind parameters;
   пользовательская сортировка ограничена shared Zod. Нет Unsafe raw query calls.
   task-09-02 сохраняет и ищет SQL/markup payload как данные, проверяет чужой

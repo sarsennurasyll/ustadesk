@@ -2701,7 +2701,7 @@
             }
           }
         },
-        "description": "OWNER/ADMINISTRATOR. Tenant from live membership. Customer/device must match and be active. Assignment: active same-tenant TECHNICIAN. Atomic UTC year numbering; no advances accepted. Identical requestId and payload returns original order (201); changed payload 409. Omitted requestId creates a new order.",
+        "description": "OWNER/ADMINISTRATOR. Tenant from live membership. Customer/device must match and be active. Assignment: active same-tenant TECHNICIAN. Atomic UTC year numbering; no advances accepted. Identical requestId and payload returns original order (201); changed payload 409. Omitted requestId creates a new order. After acquiring the Organization lock, revalidate the live session, active membership, role and original tenant/actor through the ReadCommitted transaction before private lookup, receipt replay or write. A queued request is rejected with 403 after a committed downgrade or 401 after deactivation/session revocation. The server explicitly chooses ReadCommitted even with a different connection default. A session revoke after this final authorization check does not cancel an admitted transaction.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4460,7 +4460,7 @@
     "/api/v1/inventory": {
       "post": {
         "summary": "Create zero-stock part",
-        "description": "Live tenant membership. OWNER/ADMINISTRATOR mutate; all staff read. Foreign IDs return 404.",
+        "description": "Live tenant membership. OWNER/ADMINISTRATOR mutate; all staff read. Foreign IDs return 404. After acquiring the Organization lock, revalidate the live session, active membership, role and original tenant/actor through the ReadCommitted transaction before private lookup, receipt replay or write. A queued request is rejected with 403 after a committed downgrade or 401 after deactivation/session revocation. The server explicitly chooses ReadCommitted even with a different connection default. A session revoke after this final authorization check does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -4694,7 +4694,7 @@
     "/api/v1/suppliers": {
       "post": {
         "summary": "Create tenant supplier",
-        "description": "Live tenant membership. OWNER/ADMINISTRATOR mutate; all staff read. Foreign IDs return 404.",
+        "description": "Live tenant membership. OWNER/ADMINISTRATOR mutate; all staff read. Foreign IDs return 404. After acquiring the Organization lock, revalidate the live session, active membership, role and original tenant/actor through the ReadCommitted transaction before private lookup, receipt replay or write. A queued request is rejected with 403 after a committed downgrade or 401 after deactivation/session revocation. The server explicitly chooses ReadCommitted even with a different connection default. A session revoke after this final authorization check does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -4851,7 +4851,7 @@
     "/api/v1/stock-movements": {
       "post": {
         "summary": "Append receipt or reasoned adjustment",
-        "description": "OWNER/ADMINISTRATOR only. Tenant-wide stock-operation key. Same normalized payload and actor returns original 201 receipt, changed payload returns 409. Transaction locks Organization and atomically writes balance plus immutable API ledger. Positive delta uses unitCostMinor or catalog purchasePriceMinor; negative adjustment removes floor(totalValue * removedQuantity / onHand) tiyn, with remainder retained until last unit. Negative movement unitCostMinor is the catalog reference price; valueDeltaMinor is authoritative. No edit/delete endpoints; corrections append a new movement. Negative adjustments cannot reduce quantity below reservedQuantity; reservation operations use the same Organization lock.",
+        "description": "OWNER/ADMINISTRATOR only. Tenant-wide stock-operation key. Same normalized payload and actor returns original 201 receipt, changed payload returns 409. Transaction locks Organization and atomically writes balance plus immutable API ledger. Positive delta uses unitCostMinor or catalog purchasePriceMinor; negative adjustment removes floor(totalValue * removedQuantity / onHand) tiyn, with remainder retained until last unit. Negative movement unitCostMinor is the catalog reference price; valueDeltaMinor is authoritative. No edit/delete endpoints; corrections append a new movement. Negative adjustments cannot reduce quantity below reservedQuantity; reservation operations use the same Organization lock. After acquiring the Organization lock, revalidate the live session, active membership, role and original tenant/actor through the ReadCommitted transaction before private lookup, receipt replay or write. A queued request is rejected with 403 after a committed downgrade or 401 after deactivation/session revocation. The server explicitly chooses ReadCommitted even with a different connection default. A session revoke after this final authorization check does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []

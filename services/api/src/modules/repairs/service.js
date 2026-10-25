@@ -12,8 +12,9 @@ export function repairView(record) {
 }
 export function createRepairService(prisma, secret) {
  const auth = createAuthService(prisma, secret);
- async function scope(header) {
-  const identity = await auth.authenticate(header);
+ async function scope(header, authenticator = auth, expected) {
+  const identity = await authenticator.authenticate(header);
+  if (expected && (identity.organization.id !== expected.organizationId || identity.membership.id !== expected.actorId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   if (!['OWNER', 'ADMINISTRATOR'].includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
   return identity.organization.id;
  }
@@ -151,6 +152,7 @@ export function createRepairService(prisma, secret) {
    const fingerprint = createHash('sha256').update(JSON.stringify(Object.keys(input).sort().map(key => [key, input[key]]))).digest('hex');
    return prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId}::uuid FOR UPDATE`;
+    await scope(header, createAuthService(tx, secret), { organizationId, actorId: membership.id });
     const previous = await tx.repairOrder.findUnique({ where: { organizationId_requestId: { organizationId, requestId: input.requestId } } });
     if (previous) {
      if (previous.fingerprint !== fingerprint) throw new AuthError(409, 'IDEMPOTENCY_CONFLICT', 'Request payload changed');
@@ -169,7 +171,7 @@ export function createRepairService(prisma, secret) {
     await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId: membership.id, action: 'REPAIR_CREATED', details: {} } });
     if (order.assignedMemberId) await enqueueRepairEvent(tx, { organizationId, repairOrderId: order.id, recipientId: order.assignedMemberId, kind: 'ASSIGNMENT', dedupKey: 'intake:' + order.id });
     return repairView(order);
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
  };
 }

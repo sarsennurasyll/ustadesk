@@ -761,3 +761,32 @@ private lookup first. Both cases have real HTTP/independent PostgreSQL regressio
 tests, including observed blocking PIDs, ledger/audit checks and authorized replay.
 No schema/migration, external charge or transport/UI contract change is needed.
 Details and validation: audit/REMEDIATION_17.md.
+
+## ADR-053 — serialize stock/catalog/intake writes with current administrator access
+
+POT-001 also reproduces for inventory item/supplier creation, stock receipt/
+adjustment and repair intake. Admission-only auth becomes stale behind the owner's
+Organization lock. Even the old catalog insert without an explicit lock waits on
+its Organization foreign-key check and can commit after role/session revocation.
+
+Keep the existing inventory/stock/repairs owning modules and admission checks.
+Catalog/supplier creation now joins the same Organization serialization used by
+stock, intake and owner mutations. After acquiring the lock, reauthenticate through
+the interactive transaction, enforce OWNER/ADMINISTRATOR and verify the original
+tenant/actor before private lookup, idempotent replay, counter or write. Reuse the
+existing inventoryAccess and repair scope helpers with an optional expected scope;
+do not add a parallel authorization service. Root writes explicitly use ReadCommitted
+so a snapshot connection default cannot retain pre-wait grants.
+
+Downgrade committed before this admission point returns403, inactive/revoked session
+returns401, with no business-state effects. A later session revoke does not cancel
+an admitted transaction; role mutations serialize on the same Organization row.
+The extra catalog lock deliberately orders metadata writes with permission changes;
+keeping admission-only auth or relying on the FK wait does not provide that policy.
+
+Ledger arithmetic, append-only corrections, tenant keys, UTC numbering, atomic
+intake/history/audit and schemas are preserved. All staff can still read the catalog;
+reservation/assigned-technician and journal mutations are separate review targets,
+not implicitly restricted to administrator roles by this change. Twenty-five actual
+HTTP/independent PostgreSQL tests cover invalid and valid grants, FK/explicit waits,
+replay, missing references and snapshot defaults. Details: audit/REMEDIATION_18.md.

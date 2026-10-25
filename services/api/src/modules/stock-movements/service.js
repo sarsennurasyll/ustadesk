@@ -10,10 +10,11 @@ export function createStockService(prisma, secret) {
  const access = inventoryAccess(prisma, secret);
  return {
   async create(header, input, requestKey) {
-   const { organizationId, actorId } = await access(header, true);
+   const initial = await access(header, true), { organizationId, actorId } = initial;
    const fingerprint = createHash('sha256').update(JSON.stringify([actorId, input.inventoryItemId, input.type, input.quantity, input.reason, input.unitCostMinor ?? null])).digest('hex');
    return prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId}::uuid FOR UPDATE`;
+    await inventoryAccess(tx, secret)(header, true, initial);
     const previous = await tx.stockMovement.findUnique({ where: { organizationId_requestKey: { organizationId, requestKey } } });
     if (previous) {
      if (previous.fingerprint !== fingerprint) throw new AuthError(409, 'IDEMPOTENCY_CONFLICT', 'Request payload changed');
@@ -29,7 +30,7 @@ export function createStockService(prisma, secret) {
     const stockValueMinor = BigInt(item.stockValueMinor.toFixed(0)) + delta;
     await tx.inventoryItem.update({ where: { id: item.id }, data: { quantity, stockValueMinor: stockValueMinor.toString() } });
     return tx.stockMovement.create({ data: { ...input, organizationId, actorId, requestKey, fingerprint, unitCostMinor, valueDeltaMinor: delta.toString(), balanceQuantity: quantity, balanceValueMinor: stockValueMinor.toString() } });
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
   async list(header, { inventoryItemId, page, pageSize }) {
    const { organizationId } = await access(header);

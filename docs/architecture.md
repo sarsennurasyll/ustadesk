@@ -89,7 +89,7 @@ CRM customers: modules/customers routes/shared Zod → service → Prisma Custom
 Repairs intake реализован (04-01; HTTP/PostgreSQL verification passed):
 modules/repairs owns atomic allocation and intake, shared owns schemas,
 mobile src/repairs owns list/form/detail/workplace/dashboard. Composite device/customer/tenant and member FK,
-Organization lock + RepairCounter; ADR-015. No financial effects. workflow.js owns explicit transitions/returns; order row lock serializes status/work and atomic audit. StatusHistory/RepairWork/AuditLog use composite order/actor tenant FK; assigned technician access, OWNER-only audit (ADR-016).
+Organization lock + RepairCounter; ADR-015. Intake reauthorizes the pinned actor/tenant through its ReadCommitted transaction after the lock, before replay/allocation (ADR-053). No financial effects. workflow.js owns explicit transitions/returns; order row lock serializes status/work and atomic audit. StatusHistory/RepairWork/AuditLog use composite order/actor tenant FK; assigned technician access, OWNER-only audit (ADR-016).
 
 
 Attachments: modules/attachments owns private local S3 adapter, sharp image validation/re-encode and metadata/audit transactions. Shared owns UUID/pagination input schemas. Attachment composite order/actor/tenant FK; repair row lock handles upload replay. Logical revoke/audit/AttachmentDeletion commit atomically; deletion-worker removes bytes after commit, fenced lease/max 5 attempts (ADR-034, additive migration 202610240024). Upload compensation remains outside SQL. Short ACL-gated presigned GET; already issued URLs retain their original <=60s TTL until physical deletion; assigned technician policy. Mobile src/repairs/attachments.jsx owns picker/camera/upload panel. ADR-017 and docs/stages/04.md describe capability TTL and failure windows.
@@ -107,7 +107,7 @@ Mobile estimate workflow remains in src/repairs: estimate-workflow.jsx reads sco
 
 Inventory catalog/suppliers are implemented in modules/inventory; stock-movements
 owns append-only receipt/adjustment and exact carrying value. Both stock balance
-and idempotent ledger receipt commit under Organization row lock (ADR-022).
+and idempotent ledger receipt commit under Organization row lock (ADR-022). Catalog/supplier creation uses that lock too; live pinned admin/session checks run through the ReadCommitted transaction after it, before lookup/replay/write (ADR-053).
 Mobile src/inventory/screen.jsx consumes shared schemas and tenant Query keys.
 Reservation operations belong to modules/inventory/reservations.js; shared tenant
 stock lock followed by repair lock, atomic balance/reservation/operation/audit.

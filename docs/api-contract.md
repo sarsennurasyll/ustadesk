@@ -144,6 +144,14 @@ Approvals (05-03): POST /approvals admin issue, GET /repairs/{id}/approvals admi
 
 Mobile estimate flow (05-04) consumes existing diagnostic/estimate/approval histories and POST /repairs/{id}/transitions with expectedStatus. Decision receipts retain version/time; expired/revoked/superseded outstanding challenges are labelled separately. Clarification requires an explicit reasoned return to diagnosis before creating a new version. No new endpoints, schema or automatic decision/status side effects.
 
+Queued administrative writes (ADR-053): POST /inventory, /suppliers,
+/stock-movements and /repairs acquire Organization lock and recheck live session,
+active membership, role and pinned tenant/actor through the transaction before
+lookup/replay/write. Explicit ReadCommitted prevents an old connection snapshot.
+Committed downgrade →403; deactivation/logout before this check →401, without
+stock/catalog/counter/order effects. A later session revoke does not cancel an
+already-admitted transaction. Other mutation paths have separate contracts.
+
 Inventory (06-01): GET/POST /inventory, GET /inventory/{id}, GET/POST /suppliers,
 GET/POST /stock-movements. Exact schemas OpenAPI 0.6.0. Staff read, admin roles write,
 foreign IDs 404. Initial quantity only 0; unique tenant SKU; min stock query <= minimum.

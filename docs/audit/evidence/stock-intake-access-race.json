@@ -1,0 +1,140 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "34b9f45b7ac92e7f1b6ceefa854d771a1ce99f51",
+  "finding": "POT-001 stock/catalog/intake scope confirmed",
+  "result": "fixed",
+  "baseline": {
+    "numPassedTests": 2,
+    "numFailedTests": 23,
+    "numPendingTests": 0
+  },
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 504,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "cases": [
+      {
+        "case": "denies queued INVENTORY after administrator downgrade without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued SUPPLIER after administrator downgrade without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued RECEIPT after administrator downgrade without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued ADJUSTMENT after administrator downgrade without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued INTAKE after administrator downgrade without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued INVENTORY after deactivation without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued SUPPLIER after deactivation without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued RECEIPT after deactivation without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued ADJUSTMENT after deactivation without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued INTAKE after deactivation without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued INVENTORY after logout without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued SUPPLIER after logout without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued RECEIPT after logout without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued ADJUSTMENT after logout without changing business state",
+        "passed": true
+      },
+      {
+        "case": "denies queued INTAKE after logout without changing business state",
+        "passed": true
+      },
+      {
+        "case": "uses fresh INVENTORY permissions even with a Repeatable Read connection default",
+        "passed": true
+      },
+      {
+        "case": "uses fresh SUPPLIER permissions even with a Repeatable Read connection default",
+        "passed": true
+      },
+      {
+        "case": "uses fresh RECEIPT permissions even with a Repeatable Read connection default",
+        "passed": true
+      },
+      {
+        "case": "uses fresh INTAKE permissions even with a Repeatable Read connection default",
+        "passed": true
+      },
+      {
+        "case": "denies a queued RECEIPT receipt replay after downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies a queued INTAKE receipt replay after downgrade",
+        "passed": true
+      },
+      {
+        "case": "rechecks RECEIPT permission before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "rechecks INTAKE permission before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "still permits a queued RECEIPT when the administrator grant remains valid",
+        "passed": true
+      },
+      {
+        "case": "still permits a queued INTAKE when the administrator grant remains valid",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "rootWriteIsolation": "ReadCommitted",
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Session revocation after the final check does not cancel an admitted transaction",
+    "Reservation/assigned-technician and journal mutations require separate concurrency review",
+    "Vendor Zod3/node-forge findings remain open",
+    "Historical PostgreSQL SIGSEGV unresolved",
+    "No native/device/production verification in this server-only change"
+  ]
+}
