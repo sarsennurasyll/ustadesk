@@ -111,6 +111,10 @@ and idempotent ledger receipt commit under Organization row lock (ADR-022). Cata
 Mobile src/inventory/screen.jsx consumes shared schemas and tenant Query keys.
 Reservation operations belong to modules/inventory/reservations.js; shared tenant
 stock lock followed by repair lock, atomic balance/reservation/operation/audit.
+Auth uses that transaction's connection after both waits, with pinned tenant/actor
+and fresh assigned-order scope; root writes force ReadCommitted (ADR-054).
+This avoids borrowing another pool connection and snapshot serialization errors
+on a concurrent unassignment; currently assigned TECHNICIAN remains authorized.
 Closing repairs requires explicit release/consume of outstanding reservations.
 Mobile src/repairs/parts.jsx owns selection and retry. Payments are implemented in modules/payments (ADR-024); modules/reports owns lifetime financial and read-only stock reconciliation snapshots (ADR-025), consumed by mobile repairs/reports.jsx on the admin dashboard. Financial totals use
 one tenant-scoped PostgreSQL numeric aggregate (financial-query.js), with each

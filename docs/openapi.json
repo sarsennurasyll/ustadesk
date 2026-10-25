@@ -5028,7 +5028,7 @@
     "/api/v1/inventory/{id}/reservations": {
       "post": {
         "summary": "Transactional reservation operation, tenant admin or assigned technician",
-        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS.",
+        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS. Live session, active membership and pinned tenant/actor are rechecked through the transaction after Organization lock before reservation lookup, and after Repair lock before replay/write. Root writes explicitly use ReadCommitted. OWNER/ADMINISTRATOR or the currently assigned TECHNICIAN remain allowed. A technician unassigned while waiting receives 404; a session revoked before the last check receives 401. A revoke after final authorization does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -5098,7 +5098,7 @@
     "/api/v1/reservations/{id}/consume": {
       "post": {
         "summary": "Transactional reservation operation, tenant admin or assigned technician",
-        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS.",
+        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS. Live session, active membership and pinned tenant/actor are rechecked through the transaction after Organization lock before reservation lookup, and after Repair lock before replay/write. Root writes explicitly use ReadCommitted. OWNER/ADMINISTRATOR or the currently assigned TECHNICIAN remain allowed. A technician unassigned while waiting receives 404; a session revoked before the last check receives 401. A revoke after final authorization does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -5168,7 +5168,7 @@
     "/api/v1/reservations/{id}/release": {
       "post": {
         "summary": "Transactional reservation operation, tenant admin or assigned technician",
-        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS.",
+        "description": "Original receipt replay for same actor/action/id/body/key. New key cannot repeat finalization. Consume records exact carrying value. Closing repairs with active reservations returns ACTIVE_RESERVATIONS. Live session, active membership and pinned tenant/actor are rechecked through the transaction after Organization lock before reservation lookup, and after Repair lock before replay/write. Root writes explicitly use ReadCommitted. OWNER/ADMINISTRATOR or the currently assigned TECHNICIAN remain allowed. A technician unassigned while waiting receives 404; a session revoked before the last check receives 401. A revoke after final authorization does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []

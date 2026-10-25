@@ -1,0 +1,128 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "ca0c14e40b1682dd150746c1ae8332f6f96c4437",
+  "result": "fixed",
+  "scope": "reservation mutation transaction auth and current assignment",
+  "baseline": {
+    "tests": 17,
+    "numPassedTests": 6,
+    "numFailedTests": 11,
+    "numPendingTests": 0,
+    "singleConnectionError": "P2028",
+    "snapshotWaitError": {
+      "prisma": "P2010",
+      "sql": "40001"
+    },
+    "unauthorizedCommitProven": false
+  },
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 524,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "cases": [
+      {
+        "case": "executes authorized RESERVE and its replay with one database connection",
+        "passed": true
+      },
+      {
+        "case": "executes authorized CONSUME and its replay with one database connection",
+        "passed": true
+      },
+      {
+        "case": "executes authorized RELEASE and its replay with one database connection",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot RESERVE after committed technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot CONSUME after committed technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot RELEASE after committed technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot RESERVE receipt replay after unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot CONSUME receipt replay after unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot RELEASE receipt replay after unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies queued RESERVE after session logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued CONSUME after session logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued RELEASE after session logout",
+        "passed": true
+      },
+      {
+        "case": "rechecks the RESERVE session after the repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "rechecks the CONSUME session after the repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "rechecks the RELEASE session after the repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "checks authentication before a missing CONSUME reservation lookup",
+        "passed": true
+      },
+      {
+        "case": "checks authentication before a missing RELEASE reservation lookup",
+        "passed": true
+      },
+      {
+        "case": "preserves RESERVE access after administrator becomes the assigned technician",
+        "passed": true
+      },
+      {
+        "case": "preserves CONSUME access after administrator becomes the assigned technician",
+        "passed": true
+      },
+      {
+        "case": "preserves RELEASE access after administrator becomes the assigned technician",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "writeIsolation": "ReadCommitted",
+    "assignedTechnicianStillAllowed": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Journal lock helper requires separate review",
+    "Session revoke after the final check does not cancel an admitted transaction",
+    "Vendor Zod3/node-forge findings remain open",
+    "Historical PostgreSQL SIGSEGV unresolved",
+    "No native/device/production checks in this server-only change"
+  ]
+}

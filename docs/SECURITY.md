@@ -34,8 +34,15 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
   через transaction client. Отозванный queued request не меняет carrying value,
   остатки, справочники, номер заказа, status history или audit. Реальные FK wait
   также учитываются: catalog insert раньше мог ждать владельца уже после auth.
-  Same-key replay требует свежего доступа. Reservation/assigned-technician и
-  journal mutations требуют отдельной проверки; audit/REMEDIATION_18.md.
+  Same-key replay требует свежего доступа. Journal mutations требуют отдельной
+  проверки; audit/REMEDIATION_18.md, reservation follow-up — ADR-054 ниже.
+- Reservations (ADR-054): auth после обоих locks использует тот же transaction
+  client, session/active membership и pinned tenant/actor. ReadCommitted повторно
+  проверяет assigned-order scope после ожидания. Unassignment даёт404 без effect,
+  session revoke —401 до lookup/replay/write; assigned TECHNICIAN остаётся разрешён.
+  На старом коде snapshot races давали SQL40001/HTTP500 с rollback, а не доказанный
+  unauthorized commit. Pool1 давал P2028/500; оба сбоя исправлены без сокрытия SQL
+  errors. Negative и positive independent DB tests: audit/REMEDIATION_19.md.
 - SQL: raw queries в API — Prisma tagged templates с bind parameters;
   пользовательская сортировка ограничена shared Zod. Нет Unsafe raw query calls.
   task-09-02 сохраняет и ищет SQL/markup payload как данные, проверяет чужой

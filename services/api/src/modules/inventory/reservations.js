@@ -4,8 +4,13 @@ import { movementValue } from '../stock-movements/service.js';
 const missing = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 export function createReservationService(prisma, secret) {
  const auth = createAuthService(prisma, secret);
- async function scope(header, tx, repairOrderId) {
-  const identity = await auth.authenticate(header);
+ async function authenticate(header, db = prisma, expected) {
+  const identity = await (db === prisma ? auth : createAuthService(db, secret)).authenticate(header);
+  if (expected && (identity.organization.id !== expected.organization.id || identity.membership.id !== expected.membership.id)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
+  return identity;
+ }
+ async function scope(header, tx, repairOrderId, expected) {
+  const identity = await authenticate(header, tx, expected);
   const organizationId = identity.organization.id, actorId = identity.membership.id;
   const order = await tx.repairOrder.findFirst({ where: { id: repairOrderId, organizationId, ...(identity.membership.role === 'TECHNICIAN' ? { assignedMemberId: actorId } : {}) } });
   if (!order) throw missing();
@@ -18,17 +23,18 @@ export function createReservationService(prisma, secret) {
    return prisma.$transaction(async tx => ({ items: await tx.stockReservation.findMany({ where, include: { item: { select: { name: true, sku: true } }, operations: { orderBy: { createdAt: 'asc' } } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }), pagination: { page, pageSize, total: await tx.stockReservation.count({ where }) } }), { isolationLevel: 'RepeatableRead' });
   },
   async mutate(header, action, id, input, requestKey) {
-   const identity = await auth.authenticate(header), organizationId = identity.organization.id;
+   const identity = await authenticate(header), organizationId = identity.organization.id;
    const fingerprint = createHash('sha256').update(JSON.stringify([identity.membership.id, action, id, input])).digest('hex');
    return prisma.$transaction(async tx => {
     // All stock writers take this lock. Repair lock is second; closing only
     // takes the repair lock, and rejects outstanding reservations.
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId}::uuid FOR UPDATE`;
+    await authenticate(header, tx, identity);
     const existing = action === 'RESERVE' ? null : await tx.stockReservation.findFirst({ where: { id, organizationId } });
     if (action !== 'RESERVE' && !existing) throw missing();
     const repairOrderId = existing?.repairOrderId ?? input.repairOrderId;
     await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid AND "organizationId" = ${organizationId}::uuid FOR UPDATE`;
-    const { actorId, order } = await scope(header, tx, repairOrderId);
+    const { actorId, order } = await scope(header, tx, repairOrderId, identity);
     const previous = await tx.reservationOperation.findUnique({ where: { organizationId_requestKey: { organizationId, requestKey } } });
     if (previous) {
      if (previous.fingerprint !== fingerprint) throw new AuthError(409, 'IDEMPOTENCY_CONFLICT', 'Request payload changed');
@@ -51,7 +57,7 @@ export function createReservationService(prisma, secret) {
     const operation = await tx.reservationOperation.create({ data: { organizationId, reservationId: reservation.id, actorId, action, reason: input.reason, requestKey, fingerprint, valueDeltaMinor: valueDeltaMinor.toString() } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId, actorId, action: 'STOCK_' + action, details: { reservationId: reservation.id, operationId: operation.id } } });
     return operation;
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
  };
 }

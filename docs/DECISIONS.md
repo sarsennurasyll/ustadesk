@@ -790,3 +790,31 @@ reservation/assigned-technician and journal mutations are separate review target
 not implicitly restricted to administrator roles by this change. Twenty-five actual
 HTTP/independent PostgreSQL tests cover invalid and valid grants, FK/explicit waits,
 replay, missing references and snapshot defaults. Details: audit/REMEDIATION_18.md.
+
+## ADR-054 — reservation auth must use the held transaction and current assignment
+
+Reservation mutate already rechecked auth after Repair lock, but used the root
+Prisma client while holding an interactive transaction. With connection_limit1,
+the auth read waits for the held connection, the transaction expires and the next
+findFirst raises P2028/HTTP500. A real assigned-technician request cannot finish.
+Using a larger default pool hides the dependency and does not fix exhaustion.
+
+Bind live authentication to the transaction for scope and both post-lock checks.
+Pin the original tenant/actor after Organization lock before private reservation
+lookup, then check current session/membership and assigned order after Repair lock,
+before replay/write. Retain OWNER/ADMINISTRATOR or assigned TECHNICIAN policy;
+a former administrator who is still the assigned technician must remain allowed.
+
+Root writes explicitly use ReadCommitted. In the former snapshot default, waiting
+for an assignment update raises P2010/SQL40001 at FOR UPDATE and returns500 with
+rollback; the tests did not prove an unauthorized commit. The chosen isolation
+reads the committed assignment and returns domain404 without stock effects, even
+for receipt replay. Do not map a hidden SQL failure to404 or suppress error codes:
+the regression also asserts no underlying database query errors.
+
+Keep Organization→Repair order, exact carrying values, balances, immutable
+operations/audit and idempotency. Current grants are the admission point; a session
+revoke after the final check does not cancel an already-admitted transaction.
+No schema, pool size, timeout, limiter or global database setting change. Journal
+mutations using their own lock helper are a separate follow-up. Twenty real HTTP/
+independent PostgreSQL regressions and actual error codes: audit/REMEDIATION_19.md.

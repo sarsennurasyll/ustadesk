@@ -53,8 +53,11 @@ Root writes force ReadCommitted; composed snapshot transactions fail before writ
 financial-access-race.test.js proves queued revocation with real HTTP/PG blockers.
 Inventory catalog/supplier/stock movement writes and repair intake also recheck
 the pinned tenant/actor and live role/session after Organization lock, using
-transaction-bound auth and explicit ReadCommitted (ADR-053). Reservation/journal
-mutation paths remain separate review targets; no blanket revocation guarantee.
+transaction-bound auth and explicit ReadCommitted (ADR-053).
+Reservations use the transaction connection for auth after both locks and explicit
+ReadCommitted (ADR-054): one-connection writes/replays work, unassigned technician
+gets404 without effects; assigned technician remains allowed after admin downgrade.
+Journal mutation paths remain separate review targets; no blanket revocation guarantee.
 Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
 Startup validates JWT secret >=32. Recovery responds before lookup/SMTP: bounded
 volatile queue, safe failure codes, graceful drain, no delivery promise across

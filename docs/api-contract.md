@@ -174,6 +174,14 @@ receipt, changed payload 409 IDEMPOTENCY_CONFLICT. Повтор завершен
 с причиной разрешает отмену. Quantity = physical; availableQuantity = quantity -
 reservedQuantity. Consume cost хранится в ReservationOperation.valueDeltaMinor,
 receipt/adjustment cost — в StockMovement. OpenAPI содержит точные схемы.
+ADR-054: live session/active membership и pinned tenant/actor перечитываются через
+transaction client после Organization lock до reservation lookup и после Repair
+lock до scoped order lookup/replay/write. Root transactions явно ReadCommitted.
+Снятый во время ожидания TECHNICIAN получает404 без stock/operation/audit effects;
+revoked session до последней проверки —401, в том числе для отсутствующего ID.
+Назначенный TECHNICIAN сохраняет доступ после downgrade ADMINISTRATOR→TECHNICIAN.
+Same-key replay требует текущего доступа. Поздний revoke после final admission
+не отменяет уже разрешённую транзакцию. Wire schemas/стоимость/закрытие прежние.
 
 ### 06-03 manual payments (ADR-024)
 
