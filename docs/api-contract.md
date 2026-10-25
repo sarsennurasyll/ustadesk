@@ -99,6 +99,16 @@ ADR-012. OWNER управляет; ADMINISTRATOR читает members; TECHNICIA
 email своей Bearer session. Токен не возвращается через API. Settings locale
 ru/kk/en не меняет wire error codes; UI переводит стабильные codes.
 
+Tracking/portal admission (ADR-060): issue/revoke/visibility use transaction-bound
+admin auth and pinned member/tenant after scoped Repair lock in ReadCommitted,
+before receipt/lookup/effect. Logout/inactive →401, downgrade →403. Portal list/
+details recheck the original live capability after reads. File proxy after S3 GET
+uses one fresh capability+file relation filter (same token/order/tenant/scope,
+expiry/revoke, current opt-in and non-revoked photo) before bytes. Invalid/private
+→404 before integrity errors; a valid corrupted PDF still →503 DOCUMENT_UNAVAILABLE.
+Expiry is checked after database awaits, including basic tracking view. No wire/
+TTL/limiter/retry or consent changes; later revoke cannot retract admitted bytes.
+
 Mobile consumer: src/auth/session.js использует /auth/me до показа protected routes,
 один refresh на параллельные 401 и максимум один повтор запроса. Refresh 401 очищает
 identity/vault/cache; сетевой сбой сохраняет credentials для retry. Logout очищает

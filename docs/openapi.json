@@ -6207,7 +6207,7 @@
     "/api/v1/repairs/{id}/tracking-links": {
       "post": {
         "summary": "Issue read-only tracking capability (tenant OWNER/ADMINISTRATOR)",
-        "description": "Random 32 bytes; SHA-256 at rest. TTL default/max 30 days. Each POST issues a new link; raw token cannot be recovered. Relative URL /tracking/{token}; portal UI deferred. 120 requests/IP/min across tracking routes; no forwarded-IP trust.",
+        "description": "Random 32 bytes; SHA-256 at rest. TTL default/max 30 days. Each POST issues a new link; raw token cannot be recovered. Relative URL /tracking/{token}; portal UI deferred. 120 requests/IP/min across tracking routes; no forwarded-IP trust. Transaction-bound live OWNER/ADMINISTRATOR authentication pins membership/tenant and is repeated after the scoped Repair lock before lookup, receipt, mutation or audit. Explicit ReadCommitted supports snapshot defaults and one-connection pools. Lost session/inactive membership returns 401; downgrade returns 403 with no effects. Revocation after final admission cannot cancel an admitted write.",
         "security": [
           {
             "bearerAuth": []
@@ -6341,13 +6341,14 @@
           "429": {
             "description": "RATE_LIMITED"
           }
-        }
+        },
+        "description": " Transaction-bound live OWNER/ADMINISTRATOR authentication pins membership/tenant and is repeated after the scoped Repair lock before lookup, receipt, mutation or audit. Explicit ReadCommitted supports snapshot defaults and one-connection pools. Lost session/inactive membership returns 401; downgrade returns 403 with no effects. Revocation after final admission cannot cancel an admitted write."
       }
     },
     "/api/v1/public/tracking/{token}": {
       "get": {
         "summary": "Read allowlisted repair fields using tracking capability",
-        "description": "No CRM contacts, notes, finances, files or approval authority. Unknown/malformed/expired/revoked/wrong scope all 404. 120 requests/IP/min across tracking routes including malformed guesses.",
+        "description": "No CRM contacts, notes, finances, files or approval authority. Unknown/malformed/expired/revoked/wrong scope all 404. 120 requests/IP/min across tracking routes including malformed guesses. Expiry is checked again after the lookup completes; expiry elapsing during that lookup returns 404. The public response allowlist is unchanged.",
         "security": [],
         "parameters": [
           {
@@ -6558,7 +6559,8 @@
           "429": {
             "description": "Rate limited"
           }
-        }
+        },
+        "description": " After assembling the response, recheck the same live TRACKING_READ capability, organization/order binding, revocation and current expiry before releasing data. Revocation/expiry during database reads returns the same non-disclosing 404. No consent or delivery side effects."
       }
     },
     "/api/v1/public/tracking/{token}/portal/{kind}/{fileId}": {
@@ -6606,7 +6608,8 @@
           "429": {
             "description": "Rate limited"
           }
-        }
+        },
+        "description": " After real S3 GET, one fresh database filter checks the same capability and order/tenant binding together with current file opt-in and photo revocation before byte release. Expiry is also checked after the database read. Denied capability/file returns 404 before revealing a PDF integrity failure; a still-authorized corrupted PDF remains 503 DOCUMENT_UNAVAILABLE. No SQL transaction spans storage; a later revoke cannot retract admitted bytes."
       }
     },
     "/api/v1/repairs/{id}/portal-files/{kind}/{fileId}": {
@@ -6684,7 +6687,8 @@
           "404": {
             "description": "Foreign or missing repair/file"
           }
-        }
+        },
+        "description": " Transaction-bound live OWNER/ADMINISTRATOR authentication pins membership/tenant and is repeated after the scoped Repair lock before lookup, receipt, mutation or audit. Explicit ReadCommitted supports snapshot defaults and one-connection pools. Lost session/inactive membership returns 401; downgrade returns 403 with no effects. Revocation after final admission cannot cancel an admitted write."
       }
     },
     "/api/v1/documents/{id}": {
@@ -6785,7 +6789,8 @@
           "429": {
             "description": "Unavailable or invalid input"
           }
-        }
+        },
+        "description": " After assembling the response, recheck the same live TRACKING_READ capability, organization/order binding, revocation and current expiry before releasing data. Revocation/expiry during database reads returns the same non-disclosing 404. No consent or delivery side effects."
       }
     },
     "/api/v1/notifications": {

@@ -43,6 +43,11 @@ expiry/revoke и PostgreSQL IP limiter; публичный select не чита�
 ADR-026/028; portal UI читает отдельный /portal endpoint с latest estimate и opt-in
 Attachment/Document. Public service владеет live capability file proxy и admin
 publication/audit. Storage URLs не выдаются; default private, ADR-027 documents.
+ADR-060: admin issue/revoke/visibility serialize on scoped Repair with pinned
+transaction auth/ReadCommitted after the wait. Portal data rechecks capability
+after assembly; file release uses one fresh capability+visibility query after S3
+and before integrity reporting/bytes. Expiry is also checked after DB awaits.
+No transaction spans storage, no change to public projection, consent or limiter.
 
 Карта владельцев: [MODULE_MAP.md](MODULE_MAP.md). Принятые решения:
 [DECISIONS.md](DECISIONS.md). Стабильные API: [api-contract.md](api-contract.md).

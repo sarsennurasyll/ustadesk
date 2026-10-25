@@ -961,3 +961,31 @@ Authorization remains an admission point: already released photo URLs retain
 original <=60s TTL until physical deletion; later revoke cannot retract an admitted
 response. Thirty-eight real HTTP/PG/S3 cases use a loopback forwarding proxy to
 delay real signed responses without mocking storage. Audit/REMEDIATION_24.md.
+
+## ADR-060 — fresh publication authority and public capability admission
+
+Tracking issue/revoke and portal file visibility used a pre-transaction admin
+grant. Their writes or audit FK checks could wait on Repair while logout,
+deactivation or downgrade committed. Serialize these three paths on the scoped
+Repair row, using transaction-bound auth before/after the wait and pinned initial
+membership/tenant. Explicit ReadCommitted prevents stale snapshot admission and
+does not require a second connection. The fresh check precedes private lookups,
+losing revoke receipts and all effects. Existing token randomness/hash-at-rest,
+TTL limits, repeat policies, projections and atomic audit stay unchanged.
+
+Portal files read S3 after checking capability/visibility only once. Revalidate
+after GET using one fresh token query with a relational file filter: same token
+ID/hash/scope/order/tenant, live expiry/revocation, opt-in and non-revoked photo.
+This avoids a gap between separate final capability and visibility queries. Check
+PDF SHA-256 after this admission so revoked/private requests get404 rather than
+an integrity error; authorized corrupt PDFs still fail503. Do not hold a database
+transaction across storage. Already admitted bytes cannot be retracted.
+
+Portal summary/details recheck capability after assembling data. Both capability
+helper and basic tracking lookup compare returned expiry to the current clock
+after the database await, not just a timestamp bound before it. Public reads
+remain read-only and cannot authorize a customer decision. Alternative pre-wait
+grants or a larger pool do not solve the race; longer TTLs or limiter changes
+would weaken policy. No migrations, new endpoints, global DB settings or external
+delivery. Forty-six real HTTP/PostgreSQL/S3 regressions and delayed-response
+proofs are described in audit/REMEDIATION_25.md.

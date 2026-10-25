@@ -8,6 +8,15 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
 
 ## Проверенные границы
 
+- Tracking/portal (ADR-060): staff issue/revoke/visibility use pinned transaction
+  auth/ReadCommitted after scoped Repair lock before effects or revoke receipts.
+  Public bytes after S3 require one fresh capability+file relation check for
+  token/order/tenant/scope/expiry/revoke and current opt-in/photo revocation;
+  denied requests get404 before PDF integrity errors. Valid corrupt PDF stays503.
+  List/details recheck capability after reads; basic view rechecks actual expiry
+  after lookup. No storage-spanning SQL or public consent side effects. Later
+  revoke cannot retract admitted bytes. Evidence: audit/REMEDIATION_25.md.
+
 - Private files (ADR-059): photo upload/revoke используют pinned transaction
   auth/ReadCommitted после scoped Repair lock. Photo URL выдаётся после повторной
   ACL проверки по завершении storage signing/setup; прежние60s URLs не отзываются

@@ -166,6 +166,11 @@ Portal UI/customer QR implemented in apps/customer-web; relative /tracking/{toke
 Separate /public/tracking/{token}/portal adds latest estimate and opt-in files;
 Attachment/Document customerVisible defaults false, admin tenant publication/audit,
 live capability byte proxy (no S3 URLs), migration 202610230017; ADR-028.
+ADR-060: tracking issue/revoke/visibility recheck pinned admin via transaction
+after scoped Repair lock, explicitly ReadCommitted. Portal data rechecks live
+capability after reads; bytes after S3 require one fresh capability+file filter
+before SHA errors/release. Basic view also checks expiry after lookup. No SQL
+spans S3; wire/TTL/limiter/consent unchanged. tracking-access-race.test.js.
 Documents: modules/documents, six PDF types/ru-kk-en embedded Noto Sans;
 Document migration 202610230016_documents, RepeatableRead immutable API snapshot,
 private S3 bytes+SHA-256 and live admin tenant download, optional requestId retry.

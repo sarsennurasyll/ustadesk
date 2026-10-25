@@ -1,0 +1,244 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "2043c881ce0d1809e43188319737ed0a80fe26dd",
+  "result": "fixed",
+  "scope": "tracking and portal admission after database/storage waits",
+  "initialRegressionBaseline": {
+    "numPassedTests": 12,
+    "numFailedTests": 30,
+    "numPendingTests": 0
+  },
+  "initialFullRun": {
+    "success": false,
+    "numPassedTests": 742,
+    "numFailedTests": 1,
+    "numPendingTests": 0
+  },
+  "integrityReview": {
+    "numPassedTests": 1,
+    "numFailedTests": 2,
+    "numPendingTests": 42
+  },
+  "expiryReview": {
+    "numPassedTests": 0,
+    "numFailedTests": 1,
+    "numPendingTests": 45
+  },
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 743,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "focusedTestsPassed": 60,
+    "cases": [
+      {
+        "case": "staff tracking writes on an isolated schema keeps authorized ISSUE and its retry policy working on one connection",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema keeps authorized REVOKE and its retry policy working on one connection",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema keeps authorized PHOTO and its retry policy working on one connection",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema keeps authorized DOCUMENT and its retry policy working on one connection",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies foreign ISSUE with one connection and unchanged data",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies foreign REVOKE with one connection and unchanged data",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies foreign PHOTO with one connection and unchanged data",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies foreign DOCUMENT with one connection and unchanged data",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued ISSUE after logout with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued REVOKE after logout with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued PHOTO after logout with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued DOCUMENT after logout with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued ISSUE after deactivation with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued REVOKE after deactivation with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued PHOTO after deactivation with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued DOCUMENT after deactivation with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued ISSUE after downgrade with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued REVOKE after downgrade with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued PHOTO after downgrade with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies queued DOCUMENT after downgrade with no persisted effect",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies snapshot ISSUE after downgrade without SQL errors",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies snapshot REVOKE after downgrade without SQL errors",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies snapshot PHOTO after downgrade without SQL errors",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema denies snapshot DOCUMENT after downgrade without SQL errors",
+        "passed": true
+      },
+      {
+        "case": "staff tracking writes on an isolated schema requires a live session for the losing concurrent revoke receipt",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release photos after link revocation during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release documents after link revocation during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release photos after link expiry during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release documents after link expiry during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release photos after opt-out during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release documents after opt-out during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release photos after capability scope changes during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release documents after capability scope changes during S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release a logically revoked photo after its S3 GET",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter keeps authorized delayed photos readable without staff sessions or consent writes",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter keeps authorized delayed documents readable without staff sessions or consent writes",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release delayed portal list data after revoke",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release delayed portal list data after expire",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release delayed portal details data after revoke",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not release delayed portal details data after expire",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not bind a valid capability to another order photos",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter does not bind a valid capability to another order documents",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter checks current publication before disclosing PDF integrity failure after null",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter checks current publication before disclosing PDF integrity failure after revoke",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter checks current publication before disclosing PDF integrity failure after hide",
+        "passed": true
+      },
+      {
+        "case": "public portal release on a separate additive schema without bypassing the limiter rejects a tracking view whose actual expiry elapses during the lookup",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "writeIsolation": "ReadCommitted",
+    "postStorageCombinedCapabilityAndFileCheck": true,
+    "publicReadsHaveNoConsentSideEffects": true,
+    "scanRecheckPassed": 4,
+    "observedWorkerRunsPassed": 8,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Late revoke cannot retract admitted bytes",
+    "Initial full run EMAIL claim failure remains unexplained; stored PENDING attempt0 retained",
+    "Vendor High, historical PostgreSQL SIGSEGV and supervisor EPERM remain open",
+    "No new native/device/production checks"
+  ]
+}

@@ -26,6 +26,14 @@ capability/scope/expiry/revoke/opt-in, проксирует private S3 bytes б�
 PDF проверяется по SHA-256, отдаётся attachment; JPEG inline; nosniff/no-store/
 no-referrer. Файл другого заказа/tenant не выдаётся. Уже полученные байты не отозвать.
 
+ADR-060: staff issue/revoke/visibility повторно проверяют live admin после
+scoped Repair lock через transaction client в ReadCommitted. Portal list/details
+после чтений заново проверяют исходную capability. После S3 GET один fresh query
+проверяет capability и current file visibility/revocation вместе, до SHA ошибки
+и выдачи bytes. Отозванная/истёкшая/private ссылка получает404; valid corrupted
+PDF сохраняет503. Expiry проверяется также после DB lookup. SQL не охватывает S3,
+поздний revoke после final admission не отменяет уже допущенный response.
+
 Хостинг: build и `/api` на одном origin; SPA fallback `/tracking/*` → index.html.
 На HTML и API обязательны Cache-Control:no-store, Referrer-Policy:no-referrer,
 X-Content-Type-Options:nosniff. Исключить capability пути из access logs и analytics,
