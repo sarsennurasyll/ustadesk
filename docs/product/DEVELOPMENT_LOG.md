@@ -61,3 +61,24 @@
   новом helper; исправлен только этот whitespace, проверка не отключалась.
 - Phase0 до exact remote confirmation остаётся IN_PROGRESS. Следующая работа —
   Foundation CX с проверкой существующего поведения, затем DS по dependencies.
+
+
+## 2026-10-25 — Phase0 VERIFIED; начало CX-01
+
+Migration commit `a27d33d6c193ef06f281f7269e40bc628ffa79ca` опубликован обычным
+push, exact remote SHA и author/committer подтверждены. Source/index/history
+Gitleaks и content/PII/whitespace PASS до commit и повторно до push. Фаза0 VERIFIED
+по локальным gates и опубликованной миграции; это не объявляет cloud CI или весь
+Goal завершённым. Private backup/evidence не опубликованы.
+
+Следующая P0 без зависимостей — CX-01. Первичный аудит подтверждает существующие
+loopback-only ограничения S3 и SMTP в storage.js/auth/mail.js/notifications/adapters.js;
+config.js ещё не валидирует remote/TLS/public endpoint settings. SMTP_PASSWORD
+уже redacted в logger.js — повторно реализовывать redaction не нужно, нужен test.
+Изменения внешних адаптеров будут проверяться локально: Mailpit и изолированные
+transport mocks, без реального S3/SMTP provisioning, отправки писем или deployment.
+CX-01 IN_PROGRESS, acceptance ещё не подтверждены.
+
+Проверен actual Cloud Actions run для a27d33d: completed/startup_failure.
+Cloud jobs не подтверждены выполнением; локальные gates не называют cloud CI
+успешным. Настройки аккаунта/оплаты/permissions не менялись.

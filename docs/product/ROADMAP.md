@@ -6,7 +6,7 @@
 
 | Организационная фаза Goal | Задачи/объём | Состояние |
 |---|---|---|
-| 0 — миграция процесса | импорт, registry, backup, retirement runner, перенос checks/Docker/CI, инструкции | IN_PROGRESS |
+| 0 — миграция процесса | импорт, registry, backup, retirement runner, перенос checks/Docker/CI, инструкции | VERIFIED |
 | 1 — Foundation | CX-01–07, CX-11, CX-33; существующий код проверяется до изменения | PENDING |
 | 2 — Design System | CX-20, CX-21, CX-24, CX-26 | PENDING |
 | 3 — Core UX | CX-08–10, CX-12–19, CX-22–23, CX-27, CX-32 | PENDING |
@@ -28,7 +28,8 @@ P0 раньше P1 при готовых зависимостях; P2 не за�
 - [x] Docker/CI/restore/dev tooling не зависят от auto-codex.sh или удалённых файлов.
 - [x] AGENTS/Skills/актуальные инструкции согласованы с Goal Mode.
 - [x] Post-migration local gates:744 app cases, independent HTTP/DB, builds, static/security tests.
-- [ ] Обычная публикация migration commit и exact remote SHA подтверждены.
+- [x] Обычная публикация migration commit и exact remote SHA подтверждены:
+  `a27d33d6c193ef06f281f7269e40bc628ffa79ca` (ветка codex/ustadesk-development).
 
 ## Gates
 

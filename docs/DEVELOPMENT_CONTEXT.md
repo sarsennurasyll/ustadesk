@@ -5,7 +5,8 @@
 Master Report импортирован полностью, но его A.0 runner/commit ограничения
 заменены актуальным заданием владельца. Фаза0 migration: старый Codex loop/queue/publisher удалён;
 SQL/report/security/HTTP probes — scripts/quality, services — scripts/dev,
-Compose — infrastructure/compose.yaml. Post-migration gates ещё выполняются.
+Compose — infrastructure/compose.yaml. Post-migration gates и обычная публикация подтверждены: a27d33d6 (Phase0 VERIFIED).
+Следующая CX-01 IN_PROGRESS: initial audit S3/SMTP/config; acceptance ещё pending.
 Private caches/evidence — .local/; исторический .codex-progress перенесён в .local/archive/legacy-runner/,
 receipts/attestation не переписаны. Архив: docs/archive/legacy-development/README.md.
 Ни одна CX не VERIFIED только из-за регистрации; legacy36 задач — baseline.

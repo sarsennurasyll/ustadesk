@@ -9,8 +9,8 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: —.
 - Модули: `services/api/src/modules/attachments/storage.js`, `services/api/src/modules/auth/mail.js`, `notifications/adapters.js`, `services/api/src/config.js`, `app.js`, `server.js`, `services/api/src/modules/notifications/adapters.js`, `.env.example`, `docs/DECISIONS.md`, `docs/OPERATIONS.md`.
-- Статус: **PENDING**.
-- Результат проверки: целиком не проверена; existing/partial implementation сверяется перед началом.
+- Статус: **IN_PROGRESS**.
+- Результат проверки: аудит подтвердил loopback-only S3/SMTP и отсутствие remote/TLS validation в config.js; SMTP_PASSWORD уже redacted. Код ещё не изменён, acceptance pending. Baseline и Phase0: a27d33d6c193ef06f281f7269e40bc628ffa79ca,744 app cases PASS.
 - Commit SHA после выполнения: —.
 - Проверки: unit для `createStorage` (выбор endpoint, отказ http в production), unit для mailer (allow-remote, TLS, from); существующие интеграционные — без изменений.
 
