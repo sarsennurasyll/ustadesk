@@ -878,3 +878,29 @@ include no-effect denial, source/destination distinction, one-connection valid
 flows and anonymous onboarding. Baseline also observed one snapshot settings
 serialization rollback rather than a commit; do not label every failure as a
 successful unauthorized write. Actual evidence: audit/REMEDIATION_21.md.
+
+## ADR-057 — admit CRM mutations with live transaction auth and preserve device history
+
+Customer/device writes authenticated before waiting for Organization. A role downgrade,
+logout or membership deactivation could commit during that wait, leaving a stale grant
+for create/update/archive and archive replay. Reuse each private scope helper with a
+transaction-bound authenticator and pinned original user/member/tenant after the lock,
+before private lookups or effects. Keep OWNER/ADMINISTRATOR policy and explicit
+ReadCommitted for both root transactions, including snapshot-default connections.
+Lists retain their RepeatableRead snapshots; response projections remain unchanged.
+
+A separate reachable failure was device customer reassignment after repair intake:
+the existing composite RepairOrder→Device FK rejected UPDATE with P2003/HTTP500.
+Reject that change as409 DEVICE_HAS_REPAIRS when any linked RepairOrder exists.
+Use the same Organization lock as intake to serialize both orders of the race.
+Metadata corrections with unchanged customer and pre-history reassignment remain
+valid. Do not rewrite repair customer links, remove the FK or migrate historical data.
+An explicit domain check gives a useful conflict while the FK remains a final guard.
+
+Alternative: cached pre-lock identity or snapshot reauthentication cannot establish
+fresh authority. Running the second check on the root client can also exhaust a
+one-connection pool. Transaction auth avoids that dependency. A revoke after the
+final admission point does not cancel a transaction already admitted. No schema,
+JWT, role, timeout, limiter or global DB changes. Forty-one real HTTP/PostgreSQL
+regressions prove blocked waits, unchanged persisted state, replay policy, pool1,
+snapshot defaults and both intake/transfer schedules. Evidence: audit/REMEDIATION_22.md.

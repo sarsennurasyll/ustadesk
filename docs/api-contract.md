@@ -109,6 +109,17 @@ CRM: /api/v1/customers GET/POST, /customers/:id GET/PATCH/DELETE (архив). O
 
 Devices: /api/v1/devices GET/POST, /devices/{id} GET/PATCH/DELETE. Shared deviceCreate/Update/List schemas; OWNER/ADMINISTRATOR, TECHNICIAN 403. Manufacturer/model/type обязательны, serialNumber optional/null; customerId UUID того же tenant. Foreign IDs/association 404, archived customer association 409 CUSTOMER_ARCHIVED, PATCH archived device 409 DEVICE_ARCHIVED. List customerId/search (manufacturer/model/type/serialNumber), sortBy model/createdAt/updatedAt, stable id tie-break, pagination и archived как customers. DELETE сохраняет запись и связь, повтор возвращает прежний archivedAt; POST создаёт при каждом повторе. Архив клиента не удаляет устройства. OpenAPI содержит точные wire schemas.
 
+CRM writes (ADR-057): POST/PATCH/DELETE клиентов и устройств повторно проверяют
+live session, active OWNER/ADMINISTRATOR и исходный user/member/tenant через
+transaction connection после Organization lock. Root transaction явно ReadCommitted;
+отозванная сессия/неактивное membership дают401, понижение до TECHNICIAN —403,
+до private lookup, возврата прежнего архива или записи. Поздний revoke после
+final admission не отменяет допущенную транзакцию. Device PATCH со сменой customerId
+при наличии любого RepairOrder возвращает409 DEVICE_HAS_REPAIRS без изменения
+устройства/заказов. Исправление обычных полей с прежним клиентом и смена клиента
+до первого ремонта разрешены. Intake и смена клиента используют общий tenant lock;
+composite FK сохраняется, чужие/архивные association checks остаются прежними.
+
 CRM history: GET /api/v1/customers/{id}/history и /devices/{id}/history возвращают
 {data:{items:[{id,number,status,acceptedAt,reportedIssue}]}}: последние 100 реальных
 заказов по acceptedAt desc/id asc. OWNER/ADMINISTRATOR, live membership;

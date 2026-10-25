@@ -8,6 +8,15 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
 
 ## Проверенные границы
 
+- CRM writes (ADR-057): create/update/archive клиентов и устройств проверяют
+  live session/active OWNER или ADMINISTRATOR и pinned user/member/tenant через
+  transaction client после Organization lock, явно ReadCommitted. Queued logout,
+  deactivation и downgrade не меняют данные; archive replay требует свежего
+  доступа. Блокировка также сериализует смену клиента устройства с intake:
+  existing repair history даёт409 DEVICE_HAS_REPAIRS до UPDATE, composite FK
+  остаётся финальной защитой. Это admission point, а не отмена уже допущенного
+  запроса при позднем revoke. Реальные HTTP/PG cases: audit/REMEDIATION_22.md.
+
 - Organization owner writes/accept (ADR-056): current session, active membership
   и source user/member/tenant rechecked внутри ReadCommitted после Organization
   wait, до settings/target member/invitation/email effects или token consumption.

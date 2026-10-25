@@ -1,0 +1,209 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "f3ed401159ba6f94fc436aed8415c747956cfb5c",
+  "result": "fixed",
+  "scope": "post-lock CRM mutation admission and domain conflict for historical device reassignment",
+  "baseline": {
+    "numPassedTests": 8,
+    "numFailedTests": 33,
+    "numPendingTests": 0
+  },
+  "historicalTransferBaselineError": "P2003/HTTP500",
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 618,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "focusedTestsPassed": 54,
+    "cases": [
+      {
+        "case": "denies queued CUSTOMER_CREATE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_UPDATE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_ARCHIVE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_CREATE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_UPDATE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_ARCHIVE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_CREATE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_UPDATE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_ARCHIVE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_CREATE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_UPDATE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_ARCHIVE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_CREATE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_UPDATE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued CUSTOMER_ARCHIVE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_CREATE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_UPDATE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued DEVICE_ARCHIVE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "rechecks CUSTOMER_CREATE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks CUSTOMER_UPDATE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks CUSTOMER_ARCHIVE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks DEVICE_CREATE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks DEVICE_UPDATE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks DEVICE_ARCHIVE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "denies revoked CUSTOMER_ARCHIVE replay before returning an archived record",
+        "passed": true
+      },
+      {
+        "case": "denies revoked DEVICE_ARCHIVE replay before returning an archived record",
+        "passed": true
+      },
+      {
+        "case": "rechecks CUSTOMER_UPDATE access before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "rechecks CUSTOMER_ARCHIVE access before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "rechecks DEVICE_CREATE access before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "rechecks DEVICE_UPDATE access before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "rechecks DEVICE_ARCHIVE access before a missing private reference",
+        "passed": true
+      },
+      {
+        "case": "preserves authorized CUSTOMER_CREATE with one connection and linked history",
+        "passed": true
+      },
+      {
+        "case": "preserves authorized CUSTOMER_UPDATE with one connection and linked history",
+        "passed": true
+      },
+      {
+        "case": "preserves authorized CUSTOMER_ARCHIVE with one connection and linked history",
+        "passed": true
+      },
+      {
+        "case": "preserves authorized DEVICE_CREATE with one connection and linked history",
+        "passed": true
+      },
+      {
+        "case": "preserves authorized DEVICE_UPDATE with one connection and linked history",
+        "passed": true
+      },
+      {
+        "case": "preserves authorized DEVICE_ARCHIVE with one connection and linked history",
+        "passed": true
+      },
+      {
+        "case": "rejects reassignment of a device with repair history as a domain conflict without changing either customer",
+        "passed": true
+      },
+      {
+        "case": "allows ordinary metadata updates with the same customer even when repair history exists",
+        "passed": true
+      },
+      {
+        "case": "serializes a device transfer behind committed repair intake without a foreign-key error",
+        "passed": true
+      },
+      {
+        "case": "keeps a completed pre-history transfer and rejects waiting intake for the former customer",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "writeIsolation": "ReadCommitted",
+    "historicalTransferError": "409 DEVICE_HAS_REPAIRS",
+    "preHistoryTransferAllowed": true,
+    "sameCustomerMetadataAllowed": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Revocation after final admission does not cancel a transaction",
+    "Other module lock helpers require separate review",
+    "Previous supervisor EPERM and historical PostgreSQL SIGSEGV remain unresolved",
+    "Vendor Zod3/node-forge findings remain open",
+    "No new native/device/production checks"
+  ]
+}

@@ -97,7 +97,7 @@ Runner задаёт TMPDIR и zsh TMPPREFIX внутри .codex-progress/tmp; о
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
 или перечень всех выполненных задач. После задачи менять только затронутые сведения.
 
-CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. Карточки запрашивают scoped /{id}/history: latest 100 persisted RepairOrder.
+CRM customers реализован: modules/customers — scoped OWNER/ADMINISTRATOR CRUD/search/archive, shared Zod, duplicate phone warnings. Devices реализован в modules/devices: composite customer/tenant FK, CRUD/search/archive, те же роли. Обе CRM write paths после Organization lock повторно проверяют live session/role и pinned user/member/tenant через tx, явно ReadCommitted (ADR-057). Device reassignment при существующей истории409 DEVICE_HAS_REPAIRS; обычные поля и pre-history transfer разрешены, общий lock с intake сохраняет composite FK. Mobile CRM: src/crm/{model.js,screen.jsx}, customers route — списки/формы клиентов и их устройств, shared Zod/RHF, tenant Query keys, debounce и архив. Карточки запрашивают scoped /{id}/history: latest 100 persisted RepairOrder.
 
 Repairs intake/list/get: modules/repairs; mobile src/repairs form/list.
 RepairOrder/RepairCounter migration 202610230006_repairs; tenant/year allocation
