@@ -1007,3 +1007,36 @@ Private source/state archive2113 files and verified Git bundle preserve recovery
 in Git, no history rewrite, no volume removal. Retirement is IN_PROGRESS, not yet
 claimed finished. Ordinary verified commits/push in the fixed development branch
 are explicitly authorized; final remote SHA confirmation and safety gates remain.
+
+
+## ADR-062 — preserve deterministic checks without autonomous publication
+
+Dependency audit found that SQL/report gates, HTTP probe, secret/PII/lockfile
+validation and Docker readiness imported Pipeline helpers. Keeping the whole
+runner under a new entry point would preserve an unwanted second task/publication
+controller. Instead extract independent modules into scripts/quality and explicit
+service commands into scripts/dev. They have no model invocation, queue, retry of
+development, commit/push or publication transaction API. Service build alone keeps
+its bounded transient-network retries; SQL/full history/secret checks stay fail-closed.
+
+Compose lives in infrastructure, including unchanged pinned MinIO source/license
+and dockerignore. Keep the old project-name formula and all volume keys/passwords
+so the same checkout reuses existing data. CI/restore/native/performance callers
+use .local paths. ESLint excludes that private cache/archive, while regression
+proves actual app sources remain linted. Test schema/restore isolation stays intact.
+
+All old source/208 tests and controls are preserved in the verified2113-file
+private archive and Git history. The full private .codex-progress tree was moved
+atomically to .local/archive/legacy-runner/.codex-progress, preserving bytes and
+nested relative paths;2034 original records rehashed. Root locks/queues/transactions
+are retired, not rewritten into new successful receipts. Archive documentation
+maps original evidence paths. Useful behavioral tests are ported; obsolete queue/
+CLI/publication/history rewrite tests are historical, not falsely counted as active.
+All743 pre-existing app cases/36 task/9 stage suites remain; static baseline guards
+retain JS-only/private workspaces/OpenAPI/SQL/test/report minimum requirements.
+
+Optional Expo MCP converter check needs an explicitly installed local fixture;
+its offline scenario is preserved and may be included via --mcp-package. It never
+starts/connects a tunnel and does not become an application dependency. Generic
+quality checks do not silently install optional providers. Skill instructions now
+follow CX/Goal docs; all eight instruction-only resources/references remain.

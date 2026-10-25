@@ -43,7 +43,7 @@ IP/email ключи хранятся только в виде digest. За rever
 проверенная настройка trusted proxies; текущий лимит использует socket IP.
 
 Почтовый адаптер использует nodemailer только с literal loopback SMTP_HOST
-(localhost/127.0.0.1/::1) и SMTP_PORT из runner. Нет внешнего SMTP или fallback.
+(localhost/127.0.0.1/::1) и SMTP_PORT из local ENV. Нет внешнего SMTP или fallback.
 Не настроен → 503 MAIL_UNCONFIGURED для любого email. HTTP 202 подтверждает только
 приём запроса: lookup/token issuance/SMTP выполняются в bounded volatile queue
 (64 pending на auth router). Переполнение → 503 RECOVERY_BUSY независимо от email.
@@ -56,7 +56,7 @@ commit/send недоставленный hash истекает за 15 мину�
 В конкурентных recovery только последний созданный token остаётся действующим;
 порядок получения писем может отличаться от порядка создания.
 
-Локальная проверка: runner предоставляет SMTP_HOST/SMTP_PORT, MAILPIT_URL
+Локальная проверка: scripts/dev/local.py предоставляет SMTP_HOST/SMTP_PORT, MAILPIT_URL
 (loopback HTTP API) и TEST_DATABASE_URL. `npm test` проверяет реальные HTTP/DB,
 Mailpit search/message API, expiry, replay, role/tenant scope и concurrency.
 Без удаления чужих писем или данных. Тесты используют example.test.
@@ -69,7 +69,7 @@ Prisma validate/generate и migrate deploy запускаются на выде�
 плановый retention должен сохранять replay evidence до expiresAt.
 Device/emulator/native, внешний SMTP и production не проверялись.
 
-Тестовые прогоны изолированы схемами test_run_* в runner ustadesk_test (ADR-019).
+Тестовые прогоны изолированы схемами test_run_* в dedicated ustadesk_test (ADR-019).
 Vitest globalSetup применяет настоящие миграции перед workers; новый прогон
 не наследует IP-счётчики предыдущего. Внутри схемы лимиты остаются общими и
 сохраняются между подключениями/API restart. Регрессионный тест

@@ -50,13 +50,15 @@ jobs:
           sudo apt-get install -y postgresql-client-17
       - name: Local storage from existing pinned source
         run: |
-          docker build -t ustadesk-ci-storage scripts/automation/local-minio
+          docker build -t ustadesk-ci-storage infrastructure/local-minio
           docker run -d --name ustadesk-ci-storage -p 127.0.0.1:9000:9000 -e MINIO_ROOT_USER=ustadesk-local -e MINIO_ROOT_PASSWORD=placeholder-ci-storage ustadesk-ci-storage server /data
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:9000/minio/health/ready > /dev/null; then exit 0; fi
             sleep 1
           done
           exit 1
+      - run: mkdir -p .local/tmp
+      - run: python3 -B scripts/quality/check.py --static
       - run: npm ci
       - run: npm run prisma:generate -w services/api
       - run: npm run prisma:validate -w services/api
@@ -65,5 +67,5 @@ jobs:
       - run: npm run test:integration
       - run: npm run test:acceptance
       - run: npm audit --audit-level=critical
-      - run: npm run export:android -w apps/mobile -- --output-dir ../../.codex-progress/tmp/ci-expo
-      - run: npm run build -w apps/customer-web -- --outDir ../../.codex-progress/tmp/ci-web
+      - run: npm run export:android -w apps/mobile -- --output-dir ../../.local/tmp/ci-expo
+      - run: npm run build -w apps/customer-web -- --outDir ../../.local/tmp/ci-web

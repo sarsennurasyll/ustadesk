@@ -87,7 +87,7 @@ Payment/Refund/RepairDiscount implemented in 202610230014_payments: composite
 order/actor/tenant FK; Refund also references original payment/order/tenant.
 Unique tenant/requestKey per operation, order/time/id indexes, Decimal(16,0),
 positive amounts, nonempty reason, payment method CHECK. DB append-only triggers
-require procedural SQL review by runner. Reports remain planned.
+require procedural SQL review with a full-file checksum review. Reports are implemented (ADR-025).
 
 08-01: OrganizationMember (id,organizationId) → NotificationEvent
 (recipientId,organizationId); optional RepairOrder (id,organizationId) reference.

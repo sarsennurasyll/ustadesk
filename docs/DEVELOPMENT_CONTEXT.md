@@ -3,17 +3,12 @@
 Текущий процесс: встроенный Goal Mode; docs/product/ROADMAP.md и TASK_STATUS.md
 владеют новым CX backlog, PRODUCT_DECISIONS.md — подтверждёнными решениями.
 Master Report импортирован полностью, но его A.0 runner/commit ограничения
-заменены актуальным заданием владельца. Фаза0 migration IN_PROGRESS: backup
-проверен, перенос useful checks/Docker/CI и retirement старых файлов ещё не
-завершён. auto-codex.sh run не запускать. Новые private caches/evidence — .local/.
+заменены актуальным заданием владельца. Фаза0 migration: старый Codex loop/queue/publisher удалён;
+SQL/report/security/HTTP probes — scripts/quality, services — scripts/dev,
+Compose — infrastructure/compose.yaml. Post-migration gates ещё выполняются.
+Private caches/evidence — .local/; исторический .codex-progress перенесён в .local/archive/legacy-runner/,
+receipts/attestation не переписаны. Архив: docs/archive/legacy-development/README.md.
 Ни одна CX не VERIFIED только из-за регистрации; legacy36 задач — baseline.
-
-Runner maintenance: authorship_migration.py prepares an identity-only raw-object
-attestation with original bundle/state/evidence hashes. Explicit activation requires
-both local/remote corrected ancestry; github_sync resolves bound old receipts only
-in memory. Journals/snapshots stay unchanged, registry is protected (ADR-044).
-Preparation does not activate/publish; the protected history-migrations/active.json
-records activation. Further history rewrites require separate owner approval.
 
 Foundation contracts: shared health/error schemas и Axios subpath `@ustadesk/shared/client`;
 mobile API wrapper сохраняет прежние imports/default ENV. ADR-009. Stage-01
@@ -73,7 +68,7 @@ Journal transition/work/assignment auth also uses its transaction connection and
 explicit ReadCommitted; post-lock scope pins tenant/actor and reads current role,
 assignment and status (ADR-055). Pool1/foreign/snapshot waits are covered by
 repair-journal-access-race.test.js; other module lock helpers still need review.
-Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
+Recovery SMTP только loopback Mailpit; tests требуют local MAILPIT_URL.
 Startup validates JWT secret >=32. Recovery responds before lookup/SMTP: bounded
 volatile queue, safe failure codes, graceful drain, no delivery promise across
 crash (ADR-035). SMTP outage does not alter status/body by account existence;
@@ -82,24 +77,19 @@ Mobile auth: src/auth/session.js — portable controller, runtime.js — SecureS
 app/(protected) — защищённые вкладки, /login — RHF/shared Zod формы.
 Refresh single-flight, /me hydration, foreground/60s validation, logout и switch очищают cache.
 «Ещё» — роли сотрудников, приглашения, организации и сессии. Тесты используют только TEST_DATABASE_URL
-(loopback, /ustadesk_test). Compose включает runner services с теми же volumes. ADR-007; целевая ERD и инварианты
-в docs/erd.md и docs/invariants.md. Факт выполнения и текущий task ID брать из runner state/status
-и PROGRESS.md, а не из текста памяти. Не считать планируемую строку MODULE_MAP
-доказательством наличия модуля. После появления реализации заменить это основание
-краткими фактическими сведениями, не дописывать бесконечный журнал.
-
-Для независимого вызова: текущий task packet → релевантная строка MODULE_MAP → git
-status/diff и частичная работа → нужные файлы/решения → scoped tests. При retry
-использовать предыдущие evidence paths; завершённые задачи не повторять.
+(loopback, /ustadesk_test). Compose сохраняет прежний project name и volumes (docs/development.md). ADR-007; целевая ERD и инварианты
+в docs/erd.md и docs/invariants.md. CX статусы и критерии брать из docs/product/TASK_STATUS.md. Не считать
+планируемую строку MODULE_MAP доказательством наличия модуля. Для продолжения:
+CX card/dependencies → нужная строка MODULE_MAP → git status/diff/частичная работа
+→ относящиеся файлы/решения → реальные scoped tests и quality checks.
 
 Значимые соглашения: docs/DECISIONS.md; архитектура: docs/architecture.md;
 API: docs/api-contract.md и точный контракт в плане. PRODUCT_SPEC.md читать по модулю.
 
 Локальная среда подготовки: Node 24 доступен через Homebrew node@24/bin; обычный
-PATH может выбирать старый неисправный Node. CLI 0.163.0; каждое run имеет preflight.
-Глобальные config/auth не изменять. Доступность Docker/GitHub проверяется runner.
-Runner задаёт TMPDIR и zsh TMPPREFIX внутри .codex-progress/tmp; одного TMPDIR
-недостаточно для heredoc. Preflight проверяет реальный zsh heredoc, без доступа к общему /tmp.
+PATH может выбирать старый неисправный Node. Глобальные config/auth не изменять. Dev services и private ENV предоставляет
+scripts/dev/local.py; полные реальные gates — scripts/quality/check.py.
+TMPDIR/TMPPREFIX/caches направлены в .local, без legacy runner.
 
 Память хранит только устойчивые технические факты, ссылки и незавершённые технические
 риски. Не хранить secrets, ENV значения, PII, полные логи, транскрипты, копии state
@@ -125,7 +115,7 @@ transitions, journal and photos; home is real repair overview. No new migration.
 
 Diagnostics: modules/diagnostics — append-only POST /diagnostics (DIAGNOSIS only), GET /repairs/{id}/diagnostics; tenant/admin or assigned TECHNICIAN, atomic audit, optional requestId retry. Migration 202610230009_diagnostics, ADR-018; mobile src/repairs/diagnostics.jsx.
 
-Vitest isolates each invocation in a fresh test_run_* schema of the runner's
+Vitest isolates each invocation in a fresh test_run_* schema of the configured
 loopback ustadesk_test DB (ADR-019); config env propagates that URL to all workers.
 Global setup applies real migrations; no schema/data teardown or rate-limit bypass.
 

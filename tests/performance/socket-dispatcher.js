@@ -13,10 +13,10 @@ import { isolatedTestUrl } from '../integration/test-schema-url.js';
 import { prepareTestSchema } from '../integration/prepare-test-schema.js';
 
 const root = process.cwd(), evidence = path.resolve(process.argv[2] ?? ''), phase = process.argv[3];
-assert.ok(evidence.startsWith(path.join(root, '.codex-progress/tmp/')));
+assert.ok(evidence.startsWith(path.join(root, '.local/tmp/')));
 assert.ok(['before', 'after'].includes(phase));
 fs.mkdirSync(evidence, { recursive: true, mode: 0o700 });
-const runtime = Object.fromEntries(fs.readFileSync('.codex-progress/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+const runtime = Object.fromEntries(fs.readFileSync('.local/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
 const privateFile = path.join(evidence, 'private-socket-fixture.json');
 let state, url;
 if (phase === 'before') {

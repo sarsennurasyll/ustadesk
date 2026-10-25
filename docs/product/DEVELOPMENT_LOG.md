@@ -20,3 +20,44 @@
   EMAIL claim сохранены. Remote Actions startup_failure отдельно от local gates.
 - Фаза0 остаётся IN_PROGRESS: retirement, перенос checks/Docker/CI/Skills и
   post-migration проверки ещё предстоят. Реализация нового CX feature не начата.
+
+
+## 2026-10-25 — retirement и независимые quality gates
+
+- Старый CLI loop/queue/permission preflight/reverify/automatic Git publisher и
+  history-migration CLI удалены после dependency audit и повторной проверки
+  backup2113 файлов/Git bundle. Private evidence целиком атомарно перенесены в
+  `.local/archive/legacy-runner/.codex-progress/`;2034 original records rehashed,
+  ни один receipt/journal/snapshot не переписан. Таблица путей/восстановления —
+  docs/archive/legacy-development/README.md. Старые208 tests сохранены в archive/
+  Git; удалённые queue/publication механизмы не объявляются заново протестированными.
+- SQL lexer + immutable ledger checksum, actual report/minimum/suite validation,
+  JS-only/private workspace/OpenAPI guards, HTTP/DB probe, content/PII/npm-lockfile/
+  Gitleaks/history/whitespace checks перенесены в scripts/quality. Они не имеют
+  модели, очереди или commit/push API. Docker start/check — scripts/dev, Compose/
+  pinned MinIO+dockerignore/Gitleaks config — infrastructure. Dockerfile bytes
+  неизменны; прежние4 сервиса/volume keys/passwords сохранены, start и healthchecks
+  прошли. Ни удаления данных, ни новых production/external deliveries нет.
+- CI/restore/native/performance/test tmp paths обновлены;8 Skills сохранены и
+  проверены strict metadata/reference/instruction-only parser. Optional system
+  quick_validate не запустился из-за отсутствия PyYAML; зависимость не ставилась,
+  это не скрывается и не подменяется заявлением о CLI/model behavior.
+- Full local evidence `.local/quality/20261025-234423-c37b3335/`:744/744 tests,
+  0failed/pending, Prisma validate/generate, lint, critical audit, Android export,
+  portal build,34 independent HTTP/DB checks PASS. Новый ESLint behavioral test
+  подтверждает ignore private archive и продолжение lint реальных source files.
+  Optional real MCP0.2.4/CLI58.1.15/Zod3.25.76 serialization PASS без connect.
+- Failed attempts сохранены: первая команда optional MCP не передала обязательный
+  fixture path; следующий lint обнаружил archive в новом .local, исправлен ровно
+  cache ignore; перенос Python imports также проверен/исправлен. Ни app assertions,
+  ни SQL/secret/Gitleaks rules ради PASS не ослаблялись.
+- CI YAML разобран существующим js-yaml; bash -n извлечённых shell steps PASS.
+  Cloud Actions startup_failure и прежний необъяснённый EMAIL scheduling case
+  остаются отдельными ограничениями; новые успешные прогоны не называют их fixed.
+- Final static evidence `.local/quality/20261025-234829-b56c9577/`:84/84 Python
+  regressions, SQL/artifact/Skills gates PASS, включая реальные SIGTERM/timeout/
+  nonzero-exit проверки. Четыре сервиса после start healthy; три прежних named
+  volumes сохранены. Source whitespace gate остановил staging с лишним EOF в
+  новом helper; исправлен только этот whitespace, проверка не отключалась.
+- Phase0 до exact remote confirmation остаётся IN_PROGRESS. Следующая работа —
+  Foundation CX с проверкой существующего поведения, затем DS по dependencies.

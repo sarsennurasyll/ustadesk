@@ -11,10 +11,10 @@ import { financialFixture } from '../integration/financial-fixture.js';
 import { createReportService, financialTotals } from '../../services/api/src/modules/reports/service.js';
 
 const root = process.cwd(), evidence = path.resolve(process.argv[2] ?? '');
-assert.ok(evidence.startsWith(path.join(root, '.codex-progress/tmp/')));
+assert.ok(evidence.startsWith(path.join(root, '.local/tmp/')));
 const phase = process.argv[3]; assert.ok(['before', 'after'].includes(phase));
 fs.mkdirSync(evidence, { recursive: true, mode: 0o700 });
-const runtime = Object.fromEntries(fs.readFileSync('.codex-progress/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+const runtime = Object.fromEntries(fs.readFileSync('.local/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
 const stateFile = path.join(evidence, 'private-benchmark.json');
 let state;
 if (phase === 'before') {

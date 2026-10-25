@@ -24,10 +24,11 @@ P0 раньше P1 при готовых зависимостях; P2 не за�
 - [x] Зарегистрированы все39 исходных CX ID, приоритеты, зависимости и acceptance.
 - [x] Ветка/origin/identity и отсутствие старого runner process проверены.
 - [x] Private source/state archive и Git bundle созданы и проверены.
-- [ ] Независимые checks перенесены; очередь Codex/retries/publication loop удалена.
-- [ ] Docker/CI/restore/dev tooling не зависят от auto-codex.sh или удалённых файлов.
-- [ ] AGENTS/Skills/актуальные инструкции согласованы с Goal Mode.
-- [ ] Post-migration проверки и publication подтверждены.
+- [x] Независимые checks перенесены; очередь Codex/retries/publication loop удалена.
+- [x] Docker/CI/restore/dev tooling не зависят от auto-codex.sh или удалённых файлов.
+- [x] AGENTS/Skills/актуальные инструкции согласованы с Goal Mode.
+- [x] Post-migration local gates:744 app cases, independent HTTP/DB, builds, static/security tests.
+- [ ] Обычная публикация migration commit и exact remote SHA подтверждены.
 
 ## Gates
 

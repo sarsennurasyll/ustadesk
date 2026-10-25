@@ -6,8 +6,9 @@ API сериализует health через общую Zod schema; полити
 
 Статус: npm workspaces, shared validation, Express/PostgreSQL foundation и мобильный
 Expo Router каркас реализованы; customer-web — React/Vite tracking portal. Наличие
-этого документа не означает прохождение этапа 01. Подробные критерии принадлежат
-IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
+документа не доказывает прохождение acceptance checks. Актуальное развитие —
+docs/product/TASK_STATUS.md; deterministic gates — scripts/quality/check.py.
+Исходный план36 задач сохранён в docs/archive/legacy-development/.
 
 - apps/mobile: React Native0.88 + Expo/Router58 + React19.3.0, JavaScript/JSX; Query для server state,
   Zustand для локального UI/identity, Axios для API, light/dark и ru/kk/en.
@@ -28,7 +29,7 @@ IMPLEMENTATION_PLAN.md и неизменяемым manifest/gates runner.
   Domain service владеет бизнес-инвариантом и транзакцией, policy — проверкой доступа.
 - services/api/prisma: PostgreSQL schema и новая additive migration для каждого изменения.
 - packages/shared: публичные Zod contracts/enums и ru/kk/en, без server secrets/Prisma client в UI.
-- infrastructure: локальная конфигурация; сервисы runner — отдельные localhost dev/test
+- infrastructure: локальная конфигурация; сервисы разработки — отдельные localhost dev/test
   PostgreSQL, S3/MinIO и Mailpit с сохраняемыми volumes.
 
 Поток записи: mobile/portal → API validation → подтверждённый tenant/role → owning

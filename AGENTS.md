@@ -23,11 +23,12 @@ PRODUCT_DECISIONS.md, дизайн — DESIGN_SYSTEM.md, прогресс — DE
 - Продолжай существующую работу; не пересоздавай проект поверх файлов, не делай
   git reset/clean, не удаляй историю, миграции, данные или чужие изменения.
 - Работай только в корне этого репозитория. Новые caches/tmp/evidence — в .local/,
-  private ENV — вне Git. Legacy .codex-progress сохраняет локальные доказательства
-  до безопасного архивирования; не публикуй его runtime/logs/credentials.
-- Старый auto-codex.sh run, вложенные Codex и параллельные этапы не запускать.
-  Миграция runner разрешена текущим Goal после dependency audit и проверенного
-  backup: сохранить полезные checks, Skills, Docker, CI, миграции и evidence.
+  private ENV — вне Git. Legacy evidence сохранены в .local/archive/legacy-runner/;
+  не публикуй runtime/logs/credentials или архивы.
+- Старый Codex CLI runner выведен из эксплуатации; вложенные Codex и
+  параллельные этапы не запускать. Детерминированные gates — scripts/quality,
+  локальные сервисы — scripts/dev/local.py (docs/development.md).
+  Private backup и исторические evidence сохранены; не запускать архивный loop.
   Не переписывай исторические receipts/journals ради успешного статуса.
 - Только sandbox workspace-write; не проси расширить права и не отключай защиту.
   Если sandbox или инфраструктура блокируют работу — верни status=blocked.
@@ -36,7 +37,7 @@ PRODUCT_DECISIONS.md, дизайн — DESIGN_SYSTEM.md, прогресс — DE
   Не используй production URL; не выполняй migrate reset, db push --accept-data-loss,
   DROP/TRUNCATE, docker down -v, prune или изменение чужих контейнеров.
 - Не используй DATABASE_URL/TEST_DATABASE_URL как shadow database: Prisma может
-  пересоздать схему даже при migrate diff. Runner не предоставляет disposable
+  пересоздать схему даже при migrate diff. Локальная среда не предоставляет disposable
   shadow DB: --shadow-database-url и migrate dev запрещены. Для генерации SQL
   сравнивай предыдущую schema.prisma из Git и текущую через
   --from-schema-datamodel/--to-schema-datamodel без URL. Применение — migrate deploy.

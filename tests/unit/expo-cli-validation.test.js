@@ -16,7 +16,7 @@ const { createMCPDevToolsExtensionSchema } = require(path.join(server, 'createMC
 const { DevToolsPluginCliExtensionResults } = require(path.join(server, 'DevToolsPluginCliExtensionResults.js'));
 const { DevToolsPluginCliExtensionExecutor } = require(path.join(server, 'DevToolsPluginCliExtensionExecutor.js'));
 const { addMcpCapabilities } = require(path.join(server, 'MCPDevToolsPluginCLIExtensions.js'));
-const fixture = path.join(root, '.codex-progress/tmp/expo-cli-validation-' + randomUUID());
+const fixture = path.join(root, '.local/tmp/expo-cli-validation-' + randomUUID());
 const parameters = [{ name: 'count', type: 'number' }, { name: 'label', type: 'text' }, { name: 'confirm', type: 'confirm' }];
 const descriptor = () => ({
  packageName: 'synthetic-devtool', packageRoot: fixture, bannerTitle: 'Synthetic',

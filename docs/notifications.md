@@ -80,7 +80,7 @@ SMTP вызывается вне транзакции; результат фик
 Пять попыток, backoff 1/2/4/8s, затем DEAD. Истёкшая lease даёт ABANDONED/
 LEASE_EXPIRED и тот же backoff; история ограничена пятью записями. Mailpit
 acceptance -> channel DELIVERED, ошибка -> RETRY/MAIL_UNAVAILABLE. Только
-literal loopback SMTP_HOST и валидный SMTP_PORT из runner ENV, без DNS aliases,
+literal loopback SMTP_HOST и валидный SMTP_PORT из local ENV, без DNS aliases,
 TLS/credentials/external service. Runner должен направлять порт на локальный
 Mailpit (mapped host port допустим); адаптер не умеет идентифицировать SMTP-сервер
 по протоколу. MAILPIT_URL нужен тестам для проверки фактического письма через

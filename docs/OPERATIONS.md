@@ -27,7 +27,7 @@ Node 24 LTS, npm lockfile, PostgreSQL 17, PostgreSQL client >= server version,
 
 TEST_DATABASE_URL — только localhost/ustadesk_test. Vitest создаёт свежую
 `test_run_*` schema и применяет миграции; данные прежних запусков не очищаются.
-JWT_ACCESS_SECRET/JWT_REFRESH_SECRET задаёт runner; не менее 32 символов для access.
+JWT_ACCESS_SECRET/JWT_REFRESH_SECRET задаёт local ENV; не менее 32 символов для access.
 S3_ENDPOINT/credentials/bucket/region — private loopback S3; SMTP_HOST/PORT и
 MAILPIT_URL — только локальный Mailpit. Expo UNCONFIGURED, WhatsApp link-only,
 Kaspi — ручная отметка; внешняя доставка не включается.
@@ -44,7 +44,7 @@ device/repair через настоящий API. `scripts/operations/restore-dri
 `PG_BIN_DIR` явно выбирает каталог обоих клиентов; несовместимый или недоступный
 клиент останавливает drill до создания БД. Настройки пользователя не изменяются.
 Клиентские пароли передаются через окружение дочернего процесса, не argv.
-Архив хранится только в `.codex-progress/tmp/ustadesk_restore_*/snapshot.dump`
+Архив хранится только в `.local/tmp/ustadesk_restore_*/snapshot.dump`
 (directory 0700, archive 0600); не загружать его во внешние сервисы.
 
 Проверяются реальные записи и связи, unique/FK (включая cross-tenant rejection),
@@ -88,7 +88,7 @@ TLS/domain, firewall, capacity и disaster recovery здесь не провер
 
 CI `.github/workflows/ci.yml`: read-only contents, без secrets/publish/deploy;
 изолированные PostgreSQL/Mailpit/MinIO, lint/tests/Prisma/audit/Expo/Vite.
-CI не загружает дампы, ENV или artifacts. GitHub запуск проверяется после runner push.
+CI не загружает дампы, ENV или artifacts. GitHub запуск проверяется после обычного разрешённого push.
 
 ## Photo deletion and recovery processing (audit remediation)
 

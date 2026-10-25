@@ -9,7 +9,7 @@ import { createServer } from 'vite';
 import { formatDateTime, formatMoney, documentLabel } from '@ustadesk/shared/presentation';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const evidence = path.resolve(process.argv[2] ?? '');
-assert.ok(evidence.startsWith(path.join(process.cwd(), '.codex-progress/tmp/')));
+assert.ok(evidence.startsWith(path.join(process.cwd(), '.local/tmp/')));
 const fixture = JSON.parse(fs.readFileSync(path.join(evidence, 'fixture.json')));
 assert.match(fixture.schema, /^test_run_[a-f0-9]{32}$/);
 let actor;

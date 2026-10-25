@@ -31,9 +31,9 @@ diagnostics/estimates/approvals, inventory/payments/reports, documents/public po
 и notifications. Полный перечень method/path — docs/openapi.json; соответствие
 mounted Express routes и реальные portal/file URLs проверяет
 tests/integration/openapi-contract.test.js. Health остаётся вне `/api/v1`.
-Источник обязательных endpoint/body/status contracts: IMPLEMENTATION_PLAN.md,
+Исходные baseline endpoint/body/status contracts: docs/archive/legacy-development/IMPLEMENTATION_PLAN.md,
 разделы «Обязательные инженерные контракты» и «Контракты независимого HTTP probe».
-Проверяющий код: scripts/automation/probe.py. Не менять его под реализацию.
+Проверяющий код: scripts/quality/probe.py. Не менять его под реализацию.
 
 - HTTP REST: no-store, nosniff, no-referrer, CSP default-src/frame-ancestors/base-uri none, X-Frame-Options DENY; включая parser errors и uploads. CORS grants отсутствуют; portal использует same-origin /api proxy.
 - REST base: /api/v1; health: /health с реальной проверкой PostgreSQL.

@@ -9,14 +9,14 @@ Before changing the report implementation, capture the active source baseline:
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node --expose-gc \
-  tests/performance/financial-report.js .codex-progress/tmp/financial-benchmark before
+  tests/performance/financial-report.js .local/tmp/financial-benchmark before
 ```
 
 After changing it, rerun against the **same private fixture**:
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node --expose-gc \
-  tests/performance/financial-report.js .codex-progress/tmp/financial-benchmark after
+  tests/performance/financial-report.js .local/tmp/financial-benchmark after
 ```
 
 The phase labels do not automatically check out old code. For REMEDIATION_07 the
@@ -43,10 +43,10 @@ and before/after arguments. For REMEDIATION_08 the baseline source was 7523eba.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node --expose-gc \
-  tests/performance/stock-reconciliation.js .codex-progress/tmp/stock-benchmark before
+  tests/performance/stock-reconciliation.js .local/tmp/stock-benchmark before
 # Make the implementation change; the next run reuses the original fixture.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node --expose-gc \
-  tests/performance/stock-reconciliation.js .codex-progress/tmp/stock-benchmark after
+  tests/performance/stock-reconciliation.js .local/tmp/stock-benchmark after
 ```
 
 Cases: no items, one empty item, one item with 100/1000 historical cycles, and
@@ -67,10 +67,10 @@ the after phase saves read-only EXPLAIN ANALYZE of notification/intake reads.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/socket-dispatcher.js \
-  .codex-progress/tmp/socket-benchmark before
+  .local/tmp/socket-benchmark before
 # Change implementation, then reuse the fixture while its synthetic JWTs are valid.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/socket-dispatcher.js \
-  .codex-progress/tmp/socket-benchmark after
+  .local/tmp/socket-benchmark after
 ```
 
 An optional fourth argument selects an existing implementation module inside the
@@ -92,10 +92,10 @@ workload; real Mailpit/channel fairness is covered by integration tests.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/notification-worker.js \
-  .codex-progress/tmp/worker-benchmark before
+  .local/tmp/worker-benchmark before
 # Make the implementation change; reuse the fixture for the second phase.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/notification-worker.js \
-  .codex-progress/tmp/worker-benchmark after
+  .local/tmp/worker-benchmark after
 ```
 
 An optional fourth argument selects an existing baseline module within the
@@ -115,10 +115,10 @@ so equivalent events can be appended without resetting/deleting outbox history.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-stock.js \
-  .codex-progress/tmp/scheduled-benchmark before
+  .local/tmp/scheduled-benchmark before
 # Change implementation, then reuse the fixture for the second phase.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-stock.js \
-  .codex-progress/tmp/scheduled-benchmark after
+  .local/tmp/scheduled-benchmark after
 ```
 
 Optional fourth argument selects a preserved baseline module inside the repo;
@@ -142,10 +142,10 @@ previous committed counts, never report partial uncommitted inserts as success.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-deadlines.js \
-  .codex-progress/tmp/deadline-benchmark before
+  .local/tmp/deadline-benchmark before
 # Change implementation, then reuse the original fixture.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-deadlines.js \
-  .codex-progress/tmp/deadline-benchmark after
+  .local/tmp/deadline-benchmark after
 ```
 
 Optional fourth argument selects a preserved module inside the repo; no checkout
@@ -164,10 +164,10 @@ and each repeat checks unchanged dedup counts. No prior events are cleared.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-tenants.js \
-  .codex-progress/tmp/tenant-benchmark before
+  .local/tmp/tenant-benchmark before
 # Change implementation, then reuse the original fixture.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scheduled-tenants.js \
-  .codex-progress/tmp/tenant-benchmark after
+  .local/tmp/tenant-benchmark after
 ```
 
 Optional fourth argument selects a preserved module inside the repository; phase
@@ -190,10 +190,10 @@ completion; query counts include worker SQL and exclude observer/setup queries.
 
 ```bash
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scan-delivery.js \
-  .codex-progress/tmp/scan-delivery-benchmark before
+  .local/tmp/scan-delivery-benchmark before
 # Change implementation, then reuse the original fixture.
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/performance/scan-delivery.js \
-  .codex-progress/tmp/scan-delivery-benchmark after
+  .local/tmp/scan-delivery-benchmark after
 ```
 
 Optional fourth argument selects a preserved worker module inside the repo; phase

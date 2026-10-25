@@ -7,10 +7,10 @@ import { PrismaClient, Prisma } from '@prisma/client';
 import { scheduledStockFixture } from '../integration/scheduled-stock-fixture.js';
 
 const root = process.cwd(), evidence = path.resolve(process.argv[2] ?? ''), phase = process.argv[3];
-assert.ok(evidence.startsWith(path.join(root, '.codex-progress/tmp/')));
+assert.ok(evidence.startsWith(path.join(root, '.local/tmp/')));
 assert.ok(['before', 'after'].includes(phase));
 fs.mkdirSync(evidence, { recursive: true, mode: 0o700 });
-const runtime = Object.fromEntries(fs.readFileSync('.codex-progress/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+const runtime = Object.fromEntries(fs.readFileSync('.local/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
 Object.assign(process.env, runtime, { NODE_ENV: 'test' });
 const implementation = process.argv[4] ? path.resolve(process.argv[4]) : path.join(root, 'services/api/src/modules/notifications/scheduled.js');
 assert.ok(implementation.startsWith(root + path.sep));

@@ -1,7 +1,7 @@
 # UstaDesk — готовность к пилоту
 
 Локальные автоматические проверки не означают разрешение production запуска.
-Фактический результат текущего прогона: docs/stages/09.md; runner подтверждает gates.
+Фактический результат текущего прогона: docs/stages/09.md; актуальные gates — scripts/quality/check.py.
 
 ## Автоматизированное покрытие
 
@@ -16,7 +16,7 @@
   FK/unique и восстановленная авторизация (09-04). S3 backup этим не проверяется.
 - Полные прежние task/stage suites, unit/integration, независимые HTTP probes,
   Prisma/additive migrations, safe-artifacts, lint, Expo export, Vite build,
-  critical dependency audit проверяет runner. Нет пропусков или ложного success
+  critical dependency audit проверяет scripts/quality/check.py. Нет пропусков или ложного success
   при недоступности registry. CI ограничен checks/build, GitHub run ещё не наблюдался.
 
 ## Открытые manual/device/native проверки и блокеры
@@ -46,7 +46,7 @@
   автоматический платёж не реализован и не должен заявляться.
 - [ ] Native preview/release/store: Android SDK/emulator availability, подпись,
   release build и store review. EAS upload, публикация и deployment не выполнялись.
-- [ ] После разрешённого runner push проверить GitHub CI run; до этого workflow
+- [ ] После разрешённого обычного push проверить GitHub CI run; до этого workflow
   проверен локально по командам, без утверждения об удалённом success.
 
 Пилот остаётся условным до закрытия перечисленных применимых блокеров владельцем.

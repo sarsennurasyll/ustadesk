@@ -7,7 +7,7 @@ import { resolveTheme } from '../../apps/mobile/src/ui/theme.js';
 
 // Real local storage, additive setup; no native-module or Zustand mocks.
 async function fixture(initial) {
- const dir = path.join(process.cwd(), '.codex-progress/tmp/preferences-tests', randomUUID());
+ const dir = path.join(process.cwd(), '.local/tmp/preferences-tests', randomUUID());
  await fs.mkdir(dir, { recursive: true });
  const file = path.join(dir, 'preferences.json');
  if (initial !== undefined) await fs.writeFile(file, initial);

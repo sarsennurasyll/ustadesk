@@ -23,7 +23,7 @@ parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 
 parser.add_argument('--adb', default=str(pathlib.Path(os.environ.get('ANDROID_HOME', pathlib.Path.home() / 'Library/Android/sdk')) / 'platform-tools/adb'))
 args = parser.parse_args()
 OUT = pathlib.Path(args.evidence).resolve()
-if not OUT.is_relative_to(ROOT / '.codex-progress/tmp') or not args.serial.startswith('emulator-'):
+if not OUT.is_relative_to(ROOT / '.local/tmp') or not args.serial.startswith('emulator-'):
     raise SystemExit('An owned emulator and workspace tmp are required')
 ADB = [args.adb, '-s', args.serial]
 FIXTURE = json.loads((OUT / 'fixture.json').read_text())

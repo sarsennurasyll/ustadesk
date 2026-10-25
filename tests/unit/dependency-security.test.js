@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(import.meta.url);
 const configRequire = createRequire(require.resolve('@prisma/config'));
 const { deepmerge } = configRequire('deepmerge-ts');
-const fixture = path.join(root, '.codex-progress/tmp/dependency-config-' + randomUUID());
+const fixture = path.join(root, '.local/tmp/dependency-config-' + randomUUID());
 const configFile = path.join(fixture, 'prisma.config.mjs');
 beforeAll(async () => {
  await fs.mkdir(fixture, { recursive: true });

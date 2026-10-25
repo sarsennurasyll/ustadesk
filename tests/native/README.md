@@ -3,11 +3,11 @@
 These tests operate a real app in an explicitly selected **owned, read-only,
 disposable Pixel_6 API36 emulator**, through ADB/UIAutomator. They use Expo Go 58,
 the real Express API and a newly migrated PostgreSQL `test_run_*` schema. They are
-separate from Vitest and not automatically run by CI or the development runner.
+separate from Vitest and not automatically run by CI or the Goal Mode session.
 No DB reset/teardown, production URL, external mail or publication is used.
 
 From the repository root with Node 24 and Python 3.9+, use an evidence directory
-inside `.codex-progress/tmp`. Existing local runtime services must be healthy.
+inside `.local/tmp`. Existing local runtime services must be healthy.
 Launch your separate AVD with `-read-only -no-snapshot -port 5580`; do not point
 this test at a personal device or an unrelated emulator. The layouts suite changes
 only this emulator's density/font scale/cutout. Stop that read-only AVD afterward
@@ -16,12 +16,12 @@ to discard its temporary settings. Install the matching local Expo Go APK there.
 In separate terminals (replace the evidence path consistently):
 
 ```bash
-mkdir -p .codex-progress/tmp/mobile-native .codex-progress/cache/expo-native
+mkdir -p .local/tmp/mobile-native .local/cache/expo-native
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" node tests/native/mobile-fixture.js \
-  .codex-progress/tmp/mobile-native
+  .local/tmp/mobile-native
 
-__UNSAFE_EXPO_HOME_DIRECTORY="$PWD/.codex-progress/cache/expo-native" EXPO_NO_TELEMETRY=1 \
-NODE_OPTIONS=--dns-result-order=ipv4first EXPO_OFFLINE=1 TMPDIR="$PWD/.codex-progress/tmp" \
+__UNSAFE_EXPO_HOME_DIRECTORY="$PWD/.local/cache/expo-native" EXPO_NO_TELEMETRY=1 \
+NODE_OPTIONS=--dns-result-order=ipv4first EXPO_OFFLINE=1 TMPDIR="$PWD/.local/tmp" \
 EXPO_PUBLIC_API_URL=http://127.0.0.1:3104 \
 PATH="/opt/homebrew/opt/node@24/bin:$PATH" \
 npm run start -w apps/mobile -- --localhost --port 8084
@@ -47,15 +47,15 @@ ADB="$HOME/Library/Android/sdk/platform-tools/adb"
 "$ADB" -s emulator-5580 shell am start -W -a android.intent.action.VIEW \
   -d exp://127.0.0.1:8084 host.exp.exponent
 python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
-  --evidence .codex-progress/tmp/mobile-native --suite core
+  --evidence .local/tmp/mobile-native --suite core
 python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
-  --evidence .codex-progress/tmp/mobile-native --suite layouts
+  --evidence .local/tmp/mobile-native --suite layouts
 python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
-  --evidence .codex-progress/tmp/mobile-native --suite compact
+  --evidence .local/tmp/mobile-native --suite compact
 python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
-  --evidence .codex-progress/tmp/mobile-native --suite preferences
+  --evidence .local/tmp/mobile-native --suite preferences
 python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
-  --evidence .codex-progress/tmp/mobile-native --suite links
+  --evidence .local/tmp/mobile-native --suite links
 ```
 
 `compact` checks 360dp navigation, camera lifecycle on tab/back, dark auth in all
@@ -102,7 +102,7 @@ isolated. Vite test server uses strict loopback port 4174 and proxies the actual
 fixture API; production/dev Vite config is unchanged. Run with Node 24:
 
 ```bash
-node tests/native/portal-presentation.js .codex-progress/tmp/mobile-native
+node tests/native/portal-presentation.js .local/tmp/mobile-native
 ```
 
 Set NODE_PATH to your installed tool runtime's node_modules if Playwright is

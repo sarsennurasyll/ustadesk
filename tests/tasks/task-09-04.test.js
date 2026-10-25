@@ -35,7 +35,7 @@ it('refuses nonlocal, development and unisolated backup sources', () => {
 it('fails explicitly when the configured PostgreSQL client is unavailable', () => {
  const previous = process.env.PG_BIN_DIR;
  try {
-  process.env.PG_BIN_DIR = '.codex-progress/tmp/nonexistent-pg-client';
+  process.env.PG_BIN_DIR = '.local/tmp/nonexistent-pg-client';
   expect(() => postgresTools(17)).toThrow('Compatible PostgreSQL clients required');
  } finally {
   if (previous === undefined) delete process.env.PG_BIN_DIR;

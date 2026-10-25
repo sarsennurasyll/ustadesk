@@ -35,7 +35,7 @@ export async function restoreDrill(value) {
  const source = drillSource(value), schema = source.searchParams.get('schema');
  const name = 'ustadesk_restore_' + randomUUID().replaceAll('-', '');
  const target = new URL(source); target.pathname = '/' + name;
- const dir = '.codex-progress/tmp/' + name;
+ const dir = '.local/tmp/' + name;
  mkdirSync(dir, { recursive: true, mode: 0o700 });
  const archive = dir + '/snapshot.dump';
  const admin = new PrismaClient({ datasources: { db: { url: source.href } } });

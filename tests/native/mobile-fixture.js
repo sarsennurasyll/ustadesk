@@ -9,10 +9,10 @@ import { prepareTestSchema } from '../integration/prepare-test-schema.js';
 import { startServer } from '../../services/api/src/server.js';
 
 const root = process.cwd();
-const evidence = path.resolve(process.argv[2] ?? '.codex-progress/tmp/mobile-native');
-if (!evidence.startsWith(path.join(root, '.codex-progress/tmp/'))) throw new Error('Workspace tmp required');
+const evidence = path.resolve(process.argv[2] ?? '.local/tmp/mobile-native');
+if (!evidence.startsWith(path.join(root, '.local/tmp/'))) throw new Error('Workspace tmp required');
 fs.mkdirSync(evidence, { recursive: true, mode: 0o700 });
-const runtime = Object.fromEntries(fs.readFileSync(path.join(root, '.codex-progress/runtime.env'), 'utf8').trim().split('\n').map(row => [row.slice(0, row.indexOf('=')), row.slice(row.indexOf('=') + 1)]));
+const runtime = Object.fromEntries(fs.readFileSync(path.join(root, '.local/runtime.env'), 'utf8').trim().split('\n').map(row => [row.slice(0, row.indexOf('=')), row.slice(row.indexOf('=') + 1)]));
 const testUrl = isolatedTestUrl(runtime.TEST_DATABASE_URL);
 await prepareTestSchema(testUrl);
 Object.assign(process.env, runtime, { DATABASE_URL: testUrl, TEST_DATABASE_URL: testUrl, NODE_ENV: 'test', NOTIFICATIONS_EXTERNAL_ENABLED: 'false', S3_BUCKET: 'ustadesk-native-' + randomUUID() });

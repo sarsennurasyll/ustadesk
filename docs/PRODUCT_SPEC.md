@@ -1,5 +1,7 @@
+> Исходное ТЗ первоначальной реализации. Текущий приоритет и CX backlog: docs/product/ROADMAP.md и TASK_STATUS.md; прежний runner удалён.
+
 > Исходное описание пользователя. Название заменено на UstaDesk.
-> Для автоматизации порядок и критерии из IMPLEMENTATION_PLAN.md имеют приоритет над разделами 27 и 30 этого документа. Сейчас реализуется только система автоматизации; приложение начинается лишь по явному запуску auto-codex.sh.
+> Первоначальные36 задач и их критерии сохранены в docs/archive/legacy-development/IMPLEMENTATION_PLAN.md. Новая разработка следует AGENTS.md и текущим product docs.
 
 # UstaDesk — Full-Stack Mobile Repair Management Platform
 

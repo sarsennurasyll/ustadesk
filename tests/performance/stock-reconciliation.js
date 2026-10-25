@@ -10,9 +10,9 @@ import { crmHarness } from '../integration/crm.js';
 import { reconciliationFixture } from '../integration/reconciliation-fixture.js';
 import { createReportService } from '../../services/api/src/modules/reports/service.js';
 const evidence = path.resolve(process.argv[2] ?? ''), phase = process.argv[3];
-assert.ok(evidence.startsWith(path.join(process.cwd(), '.codex-progress/tmp/')));
+assert.ok(evidence.startsWith(path.join(process.cwd(), '.local/tmp/')));
 assert.ok(['before', 'after'].includes(phase)); fs.mkdirSync(evidence, { recursive: true, mode: 0o700 });
-const runtime = Object.fromEntries(fs.readFileSync('.codex-progress/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+const runtime = Object.fromEntries(fs.readFileSync('.local/runtime.env', 'utf8').trim().split('\n').map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
 const stateFile = path.join(evidence, 'private-stock-benchmark.json');
 let state;
 if (phase === 'before') {

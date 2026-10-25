@@ -61,7 +61,7 @@ Default `http://localhost:3000` подходит iOS simulator и локальн
 не помещать. HTTP предназначен для локальной разработки; production не настроен.
 
 Из корня с Node 24: `npm run start -w apps/mobile`.
-Android export: `npm run export:android -w apps/mobile -- --output-dir ../../.codex-progress/tmp/mobile-export`.
-В sandbox задать TMPDIR в `.codex-progress/tmp`, `__UNSAFE_EXPO_HOME_DIRECTORY`
-в `.codex-progress/cache/expo`, `EXPO_NO_TELEMETRY=1`. Это только каталоги кеша CLI,
+Android export: `npm run export:android -w apps/mobile -- --output-dir ../../.local/tmp/mobile-export`.
+В sandbox задать TMPDIR в `.local/tmp`, `__UNSAFE_EXPO_HOME_DIRECTORY`
+в `.local/cache/expo`, `EXPO_NO_TELEMETRY=1`. Это только каталоги кеша CLI,
 без изменения пользовательских настроек. Export не является проверкой на устройстве.

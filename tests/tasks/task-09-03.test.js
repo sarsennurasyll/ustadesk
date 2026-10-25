@@ -25,7 +25,7 @@ it('profiles identical-date list/search pages on representative synthetic data',
  for (const search of ['', 'needle']) {
   const plan = await h.prisma.$queryRaw`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT id FROM "RepairOrder" WHERE "organizationId" = ${h.actor.organization.id}::uuid AND (number ILIKE ${'%' + search + '%'} OR "reportedIssue" ILIKE ${'%' + search + '%'}) ORDER BY "acceptedAt" DESC, id ASC LIMIT 20 OFFSET 20`;
   const result = plan[0]['QUERY PLAN'][0];
-  appendFileSync('.codex-progress/tmp/performance-09-03.jsonl', JSON.stringify({ search, executionMs: result['Execution Time'], plan: result.Plan }) + '\n');
+  appendFileSync('.local/tmp/performance-09-03.jsonl', JSON.stringify({ search, executionMs: result['Execution Time'], plan: result.Plan }) + '\n');
   expect(result.Plan['Actual Rows']).toBe(20);
   expect(JSON.stringify(result.Plan)).toContain(search ? 'RepairOrder_issue_search_idx' : 'RepairOrder_workspace_order_idx');
  }
@@ -63,7 +63,7 @@ it('keeps list query count constant as page size grows (no per-row reads)', asyn
   expect(queries.filter(q => q === 'RepairOrder.findMany')).toHaveLength(1);
  }
  expect(counts[1]).toBe(counts[0]);
- appendFileSync('.codex-progress/tmp/performance-09-03.jsonl', JSON.stringify({ modelQueryCounts: counts }) + '\n');
+ appendFileSync('.local/tmp/performance-09-03.jsonl', JSON.stringify({ modelQueryCounts: counts }) + '\n');
 });
 
 it('resync refreshes active tenant cache, retains cached data on failure and recovers', async () => {
