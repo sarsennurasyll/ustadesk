@@ -699,3 +699,27 @@ The full audit still has5 High records for forge/Zod and their Expo CLI parents;
 no acceptance of those risks. The earlier single PostgreSQL SIGSEGV is unresolved:
 8 additive migration probes passed with no new crash log, and no core was available.
 Evidence, failed attempts and actual gates: audit/REMEDIATION_15.md.
+
+## ADR-051 — verify the real optional schema consumer before a Zod major override
+
+Keep the installed Expo CLI58.1.15 Zod3 requirement until its complete consumer
+chain supports a patched API. A scoped Zod4.6.7 candidate passed actual DevTools
+descriptor/input/output/executor tests, full app tests, Doctor and exports. But
+the real optional @expo/mcp-tunnel0.2.3/0.2.4 converter removes the entire nested
+command schema: it wraps it in Zod3 and uses zod-to-json-schema. An isolated
+registerTool call reproduces this without opening a socket. The transport stub
+used by one unit test cannot establish serialization compatibility.
+
+Reject the override and restore manifests/lockfile exactly. Do not ship a known
+regression to reduce an audit count, retain vulnerable v3 under a v4 package
+label, patch vendor sources or add a scanner exception. The alternative of a
+complete upstream CLI/MCP migration is not currently provided by these versions.
+No MCP package is added to the application, and no external tunnel is enabled.
+
+Keep five real CLI behavioral tests and a separate manual offline compatibility
+gate requiring an installed MCP package inside the repository. Future candidates
+must preserve the command enum, parameter types/required fields and strictness
+after real serialization, in addition to unit/build/audit checks. The official
+v4 patch applies to constrained collections; it does not bound every unbounded
+schema or patch legacy v3. Evidence: audit/REMEDIATION_16.md. This is a verified
+compatibility decision and test improvement, not a claim that AUD-011 is closed.

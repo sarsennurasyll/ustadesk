@@ -1,0 +1,50 @@
+{
+  "baseline": "4513258ca0226929efe92265890eedade38754e0",
+  "date": "2026-10-25",
+  "decision": "reject_cli_zod4_override",
+  "applicationDependenciesChanged": false,
+  "candidate": {
+    "cli": "58.1.15",
+    "zod": "4.6.7",
+    "directConsumerTestsPassed": true,
+    "realMcpConverterCompatible": false,
+    "missingJsonSchemaField": "parameters",
+    "mcpTunnelVersions": [
+      "0.2.3",
+      "0.2.4"
+    ],
+    "connected": false
+  },
+  "final": {
+    "cli": "58.1.15",
+    "zod": "3.25.76",
+    "realMcpConverterCompatible": true,
+    "mcpTunnel": "0.2.4",
+    "connected": false,
+    "tests": {
+      "success": true,
+      "numPassedTests": 468,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "automationTestsPassed": 208,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "auditExit": 1,
+    "criticalGateExit": 0,
+    "doctor": "20/20",
+    "cleanInstallConsumerCheck": true
+  },
+  "limitations": [
+    "CLI Zod3 and node-forge advisories remain open",
+    "No real external MCP connection",
+    "Native suites not rerun in this tests/docs-only block",
+    "Historical PostgreSQL SIGSEGV unresolved"
+  ]
+}

@@ -180,6 +180,33 @@ Standalone Android/iOS и production не сертифицированы. SDK58 
 предыдущего full run не считается исправленным: повтор8 migrations не воспроизвёл
 сбой, core dump отсутствует. Данные/volumes и конфигурация сервера не менялись.
 
+## Expo CLI Zod compatibility gate (25.10.2026)
+
+CLI58.1.15 напрямую использует Zod3 только в DevTools descriptor/schema builder.
+В изолированном fixture scoped Zod4.6.7 override проходит пять реальных CLI
+consumer tests, export и Doctor. Однако реальный @expo/mcp-tunnel0.2.3 и0.2.4
+сериализует эти схемы через Zod3/zod-to-json-schema: весь `parameters` исчезает
+из JSON Schema. Это воспроизведено offline registerTool, без start/connect и
+внешней отправки. Один transport stub этого дефекта не обнаруживает.
+
+**Override отвергнут**, package.json/package-lock.json восстановлены побайтно к
+проверенному исходному snapshot. Финальный полный audit остаётся5 High/0 Critical,
+exit1; candidate4 High не считается исправлением. Нет suppressions, fake package
+versions, локального vendor patch или добавления MCP в зависимости приложения.
+App/API по-прежнему используют Zod4.6.7. ADR-051, audit/REMEDIATION_16.md.
+
+Новый tests/compat/expo-mcp-schema.mjs требует реальный MCP package из отдельного
+workspace fixture и проверяет enum, required/type/description/strictness исходной
+команды после настоящей serialization. Пять Vitest tests исполняют настоящие
+CLI classes и Node child; transport boundary изолирован только в одном из них.
+Будущий CLI/Zod upgrade должен пройти оба вида проверок, не только audit/export.
+
+Upstream [patch a0ebf97](https://github.com/colinhacks/zod/commit/a0ebf970f2d752e5f58527cd2942ff48be4f46bd)
+меняет v4 size gates для ограниченных array/set/map. Он не добавляет верхний
+лимит неограниченным схемам и не исправляет legacy v3 внутри пакета Zod4.
+Нельзя подменять require на zod/v3 и объявлять vulnerability устранённой лишь
+из-за номера npm package. CLI High остаётся открытым до совместимого исправления.
+
 ## Ограничения
 
 Safe-artifacts/secret scanner, cumulative tests/builds и независимые HTTP gates

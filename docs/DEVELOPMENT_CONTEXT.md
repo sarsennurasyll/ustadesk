@@ -27,6 +27,9 @@ React Native0.88/React19.3.0, пять вкладок, UI kit/light/dark, ru/kk/
 Axios health и Query. Root test renderer и portal React/DOM закреплены на19.3.0
 для одного React instance; Doctor20/20, ADR-050. Legacy query-string/decoder chain
 удалена upstream Router58; CLI Zod3/node-forge High остаются открытыми в SECURITY.md.
+CLI58 Zod4 override отвергнут: реальный MCP tunnel0.2.3/0.2.4 теряет command
+schema при serialization, хотя direct CLI tests/export проходят. ADR-051;
+tests/compat/expo-mcp-schema.mjs — offline gate, без start/connect/внешней отправки.
 Mobile orders: fixed search/create/filter header and filter sheet; repair detail
 uses retained section panels (draft/retry keys survive section changes), More has
 separate account/inbox/scanner/settings. Auth consumes real safe-area insets;
