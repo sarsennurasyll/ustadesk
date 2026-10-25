@@ -95,8 +95,11 @@ Organization lock + RepairCounter; ADR-015. Intake reauthorizes the pinned actor
 Attachments: modules/attachments owns private local S3 adapter, sharp image validation/re-encode and metadata/audit transactions. Shared owns UUID/pagination input schemas. Attachment composite order/actor/tenant FK; repair row lock handles upload replay. Logical revoke/audit/AttachmentDeletion commit atomically; deletion-worker removes bytes after commit, fenced lease/max 5 attempts (ADR-034, additive migration 202610240024). Upload compensation remains outside SQL. Short ACL-gated presigned GET; already issued URLs retain their original <=60s TTL until physical deletion; assigned technician policy. Mobile src/repairs/attachments.jsx owns picker/camera/upload panel. ADR-017 and docs/stages/04.md describe capability TTL and failure windows.
 
 Repair workplace (04-04) stays inside modules/repairs: assignment uses existing repair
-row lock and audit, workspace intersects technician membership scope with filters,
-dashboard uses a repeatable-read snapshot and PostgreSQL UTC day aggregation.
+row lock and audit. Workspace intersects technician membership scope with filters.
+Transition/work/assignment auth runs on the held transaction connection before
+lookup and after the repair lock, with pinned actor/tenant and fresh role/order.
+Root ReadCommitted avoids stale snapshots and second-connection waits (ADR-055).
+Dashboard uses a repeatable-read snapshot and PostgreSQL UTC day aggregation.
 CRM owning services project latest 100 persisted repairs after their existing ACL.
 Mobile home uses dashboard.jsx; workplace.jsx composes shared RHF schemas, server
 permitted transitions, chronological journal and existing private photo panel.

@@ -117,6 +117,15 @@ number/reportedIssue, page/pageSize<=100, acceptedAt desc + id asc.
 CRM history читает persisted RepairOrder (04-04).
 
 Repairs workflow/journal: POST /repairs/{id}/transitions and /works; GET /journal and OWNER-only /audit. Assigned TECHNICIAN may read its repair/journal and append permitted work/status. Optional expectedStatus is a 409 concurrency precondition. Public projection is authenticated and excludes internal status comments. Edges/returns/retries: docs/stages/04.md, ADR-016, OpenAPI.
+ADR-055: transition/work/assignment use transaction-bound authentication before
+the initial scoped lookup and after Repair lock wait. Post-lock scope pins the
+original tenant/actor and rechecks current session, active membership, role and
+assignment. Root mutation transactions explicitly use ReadCommitted, including
+snapshot connection defaults. Revoked/inactive session →401, removed/unassigned
+technician →404, forbidden live-role action →403, stale expectedStatus →409.
+Assigned technician's allowed work/status remain available after admin downgrade;
+assignment and restricted transitions stay forbidden. A revoke after final admission
+does not cancel an admitted transaction. Read/projection contracts are unchanged.
 
 
 Attachments (04-03): POST/GET /api/v1/repairs/{repairId}/attachments, GET /{id}/download, DELETE /{id}. OWNER/ADMINISTRATOR или assigned TECHNICIAN, tenant/live session checks на каждом пути. POST raw JPEG/PNG/WebP <=8MiB, UUID query requestId обязателен; content checked/re-encoded JPEG <=2048px без metadata. Same bytes+MIME/key повторяет 201/id, changed/revoked key 409. List data.items/pagination; поля id/mime/size/createdAt. Download data.url/expiresIn=60, no-store, временная bearer capability; session revoke запрещает новую подпись, выданная живёт до TTL/удаления bytes. DELETE revoke, повтор 404. Foreign/nested mismatch 404; malformed 400, size 413, type/content 415, storage 503. Только private local S3. Точный OpenAPI 0.4.2; failure semantics docs/stages/04.md, ADR-017.

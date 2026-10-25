@@ -818,3 +818,33 @@ revoke after the final check does not cancel an already-admitted transaction.
 No schema, pool size, timeout, limiter or global database setting change. Journal
 mutations using their own lock helper are a separate follow-up. Twenty real HTTP/
 independent PostgreSQL regressions and actual error codes: audit/REMEDIATION_19.md.
+
+## ADR-055 — repair journal guards belong to their transaction
+
+The shared locked helper for transition/addWork/assign runs journalScope inside
+an interactive transaction, but authentication formerly queried the root client.
+With connection_limit1 it waits on its own held connection; the later findFirst
+raises P2028/HTTP500. Even foreign-order requests take this failure path instead
+of a scoped404. A larger pool hides the dependency rather than removing it.
+
+Use createAuthService bound to the transaction for both scope reads, keeping the
+normal root authenticator for standalone reads. After Repair lock wait, require
+the original tenant/actor but read the current role, assignment and status. Do
+not pin the old role: permitted assigned-technician work/transitions must remain
+valid after administrator downgrade, while reassignment/cancellation remain denied.
+Keep the existing workflow and callback checks, not a parallel authorization path.
+
+Root locked transactions explicitly use ReadCommitted. A snapshot default formerly
+raised P2010/SQL40001 when assignment/status changed during the row-lock wait,
+returning500 with rollback. No unauthorized commit was established in those cases.
+Read the committed row and enforce domain404 or409/STATUS_CONFLICT instead; no
+SQL error is swallowed or converted to a successful mutation. Tests also require
+the underlying database-error list to stay empty. Root pool size/timeouts and
+global DB settings are unchanged.
+
+Final current authorization admits the short locked transaction. Logout/inactive
+before that check denies401; a later revoke does not cancel admitted work. Keep
+history/work/audit atomicity, status edges/expectedStatus/reason rules, assignment
+audit, public projections and OWNER-only audit reads. No schema or wire fields
+change. Other module lock helpers need separate review. Evidence and22 real HTTP/
+independent PostgreSQL regressions: audit/REMEDIATION_20.md.

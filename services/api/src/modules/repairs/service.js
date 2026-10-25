@@ -18,10 +18,11 @@ export function createRepairService(prisma, secret) {
   if (!['OWNER', 'ADMINISTRATOR'].includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
   return identity.organization.id;
  }
- async function journalScope(header, id, tx = prisma) {
-  const identity = await auth.authenticate(header);
+ async function journalScope(header, id, tx = prisma, expected) {
+  const identity = await (tx === prisma ? auth : createAuthService(tx, secret)).authenticate(header);
   const { id: actorId, role } = identity.membership;
   const organizationId = identity.organization.id;
+  if (expected && (organizationId !== expected.organizationId || actorId !== expected.actorId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   const order = await tx.repairOrder.findFirst({ where: { id, organizationId, ...(role === 'TECHNICIAN' ? { assignedMemberId: actorId } : {}) } });
   if (!order) throw missing();
   return { organizationId, actorId, role, order };
@@ -30,9 +31,9 @@ export function createRepairService(prisma, secret) {
   return prisma.$transaction(async tx => {
    const access = await journalScope(header, id, tx);
    await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${id}::uuid AND "organizationId" = ${access.organizationId}::uuid FOR UPDATE`;
-   const current = await journalScope(header, id, tx);
+   const current = await journalScope(header, id, tx, access);
    return operation(tx, current);
-  });
+  }, { isolationLevel: 'ReadCommitted' });
  }
  const closed = ['DELIVERED', 'CANCELLED', 'DECLINED'];
  async function workspaceScope(header) {

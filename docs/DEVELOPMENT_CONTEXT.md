@@ -57,7 +57,10 @@ transaction-bound auth and explicit ReadCommitted (ADR-053).
 Reservations use the transaction connection for auth after both locks and explicit
 ReadCommitted (ADR-054): one-connection writes/replays work, unassigned technician
 gets404 without effects; assigned technician remains allowed after admin downgrade.
-Journal mutation paths remain separate review targets; no blanket revocation guarantee.
+Journal transition/work/assignment auth also uses its transaction connection and
+explicit ReadCommitted; post-lock scope pins tenant/actor and reads current role,
+assignment and status (ADR-055). Pool1/foreign/snapshot waits are covered by
+repair-journal-access-race.test.js; other module lock helpers still need review.
 Recovery SMTP только loopback Mailpit; tests требуют runner MAILPIT_URL.
 Startup validates JWT secret >=32. Recovery responds before lookup/SMTP: bounded
 volatile queue, safe failure codes, graceful drain, no delivery promise across

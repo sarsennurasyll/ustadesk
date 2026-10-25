@@ -1,0 +1,137 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "72155b1fce6cc15cdc53ceb93aa51068fe18e7f1",
+  "result": "fixed",
+  "scope": "repair transition/work/assignment transaction auth and current role/order",
+  "baseline": {
+    "numPassedTests": 13,
+    "numFailedTests": 9,
+    "numPendingTests": 0
+  },
+  "baselineDatabaseErrors": [
+    "P2028",
+    "P2010 / SQL40001"
+  ],
+  "unauthorizedCommitProven": false,
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 546,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "cases": [
+      {
+        "case": "executes authorized TRANSITION with a single transaction connection",
+        "passed": true
+      },
+      {
+        "case": "executes authorized WORK with a single transaction connection",
+        "passed": true
+      },
+      {
+        "case": "executes authorized ASSIGN with a single transaction connection",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot TRANSITION after technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot WORK after technician unassignment",
+        "passed": true
+      },
+      {
+        "case": "returns a current status conflict without a SQL error after a snapshot lock wait",
+        "passed": true
+      },
+      {
+        "case": "denies queued TRANSITION after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued WORK after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued ASSIGN after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued TRANSITION after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued WORK after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued ASSIGN after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "preserves assigned technician TRANSITION after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "preserves assigned technician WORK after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "rejects administrator-only TRANSITION after an assigned actor becomes technician",
+        "passed": true
+      },
+      {
+        "case": "rejects administrator-only ASSIGN after an assigned actor becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies TRANSITION after an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies WORK after an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies ASSIGN after an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies foreign TRANSITION with one connection and no partial effects",
+        "passed": true
+      },
+      {
+        "case": "denies foreign WORK with one connection and no partial effects",
+        "passed": true
+      },
+      {
+        "case": "denies foreign ASSIGN with one connection and no partial effects",
+        "passed": true
+      }
+    ],
+    "automationFullRecheckPassed": 208,
+    "automationInitialErrors": 1,
+    "supervisorObservationRunsPassed": 3,
+    "supervisorEpermCauseResolved": false,
+    "writeIsolation": "ReadCommitted",
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "One initial supervisor EPERM remains unexplained; original failure retained",
+    "Other module lock helpers require separate review",
+    "A session revoke after final admission does not cancel the transaction",
+    "Vendor Zod3/node-forge findings remain open",
+    "Historical PostgreSQL SIGSEGV unresolved",
+    "No native/device/production checks in this server-only change"
+  ]
+}

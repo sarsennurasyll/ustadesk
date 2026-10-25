@@ -2833,7 +2833,8 @@
               }
             }
           }
-        }
+        },
+        "description": " Live session, active membership and pinned tenant/actor are rechecked on the transaction connection after the repair lock wait, before mutation. Root writes explicitly use ReadCommitted so current assignment, role and status govern the result even with a snapshot connection default. A revoke after the final authorization check does not cancel an admitted transaction."
       }
     },
     "/api/v1/repairs/{id}/works": {
@@ -2899,7 +2900,8 @@
               }
             }
           }
-        }
+        },
+        "description": " Live session, active membership and pinned tenant/actor are rechecked on the transaction connection after the repair lock wait, before mutation. Root writes explicitly use ReadCommitted so current assignment, role and status govern the result even with a snapshot connection default. A revoke after the final authorization check does not cancel an admitted transaction."
       }
     },
     "/api/v1/repairs/{id}/journal": {
@@ -3765,7 +3767,7 @@
     "/api/v1/repairs/{id}/assignment": {
       "patch": {
         "summary": "Assign or unassign same-tenant active technician",
-        "description": "OWNER/ADMINISTRATOR only. Repair row lock; assignment and immutable ASSIGNMENT_CHANGED audit commit atomically. Repeated same assignment is a no-op; former technician loses access immediately.",
+        "description": "OWNER/ADMINISTRATOR only. Repair row lock; assignment and immutable ASSIGNMENT_CHANGED audit commit atomically. Repeated same assignment is a no-op; former technician loses access immediately. Live session, active membership and pinned tenant/actor are rechecked on the transaction connection after the repair lock wait, before mutation. Root writes explicitly use ReadCommitted so current assignment, role and status govern the result even with a snapshot connection default. A revoke after the final authorization check does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
