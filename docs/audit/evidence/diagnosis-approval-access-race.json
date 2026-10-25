@@ -1,0 +1,215 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "17b885fc310cdc80ea9f78fcb378efb9cdbf638c",
+  "result": "fixed",
+  "scope": "transaction-bound diagnosis/estimate/approval access and current approval revoke/decision admission",
+  "baseline": {
+    "numPassedTests": 15,
+    "numFailedTests": 26,
+    "numPendingTests": 0
+  },
+  "baselineErrors": [
+    "P2028 (pool1)",
+    "P2010/database40001 (snapshot Repair lock)",
+    "P2034 (snapshot CustomerApproval update)"
+  ],
+  "baselineQueuedLogoutRevokePersisted": true,
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 659,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "focusedTestsPassed": 55,
+    "cases": [
+      {
+        "case": "executes and replays authorized DIAGNOSTIC on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "executes and replays authorized ESTIMATE on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "executes and replays authorized ISSUE on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "executes and replays authorized REVOKE on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "reads real DIAGNOSTIC history on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "reads real ESTIMATE history on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "reads real ISSUE history on one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "denies foreign DIAGNOSTIC on one connection without effects or SQL errors",
+        "passed": true
+      },
+      {
+        "case": "denies foreign ESTIMATE on one connection without effects or SQL errors",
+        "passed": true
+      },
+      {
+        "case": "denies foreign ISSUE on one connection without effects or SQL errors",
+        "passed": true
+      },
+      {
+        "case": "denies foreign REVOKE on one connection without effects or SQL errors",
+        "passed": true
+      },
+      {
+        "case": "denies foreign DIAGNOSTIC history on one connection",
+        "passed": true
+      },
+      {
+        "case": "denies foreign ESTIMATE history on one connection",
+        "passed": true
+      },
+      {
+        "case": "denies foreign ISSUE history on one connection",
+        "passed": true
+      },
+      {
+        "case": "denies queued DIAGNOSTIC after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued ESTIMATE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued ISSUE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued REVOKE after logout",
+        "passed": true
+      },
+      {
+        "case": "denies queued DIAGNOSTIC after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued ESTIMATE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued ISSUE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued REVOKE after membership deactivation",
+        "passed": true
+      },
+      {
+        "case": "denies queued DIAGNOSTIC when an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies queued ESTIMATE when an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies queued ISSUE when an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "denies queued REVOKE when an unassigned administrator becomes technician",
+        "passed": true
+      },
+      {
+        "case": "preserves assigned technician DIAGNOSTIC after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "preserves assigned technician ESTIMATE after administrator downgrade",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot DIAGNOSTIC after unassignment without a serialization failure",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot ESTIMATE after unassignment without a serialization failure",
+        "passed": true
+      },
+      {
+        "case": "returns current status conflict for snapshot DIAGNOSTIC",
+        "passed": true
+      },
+      {
+        "case": "returns current status conflict for snapshot ESTIMATE",
+        "passed": true
+      },
+      {
+        "case": "returns current status conflict for snapshot ISSUE",
+        "passed": true
+      },
+      {
+        "case": "denies revoked-session DIAGNOSTIC replay after a repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "denies revoked-session ESTIMATE replay after a repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "denies revoked-session ISSUE replay after a repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "denies revoked-session REVOKE replay after a repair lock wait",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot staff revocation after an explicit customer decision",
+        "passed": true
+      },
+      {
+        "case": "denies snapshot public decision after committed revocation",
+        "passed": true
+      },
+      {
+        "case": "replays a queued snapshot customer decision without duplicate audit or outbox",
+        "passed": true
+      },
+      {
+        "case": "keeps public view read-only and explicit decision idempotent on one connection",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "writeIsolation": "ReadCommitted",
+    "readIsolation": "RepeatableRead",
+    "assignedTechnicianAllowedForDiagnosisAndEstimate": true,
+    "publicViewReadOnly": true,
+    "exactDecisionRetryKeepsOneAuditAndOutbox": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Revocation after final admission does not cancel a transaction",
+    "Other module lock helpers require separate review",
+    "Previous supervisor EPERM and historical PostgreSQL SIGSEGV remain unresolved",
+    "Vendor Zod3/node-forge findings remain open",
+    "No new native/device/production checks"
+  ]
+}

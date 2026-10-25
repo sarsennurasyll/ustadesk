@@ -171,6 +171,19 @@ Estimates (05-02): POST /estimates creates immutable DIAGNOSIS-only versions; GE
 
 Approvals (05-03): POST /approvals admin issue, GET /repairs/{id}/approvals admin/assigned history, POST /approvals/{id}/revoke admin. Public GET /public/approvals/{id} is read-only; POST /public/approvals/{id}/decision requires X-Approval-Token, confirmed=true, version/requestId and APPROVE/REJECT/CLARIFICATION. Latest estimate, AWAITING_APPROVAL, min(24h,estimate expiry), revocation and replay checks. Exact retries return original receipt; changed decisions conflict. No automatic status change. Additional identity verification unconfigured (409 for requiresIdentityVerification); no delivery or legal signature claim. OpenAPI ApprovalCreate/ApprovalDecision/CustomerApproval/ApprovalView and ADR-021.
 
+Diagnosis/estimate/approval admission (ADR-058): private auth uses the same
+transaction connection, including history. No second pool connection is required.
+Create/issue recheck live session/active role and initial user/member/tenant after
+Organization→Repair locks, before requestId replay or write. Revoke rechecks admin
+access after Repair lock before returning a receipt, deciding conflict or writing.
+Logout/inactive →401, lost admin rights →403; assigned TECHNICIAN remains permitted
+for diagnostics/estimates, unassigned →404. All five write paths including public
+explicit decision force ReadCommitted: current status409, revoked/decided409 and
+exact decision retry200 instead of stale-snapshot SQL500. Existing error codes,
+wire schemas, public capability proof and immutable audit/outbox semantics stay.
+Read histories/view retain RepeatableRead. Late revoke does not cancel an admitted
+transaction; no promise of cancellation after the final access check.
+
 Mobile estimate flow (05-04) consumes existing diagnostic/estimate/approval histories and POST /repairs/{id}/transitions with expectedStatus. Decision receipts retain version/time; expired/revoked/superseded outstanding challenges are labelled separately. Clarification requires an explicit reasoned return to diagnosis before creating a new version. No new endpoints, schema or automatic decision/status side effects.
 
 Queued administrative writes (ADR-053): POST /inventory, /suppliers,

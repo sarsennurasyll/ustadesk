@@ -122,6 +122,12 @@ loopback ustadesk_test DB (ADR-019); config env propagates that URL to all worke
 Global setup applies real migrations; no schema/data teardown or rate-limit bypass.
 
 Estimates: modules/estimates, migration 202610230010_estimates, immutable versions and scoped history; server BigInt totals/Decimal(16,0), mobile estimates.jsx. ADR-020. Approvals: modules/approvals, CustomerApproval migration 202610230011_approvals, ADR-021. Admin issue/revoke, assigned history, separate header capability, explicit decision/version/retry/audit; GET never consents. Additional identity verification unconfigured; portal approval UI описан ниже.
+Diagnostics/estimates/approval private auth now uses the transaction connection
+for writes/history. Post-lock scope pins user/member/tenant; revoke rechecks live
+admin access after Repair lock. All five writes (including capability decision)
+explicitly ReadCommitted; snapshot defaults no longer produce stale status/decision
+SQL failures. Read-only histories/view stay RepeatableRead, ADR-058. Pool1 and
+foreign/assigned scope/queued revoke/replay covered by diagnosis-approval-access-race.test.js.
 
 Mobile diagnostic/estimate flow: src/repairs/estimate-workflow.jsx composes real histories, current-version decision and server-permitted explicit status transitions; estimate-flow.js owns presentation and transport retry keys. Clarification returns require a shared-schema reason; no staff impersonation of customer decisions. Stage-05 acceptance covers the complete flow.
 

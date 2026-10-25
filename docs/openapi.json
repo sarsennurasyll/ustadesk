@@ -3831,7 +3831,7 @@
     "/api/v1/diagnostics": {
       "post": {
         "summary": "Append immutable diagnostic in DIAGNOSIS; OWNER/ADMINISTRATOR or assigned TECHNICIAN",
-        "description": "Atomic audit. Optional requestId: identical actor/order/findings/outcome returns same record even after status advances; changed payload conflicts. No key creates a new entry. Does not change repair status. No anonymous/public access.",
+        "description": "Atomic audit. Optional requestId: identical actor/order/findings/outcome returns same record even after status advances; changed payload conflicts. No key creates a new entry. Does not change repair status. No anonymous/public access. Private auth uses the transaction connection. After Organization and Repair lock waits, recheck live session/active role and pin original user/member/tenant before replay or write. Explicit ReadCommitted; assigned TECHNICIAN remains allowed for diagnostics/estimates, approval issue stays OWNER/ADMINISTRATOR only. Revocation after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -3985,13 +3985,13 @@
             }
           }
         },
-        "description": " Authenticated history/activity includes nullable actorName; lookup is bounded and tenant scoped. PUBLIC projection never includes author identity."
+        "description": " Authenticated history/activity includes nullable actorName; lookup is bounded and tenant scoped. PUBLIC projection never includes author identity. Private auth uses the same RepeatableRead transaction connection as the scoped history; no second pool connection required. Existing live membership/admin or assigned-technician policy and response projection are retained."
       }
     },
     "/api/v1/estimates": {
       "post": {
         "summary": "Create immutable estimate version in DIAGNOSIS; OWNER/ADMINISTRATOR or assigned TECHNICIAN",
-        "description": "Server BigInt totals in KZT minor units, safe integer aggregate limit. Future expiresAt required for new versions. Atomic audit and serialized version/requestId allocation. Optional requestId returns original version for identical normalized actor/payload even after expiry or status change; changed payload conflicts. New versions leave older records intact. Does not change repair status. Approval is a separate scoped capability; see /approvals.",
+        "description": "Server BigInt totals in KZT minor units, safe integer aggregate limit. Future expiresAt required for new versions. Atomic audit and serialized version/requestId allocation. Optional requestId returns original version for identical normalized actor/payload even after expiry or status change; changed payload conflicts. New versions leave older records intact. Does not change repair status. Approval is a separate scoped capability; see /approvals. Private auth uses the transaction connection. After Organization and Repair lock waits, recheck live session/active role and pin original user/member/tenant before replay or write. Explicit ReadCommitted; assigned TECHNICIAN remains allowed for diagnostics/estimates, approval issue stays OWNER/ADMINISTRATOR only. Revocation after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -4144,13 +4144,14 @@
               }
             }
           }
-        }
+        },
+        "description": " Private auth uses the same RepeatableRead transaction connection as the scoped history; no second pool connection required. Existing live membership/admin or assigned-technician policy and response projection are retained."
       }
     },
     "/api/v1/approvals": {
       "post": {
         "summary": "Issue approval challenge; OWNER/ADMINISTRATOR",
-        "description": "AWAITING_APPROVAL only; latest estimate required. Expires at minimum of estimate expiry and 24 hours. New requestId revokes outstanding capabilities; accepted version cannot be reissued. Same actor/key/payload returns original capability without extending TTL or undoing revocation. Additional identity verification is unconfigured: requiresIdentityVerification=true fails closed with 409. No external delivery. Cache-Control: no-store.",
+        "description": "AWAITING_APPROVAL only; latest estimate required. Expires at minimum of estimate expiry and 24 hours. New requestId revokes outstanding capabilities; accepted version cannot be reissued. Same actor/key/payload returns original capability without extending TTL or undoing revocation. Additional identity verification is unconfigured: requiresIdentityVerification=true fails closed with 409. No external delivery. Cache-Control: no-store. Private auth uses the transaction connection. After Organization and Repair lock waits, recheck live session/active role and pin original user/member/tenant before replay or write. Explicit ReadCommitted; assigned TECHNICIAN remains allowed for diagnostics/estimates, approval issue stays OWNER/ADMINISTRATOR only. Revocation after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -4207,7 +4208,7 @@
     "/api/v1/repairs/{id}/approvals": {
       "get": {
         "summary": "Approval history; admin or assigned technician",
-        "description": "Mobile: show decisions with their estimate version and decidedAt; expired/revoked/superseded outstanding challenges are not pending. Refresh history after mutations and on reconnect. Decision never changes repair status; staff uses the existing expectedStatus transition endpoint explicitly.",
+        "description": "Mobile: show decisions with their estimate version and decidedAt; expired/revoked/superseded outstanding challenges are not pending. Refresh history after mutations and on reconnect. Decision never changes repair status; staff uses the existing expectedStatus transition endpoint explicitly. Private auth uses the same RepeatableRead transaction connection as the scoped history; no second pool connection required. Existing live membership/admin or assigned-technician policy and response projection are retained.",
         "security": [
           {
             "bearerAuth": []
@@ -4284,7 +4285,7 @@
     "/api/v1/approvals/{id}/revoke": {
       "post": {
         "summary": "Revoke undecided challenge; OWNER/ADMINISTRATOR",
-        "description": "Idempotent revocation. Decided challenges return ALREADY_DECIDED. Tenant scope from live membership.",
+        "description": "Idempotent revocation. Decided challenges return ALREADY_DECIDED. Tenant scope from live membership. Authenticate through the transaction and recheck live active OWNER/ADMINISTRATOR and pinned user/member/tenant after Repair lock, before decided conflict, idempotent receipt or effect. Logout/inactive session 401; lost admin rights 403. Explicit ReadCommitted reads the current decision/revocation state.",
         "security": [
           {
             "bearerAuth": []
@@ -4397,7 +4398,7 @@
     "/api/v1/public/approvals/{id}/decision": {
       "post": {
         "summary": "Record explicit approve/reject/clarification",
-        "description": "confirmed=true required. Repair lock serializes decisions, revocations, versions and status changes. Decision/time plus audit atomic; no automatic repair transition. Exact version/requestId/decision/comment retry returns original receipt even after expiry/status change, without writing again. Changed request conflicts. Capability possession proves explicit action, not verified identity or legal signature. Cache-Control: no-store. PostgreSQL persisted IP limit: 120 requests/minute including malformed guesses. Cache-Control no-store; Referrer-Policy no-referrer.",
+        "description": "confirmed=true required. Repair lock serializes decisions, revocations, versions and status changes. Decision/time plus audit atomic; no automatic repair transition. Exact version/requestId/decision/comment retry returns original receipt even after expiry/status change, without writing again. Changed request conflicts. Capability possession proves explicit action, not verified identity or legal signature. Cache-Control: no-store. PostgreSQL persisted IP limit: 120 requests/minute including malformed guesses. Cache-Control no-store; Referrer-Policy no-referrer. Explicit ReadCommitted reads the current capability and decision after the lock, even with a snapshot connection default: committed revocation returns APPROVAL_REVOKED, identical concurrent decision returns its original receipt without duplicate audit/outbox.",
         "security": [
           {
             "approvalCapability": []

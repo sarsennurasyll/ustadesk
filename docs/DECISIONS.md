@@ -904,3 +904,30 @@ final admission point does not cancel a transaction already admitted. No schema,
 JWT, role, timeout, limiter or global DB changes. Forty-one real HTTP/PostgreSQL
 regressions prove blocked waits, unchanged persisted state, replay policy, pool1,
 snapshot defaults and both intake/transfer schedules. Evidence: audit/REMEDIATION_22.md.
+
+## ADR-058 — transaction auth and fresh admission for diagnosis, estimates and approval
+
+Diagnostics/estimates/approvals opened an interactive transaction, but authenticated
+using a service bound to the root Prisma client. A pool with one connection expired
+the transaction waiting for its own auth query (P2028/HTTP500), including history
+and foreign requests. Bind auth to the supplied transaction for all private access.
+Pin initial user/member/tenant across lock waits; preserve assigned TECHNICIAN
+policy for diagnostics/estimates and admin-only issue/revoke. Approval revoke now
+reauthenticates after the Repair lock, before ALREADY_DECIDED, archive receipt or
+mutation/audit. Previously queued logout, deactivation or downgrade could still
+revoke a challenge; an already revoked challenge could be returned after logout.
+
+All five root writes (diagnostic, estimate, issue, revoke, explicit customer decision)
+choose ReadCommitted. Snapshot-default lock waits otherwise either fail SQL40001
+on a changed Repair row or read a stale CustomerApproval and fail P2034 updating
+it. Current scoped404, status/decision409 or exact retry receipt should determine
+the outcome. Read histories and public view retain RepeatableRead; public proof
+remains the separate capability, not an employee session or mere viewing.
+
+Keep existing locks: create/issue Organization→Repair, revoke/decide Repair only.
+No new locks, database/global defaults, larger pool, longer timeout or blind
+serialization retry. Audit/outbox/idempotency/version/expiry and BigInt totals
+remain in their original owning transactions. A final admission is a point in
+time: later revocation does not cancel an admitted transaction. Forty-one real
+HTTP/PostgreSQL cases cover pool1, foreign/assigned scope, live revocation, snapshot
+status/assignment and both decision/revoke schedules. Evidence: audit/REMEDIATION_23.md.

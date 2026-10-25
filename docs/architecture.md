@@ -111,6 +111,14 @@ permitted transitions, chronological journal and existing private photo panel.
 
 Diagnostics owner: modules/diagnostics (ADR-018), composite order/actor tenant FK. Organization and repair locks serialize requestId and status-sensitive append; Diagnostic + AuditLog atomic. Internal history only; mobile repair detail embeds diagnostics.jsx. Estimates: modules/estimates owns immutable Estimate/EstimateItem versions, same scoped policy and lock order, atomic ESTIMATE_CREATED audit. BigInt totals → Decimal(16,0), safe integer response; mobile estimates.jsx editor/history. Approvals: modules/approvals owns CustomerApproval, separate header capability, admin issue/revoke and explicit customer decisions; repair lock + atomic audit, composite estimate/order/tenant/version FK, ADR-021.
 
+ADR-058: diagnostics/estimates/approval private access authenticates through the
+supplied transaction, including history; post-lock checks pin initial user/member/
+tenant. Revoke also rechecks live admin scope after Repair lock, before receipt or
+effect. All five writes, including explicit capability decision, use ReadCommitted
+so current status/assignment/decision determines denial/replay; read-only histories
+and public view retain RepeatableRead. Lock order, role policy, public proof and
+atomic audit/outbox stay unchanged; no extra pool connection is needed.
+
 Mobile estimate workflow remains in src/repairs: estimate-workflow.jsx reads scoped histories with tenant Query keys, refreshes every 30 seconds and after mutations, and uses existing expectedStatus transitions. estimate-flow.js contains presentation and retry-key handling used by diagnostics/estimates; domain decisions and authorization remain in existing API modules.
 
 Inventory catalog/suppliers are implemented in modules/inventory; stock-movements

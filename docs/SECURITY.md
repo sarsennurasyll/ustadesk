@@ -8,6 +8,15 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
 
 ## Проверенные границы
 
+- Diagnosis/estimate/approval (ADR-058): private auth и данные используют один
+  transaction connection; post-lock create/issue pin user/member/tenant, revoke
+  повторно проверяет live admin session после Repair lock до receipt/effect.
+  Assigned TECHNICIAN по-прежнему может создавать диагностику/смету. Все пять
+  writes, включая customer capability decision, явно ReadCommitted: snapshot
+  waits возвращают актуальный404/409 или original retry receipt без SQL500.
+  Pool1, чужой tenant, queued session/role changes и decision/revoke races:
+  audit/REMEDIATION_23.md. Public GET остаётся read-only и не даёт согласия.
+
 - CRM writes (ADR-057): create/update/archive клиентов и устройств проверяют
   live session/active OWNER или ADMINISTRATOR и pinned user/member/tenant через
   transaction client после Organization lock, явно ReadCommitted. Queued logout,

@@ -1,14 +1,14 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
 export function createEstimateService(prisma, secret) {
- const auth = createAuthService(prisma, secret);
- async function access(header, repairOrderId, tx) {
-  const identity = await auth.authenticate(header);
+ async function access(header, repairOrderId, tx, expected) {
+  const identity = await createAuthService(tx, secret).authenticate(header);
   const organizationId = identity.organization.id, { id: actorId, role } = identity.membership;
+  if (expected && (organizationId !== expected.organizationId || actorId !== expected.actorId || identity.user.id !== expected.userId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   if (!['OWNER', 'ADMINISTRATOR', 'TECHNICIAN'].includes(role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
   const order = await tx.repairOrder.findFirst({ where: { id: repairOrderId, organizationId, ...(role === 'TECHNICIAN' ? { assignedMemberId: actorId } : {}) } });
   if (!order) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
-  return { order, organizationId, actorId };
+  return { order, organizationId, actorId, userId: identity.user.id };
  }
  return {
   async create(header, input) {
@@ -19,7 +19,7 @@ export function createEstimateService(prisma, secret) {
     // Serialize tenant request keys, including conflicting reuse on different orders.
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${initial.organizationId}::uuid FOR UPDATE`;
     await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${input.repairOrderId}::uuid AND "organizationId" = ${initial.organizationId}::uuid FOR UPDATE`;
-    const { order, organizationId, actorId } = await access(header, input.repairOrderId, tx);
+    const { order, organizationId, actorId } = await access(header, input.repairOrderId, tx, initial);
     const previous = await tx.estimate.findUnique({ where: { organizationId_requestId: { organizationId, requestId } } });
     if (previous) {
      if (previous.repairOrderId !== order.id || previous.actorId !== actorId || previous.fingerprint !== fingerprint) throw new AuthError(409, 'IDEMPOTENCY_CONFLICT', 'Request payload changed');
@@ -35,7 +35,7 @@ export function createEstimateService(prisma, secret) {
     const estimate = await tx.estimate.create({ data: { repairOrderId: order.id, organizationId, actorId, requestId, fingerprint, version: (latest?.version ?? 0) + 1, risk: input.risk, expiresAt: new Date(input.expiresAt), totalMinor, items: { create: items } }, include: { items: { orderBy: { position: 'asc' } } } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId, action: 'ESTIMATE_CREATED', details: { estimateId: estimate.id, version: estimate.version } } });
     return project(estimate);
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
   async history(header, repairOrderId, { page, pageSize }) {
    return prisma.$transaction(async tx => {

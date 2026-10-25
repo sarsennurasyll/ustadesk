@@ -4,15 +4,20 @@ import { AuthError, createAuthService } from '../auth/service.js';
 const fail = code => { throw new AuthError(409, code, 'Approval unavailable'); };
 const hash = value => createHash('sha256').update(value).digest('hex');
 export function createApprovalService(prisma, secret) {
- const auth = createAuthService(prisma, secret);
  const tokenFor = id => createHmac('sha256', secret).update('customer-approval-v1:' + id).digest('hex');
- async function access(tx, header, repairOrderId, write = false) {
-  const identity = await auth.authenticate(header);
+ async function principal(tx, header, write = false, expected) {
+  const identity = await createAuthService(tx, secret).authenticate(header);
   const organizationId = identity.organization.id, { id: actorId, role } = identity.membership;
+  if (expected && (organizationId !== expected.organizationId || actorId !== expected.actorId || identity.user.id !== expected.userId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   if (write && !['OWNER', 'ADMINISTRATOR'].includes(role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
+  return { organizationId, actorId, role, userId: identity.user.id };
+ }
+ async function access(tx, header, repairOrderId, write = false, expected) {
+  const identity = await principal(tx, header, write, expected);
+  const { organizationId, actorId, role } = identity;
   const order = await tx.repairOrder.findFirst({ where: { id: repairOrderId, organizationId, ...(role === 'TECHNICIAN' ? { assignedMemberId: actorId } : {}) } });
   if (!order) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
-  return { order, organizationId, actorId };
+  return { order, ...identity };
  }
  async function lock(tx, organizationId, repairOrderId) {
   await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${repairOrderId}::uuid AND "organizationId" = ${organizationId}::uuid FOR UPDATE`;
@@ -40,7 +45,7 @@ export function createApprovalService(prisma, secret) {
     const initial = await access(tx, header, input.repairOrderId, true);
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${initial.organizationId}::uuid FOR UPDATE`;
     await lock(tx, initial.organizationId, input.repairOrderId);
-    const { order, organizationId, actorId } = await access(tx, header, input.repairOrderId, true);
+    const { order, organizationId, actorId } = await access(tx, header, input.repairOrderId, true, initial);
     if (input.requiresIdentityVerification) fail('IDENTITY_VERIFICATION_REQUIRED');
     const previous = await tx.customerApproval.findUnique({ where: { organizationId_requestId: { organizationId, requestId: input.requestId } } });
     if (previous) {
@@ -59,7 +64,7 @@ export function createApprovalService(prisma, secret) {
     const row = await tx.customerApproval.create({ data: { id, organizationId, repairOrderId: order.id, actorId, estimateId: estimate.id, version: estimate.version, requestId: input.requestId, tokenHash: hash(token), expiresAt: new Date(Math.min(estimate.expiresAt.getTime(), Date.now() + 86400000)) } });
     await audit(tx, row, 'APPROVAL_ISSUED');
     return { ...project(row), token, url: '/approval/' + row.id + '#' + token };
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
   async history(header, repairOrderId, { page, pageSize }) {
    return prisma.$transaction(async tx => {
@@ -70,18 +75,18 @@ export function createApprovalService(prisma, secret) {
   },
   async revoke(header, id) {
    return prisma.$transaction(async tx => {
-    const identity = await auth.authenticate(header);
-    if (!['OWNER', 'ADMINISTRATOR'].includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
-    const row = await tx.customerApproval.findFirst({ where: { id, organizationId: identity.organization.id } });
+    const identity = await principal(tx, header, true);
+    const row = await tx.customerApproval.findFirst({ where: { id, organizationId: identity.organizationId } });
     if (!row) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
     await lock(tx, row.organizationId, row.repairOrderId);
+    const { actorId } = await access(tx, header, row.repairOrderId, true, identity);
     const fresh = await tx.customerApproval.findUnique({ where: { id } });
     if (fresh.decision) fail('ALREADY_DECIDED');
     if (fresh.revokedAt) return project(fresh);
     const updated = await tx.customerApproval.update({ where: { id }, data: { revokedAt: new Date() } });
-    await audit(tx, { ...row, actorId: identity.membership.id }, 'APPROVAL_REVOKED');
+    await audit(tx, { ...row, actorId }, 'APPROVAL_REVOKED');
     return project(updated);
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
   async view(id, token) {
    return prisma.$transaction(async tx => {
@@ -106,7 +111,7 @@ export function createApprovalService(prisma, secret) {
     await audit(tx, row, 'APPROVAL_DECIDED', { decision: input.decision, confirmed: true, requestId: input.requestId, principal: 'APPROVAL_CAPABILITY' });
     await enqueueRepairEvent(tx, { organizationId: row.organizationId, repairOrderId: row.repairOrderId, kind: 'APPROVAL', dedupKey: 'approval:' + row.id });
     return project(updated);
-   });
+   }, { isolationLevel: 'ReadCommitted' });
   },
  };
 }
