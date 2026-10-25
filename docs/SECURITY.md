@@ -8,6 +8,15 @@ body/query и handshake, чужие вложенные ID, bearer/refresh/public
 
 ## Проверенные границы
 
+- Organization owner writes/accept (ADR-056): current session, active membership
+  и source user/member/tenant rechecked внутри ReadCommitted после Organization
+  wait, до settings/target member/invitation/email effects или token consumption.
+  Реальные queued logout/switch/expiry cases не создают/не отзывают приглашения,
+  не меняют чужие роли/сессии и не расходуют token. Existing account из другой
+  source organization и anonymous new account остаются допустимыми при корректном
+  proof. Late revoke после final admission не отменяет транзакцию. Scope/evidence:
+  audit/REMEDIATION_21.md; остальные helpers не объявляются проверенными этим fix.
+
 - Auth (`modules/auth/service.js`): HS256 + issuer/audience/type/expiry;
   Session и active membership читаются из БД при запросе, роль не берётся из JWT.
   Refresh хранится хешем, rotation/reuse сериализованы User lock; reuse

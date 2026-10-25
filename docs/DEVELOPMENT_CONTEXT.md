@@ -47,6 +47,10 @@ identity API register/login/me, refresh rotation/reuse, session list/revoke/logo
 password recovery и membership switch реализованы в modules/auth; settings/members/
 one-use Mailpit invitations — modules/organizations, employee queries/mutations —
 modules/members (ADR-010/011/012, docs/auth.md).
+Owner mutations and authenticated invitation acceptance reauthenticate on the
+transaction after Organization lock, pin source user/member/tenant and explicitly
+use ReadCommitted (ADR-056). Invitation acceptance validates the original source
+context, which may differ from its destination; anonymous new-account flow stays.
 Payments/refunds/discounts recheck live session/membership/role inside the transaction
 after each Organization→Repair lock wait, before lookup/replay/write (ADR-052).
 Root writes force ReadCommitted; composed snapshot transactions fail before writes.

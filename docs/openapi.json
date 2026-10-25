@@ -950,7 +950,7 @@
       },
       "patch": {
         "summary": "Replace organization settings",
-        "description": "OWNER only; locale/timeZone, optional nullable requisites (max 2000) and explicit publicContact (max 500). publicContact is exposed to live tracking links; default null.",
+        "description": "OWNER only; locale/timeZone, optional nullable requisites (max 2000) and explicit publicContact (max 500). publicContact is exposed to live tracking links; default null. After the Organization lock wait, revalidate the live session, active OWNER membership and pinned user/membership/tenant through the transaction before mutation. Root writes explicitly use ReadCommitted. Logout, organization switch or session expiry before this check returns 401 without business or invitation-email effects. A revoke after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -1146,7 +1146,7 @@
     "/api/v1/organizations/{id}/members/{memberId}": {
       "patch": {
         "summary": "Update employee role or active state",
-        "description": "OWNER only; OWNER targets protected. Foreign member IDs return 404. Deactivation revokes all membership sessions; reactivation requires login.",
+        "description": "OWNER only; OWNER targets protected. Foreign member IDs return 404. Deactivation revokes all membership sessions; reactivation requires login. After the Organization lock wait, revalidate the live session, active OWNER membership and pinned user/membership/tenant through the transaction before mutation. Root writes explicitly use ReadCommitted. Logout, organization switch or session expiry before this check returns 401 without business or invitation-email effects. A revoke after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -1248,7 +1248,7 @@
     "/api/v1/organizations/{id}/invitations": {
       "post": {
         "summary": "Invite an employee through local Mailpit",
-        "description": "OWNER only. 24-hour opaque one-use token sent only through loopback SMTP; only digest stored, token absent from API response. Reissue revokes prior pending invites for this email. Existing membership conflicts. SMTP failure revokes undelivered token; retry creates a fresh invitation.",
+        "description": "OWNER only. 24-hour opaque one-use token sent only through loopback SMTP; only digest stored, token absent from API response. Reissue revokes prior pending invites for this email. Existing membership conflicts. SMTP failure revokes undelivered token; retry creates a fresh invitation. After the Organization lock wait, revalidate the live session, active OWNER membership and pinned user/membership/tenant through the transaction before mutation. Root writes explicitly use ReadCommitted. Logout, organization switch or session expiry before this check returns 401 without business or invitation-email effects. A revoke after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -1371,7 +1371,7 @@
     "/api/v1/organizations/{id}/invitations/{invitationId}": {
       "delete": {
         "summary": "Revoke an invitation",
-        "description": "OWNER only. Tenant-scoped, repeat revocation succeeds; no deletion. Consumed membership is unaffected.",
+        "description": "OWNER only. Tenant-scoped, repeat revocation succeeds; no deletion. Consumed membership is unaffected. After the Organization lock wait, revalidate the live session, active OWNER membership and pinned user/membership/tenant through the transaction before mutation. Root writes explicitly use ReadCommitted. Logout, organization switch or session expiry before this check returns 401 without business or invitation-email effects. A revoke after final admission does not cancel an admitted transaction.",
         "security": [
           {
             "bearerAuth": []
@@ -1472,7 +1472,7 @@
     "/api/v1/invitations/accept": {
       "post": {
         "summary": "Accept a one-use invitation",
-        "description": "New account: token/name/password, then login. Existing account: Bearer session matching invited email and token only. Existing credentials never replaced. Membership creation and token consumption atomic. Expired/revoked/reused/duplicate => 409, including concurrent loser. Inviter must remain active OWNER. IP limit applies.",
+        "description": "New account: token/name/password, then login. Existing account: Bearer session matching invited email and token only. Existing credentials never replaced. Membership creation and token consumption atomic. Expired/revoked/reused/duplicate => 409, including concurrent loser. Inviter must remain active OWNER. IP limit applies. For an authenticated existing account, revalidate its live original source-session context and matching recipient email after the target Organization lock, before consuming the token or creating membership. The source organization may differ from the destination; prior destination membership is not required. Root writes explicitly use ReadCommitted. Revoked/expired sessions return 401 with token and membership unchanged. Anonymous new-account acceptance remains capability-based. A later revoke does not cancel an admitted transaction.",
         "security": [],
         "responses": {
           "200": {

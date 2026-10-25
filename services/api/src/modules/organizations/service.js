@@ -11,24 +11,24 @@ const memberSelect = { id: true, role: true, active: true, user: { select: { id:
 const invitationSelect = { id: true, email: true, role: true, expiresAt: true, consumedAt: true, revokedAt: true, createdAt: true };
 export function createOrganizationService(prisma, secret, mailer) {
  const auth = createAuthService(prisma, secret);
- async function scoped(authorization, organizationId) {
-  const identity = await auth.authenticate(authorization);
+ async function scoped(authorization, organizationId, authenticator = auth, expected) {
+  const identity = await authenticator.authenticate(authorization);
+  if (expected && (identity.user.id !== expected.user.id || identity.membership.id !== expected.membership.id || identity.organization.id !== expected.organization.id)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
   if (identity.organization.id !== organizationId) throw notFound();
   return identity;
  }
  function allow(identity, roles) {
   if (!roles.includes(identity.membership.role)) throw new AuthError(403, 'FORBIDDEN', 'Operation not permitted');
  }
- // All organization mutations serialize here and re-read the actor's membership.
+ // Reauthenticate the original session/context after serializing owner mutations.
  async function ownerMutation(authorization, organizationId, operation) {
   const identity = await scoped(authorization, organizationId);
   return prisma.$transaction(async tx => {
    await tx.$queryRaw`SELECT "id" FROM "Organization" WHERE "id" = ${organizationId}::uuid FOR UPDATE`;
-   const member = await tx.organizationMember.findFirst({ where: { id: identity.membership.id, organizationId, active: true } });
-   if (!member) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');
-   allow({ membership: member }, ['OWNER']);
-   return operation(tx, member);
-  });
+   const current = await scoped(authorization, organizationId, createAuthService(tx, secret), identity);
+   allow(current, ['OWNER']);
+   return operation(tx, current.membership);
+  }, { isolationLevel: 'ReadCommitted' });
  }
  return {
   ...createMemberService(prisma, { scoped, ownerMutation }),
@@ -84,12 +84,16 @@ export function createOrganizationService(prisma, secret, mailer) {
    try {
     return await prisma.$transaction(async tx => {
      await tx.$queryRaw`SELECT "id" FROM "Organization" WHERE "id" = ${candidate.organizationId}::uuid FOR UPDATE`;
+     if (identity) {
+      const current = await scoped(authorization, identity.organization.id, createAuthService(tx, secret), identity);
+      if (current.user.email !== candidate.email) throw new AuthError(403, 'FORBIDDEN', 'Invitation recipient mismatch');
+     }
      const consumed = await tx.invitation.updateMany({ where: { id: candidate.id, consumedAt: null, revokedAt: null, expiresAt: { gt: new Date() }, createdBy: { active: true, role: 'OWNER' } }, data: { consumedAt: new Date() } });
      if (!consumed.count) throw conflict();
      // Existing accounts require their authenticated session, never just the emailed token.
      const user = identity ? { id: identity.user.id } : await tx.user.create({ data: { email: candidate.email, name: input.name, passwordHash } });
      return tx.organizationMember.create({ data: { userId: user.id, organizationId: candidate.organizationId, role: candidate.role }, select: memberSelect });
-    });
+    }, { isolationLevel: 'ReadCommitted' });
    } catch (error) {
     if (error.code === 'P2002') throw conflict();
     throw error;

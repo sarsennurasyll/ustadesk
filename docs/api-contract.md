@@ -84,6 +84,15 @@ Organization API: GET /auth/organizations (own active memberships), POST
 /organizations/{id}/settings, GET /organizations/{id}/members, PATCH
 /organizations/{id}/members/{memberId}, POST /organizations/{id}/invitations,
 DELETE /organizations/{id}/invitations/{invitationId}, POST /invitations/accept.
+ADR-056: owner mutations recheck live session/active OWNER and pinned source
+user/member/tenant after Organization lock, before settings/member/invitation
+effects or invitation email. Root transaction явно ReadCommitted, даже при другом
+connection default. Logout/switch/expiry до этой проверки →401 без business effects.
+Existing-account acceptance повторно проверяет live original source-session
+context и matching email после destination lock до token consumption/membership.
+Source organization может отличаться от destination: prior target membership не
+требуется. Anonymous new-account capability flow сохраняется. Поздний revoke после
+final admission не отменяет уже допущенную транзакцию; wire schemas прежние.
 Точные роли, тела, ответы и retry/error semantics — OpenAPI и docs/stages/02.md,
 ADR-012. OWNER управляет; ADMINISTRATOR читает members; TECHNICIAN читает settings.
 Новый invitee создаёт аккаунт при accept и затем login; существующий подтверждает

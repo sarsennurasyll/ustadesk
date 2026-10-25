@@ -848,3 +848,33 @@ history/work/audit atomicity, status edges/expectedStatus/reason rules, assignme
 audit, public projections and OWNER-only audit reads. No schema or wire fields
 change. Other module lock helpers need separate review. Evidence and22 real HTTP/
 independent PostgreSQL regressions: audit/REMEDIATION_20.md.
+
+## ADR-056 — revalidate organization session proof after the serializing lock
+
+ownerMutation re-read active OWNER membership after Organization lock but reused
+session proof from before the wait. Logout, source-organization switch or persisted
+session expiry could therefore still authorize settings/member/invitation effects,
+including revoking another employee's sessions and sending local invitation mail.
+Accept similarly reused an existing recipient's identity after the destination
+lock and could consume the token/create membership with a revoked session.
+
+Reuse scoped with an explicit transaction-bound authenticator and expected source
+user/member/tenant. Owner mutations enforce current OWNER after the lock, before
+operation/email work. Authenticated accept validates its original source context
+and matching recipient email before token consumption. Do not require membership
+in the destination: the invitation is granting it. Anonymous new-account accept
+keeps token/name/password proof and duplicate-email protection.
+
+Both root transaction paths explicitly choose ReadCommitted. A second read under
+snapshot isolation can otherwise preserve the old session state; merely rebinding
+auth does not establish freshness. Keep conditional invitation expiry/creator
+policy, one-use update and membership creation in the same transaction. Existing
+OWNER protection, role policies, SMTP-unconfigured/error handling and schemas stay.
+No pool-size, timeout, limiter, database/global settings or migration changes.
+
+Final current proof is the admission point; a later revoke does not cancel an
+admitted short transaction. Thirty-one real HTTP/PostgreSQL/Mailpit regressions
+include no-effect denial, source/destination distinction, one-connection valid
+flows and anonymous onboarding. Baseline also observed one snapshot settings
+serialization rollback rather than a commit; do not label every failure as a
+successful unauthorized write. Actual evidence: audit/REMEDIATION_21.md.

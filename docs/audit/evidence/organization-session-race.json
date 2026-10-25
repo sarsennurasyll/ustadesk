@@ -1,0 +1,170 @@
+{
+  "date": "2026-10-25",
+  "baselineCommit": "32f92fe586414591876bf498c6e7935960890549",
+  "result": "fixed",
+  "scope": "post-lock session proof for owner mutations and authenticated invitation accept",
+  "baseline": {
+    "numPassedTests": 7,
+    "numFailedTests": 23,
+    "numPendingTests": 0
+  },
+  "baselineTokenConsumedWithRevokedSession": true,
+  "baselineMembershipCreatedWithRevokedSession": true,
+  "snapshotSettingsRollbackError": "P2034",
+  "final": {
+    "tests": {
+      "success": true,
+      "numPassedTests": 577,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "cases": [
+      {
+        "case": "denies queued owner SETTINGS after logout with no business effects",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner MEMBER_ROLE after logout with no business effects",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner MEMBER_DISABLE after logout with no business effects",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner INVITE after logout with no business effects",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner REVOKE after logout with no business effects",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner SETTINGS after organization switch",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner MEMBER_ROLE after organization switch",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner MEMBER_DISABLE after organization switch",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner INVITE after organization switch",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner REVOKE after organization switch",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner SETTINGS after persisted session expiry",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner MEMBER_ROLE after persisted session expiry",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner MEMBER_DISABLE after persisted session expiry",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner INVITE after persisted session expiry",
+        "passed": true
+      },
+      {
+        "case": "denies queued owner REVOKE after persisted session expiry",
+        "passed": true
+      },
+      {
+        "case": "rechecks queued owner SETTINGS despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks queued owner MEMBER_ROLE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks queued owner MEMBER_DISABLE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks queued owner INVITE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "rechecks queued owner REVOKE despite a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized owner SETTINGS working with one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized owner MEMBER_ROLE working with one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized owner MEMBER_DISABLE working with one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized owner INVITE working with one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "keeps authorized owner REVOKE working with one transaction connection",
+        "passed": true
+      },
+      {
+        "case": "does not consume an invitation with a queued existing account after logout",
+        "passed": true
+      },
+      {
+        "case": "does not consume an invitation with a queued existing account after switch",
+        "passed": true
+      },
+      {
+        "case": "does not consume an invitation with a queued existing account after expire",
+        "passed": true
+      },
+      {
+        "case": "rechecks existing-account invitation session with a snapshot connection default",
+        "passed": true
+      },
+      {
+        "case": "accepts an authenticated existing account from another organization with one connection",
+        "passed": true
+      },
+      {
+        "case": "preserves anonymous new-account invitation onboarding with one connection",
+        "passed": true
+      }
+    ],
+    "automationTestsPassed": 208,
+    "writeIsolation": "ReadCommitted",
+    "otherSourceOrganizationAllowed": true,
+    "anonymousNewAccountAllowed": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "originalRunnerRecordsUnchanged": 2034,
+    "progressPreserved": true
+  },
+  "limitations": [
+    "Session revoke after final admission does not cancel the transaction",
+    "Other module lock helpers require separate review",
+    "Previous supervisor EPERM remains unexplained; not seen in this run",
+    "Vendor Zod3/node-forge findings remain open",
+    "Historical PostgreSQL SIGSEGV unresolved",
+    "No native/device/production verification"
+  ]
+}
