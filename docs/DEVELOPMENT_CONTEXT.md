@@ -1,5 +1,13 @@
 # UstaDesk — краткий контекст продолжения
 
+Текущий процесс: встроенный Goal Mode; docs/product/ROADMAP.md и TASK_STATUS.md
+владеют новым CX backlog, PRODUCT_DECISIONS.md — подтверждёнными решениями.
+Master Report импортирован полностью, но его A.0 runner/commit ограничения
+заменены актуальным заданием владельца. Фаза0 migration IN_PROGRESS: backup
+проверен, перенос useful checks/Docker/CI и retirement старых файлов ещё не
+завершён. auto-codex.sh run не запускать. Новые private caches/evidence — .local/.
+Ни одна CX не VERIFIED только из-за регистрации; legacy36 задач — baseline.
+
 Runner maintenance: authorship_migration.py prepares an identity-only raw-object
 attestation with original bundle/state/evidence hashes. Explicit activation requires
 both local/remote corrected ancestry; github_sync resolves bound old receipts only

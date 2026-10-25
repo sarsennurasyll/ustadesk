@@ -1,7 +1,13 @@
 # UstaDesk — постоянные инструкции
 
-Эти правила действуют во всём репозитории. Продукт описан в docs/PRODUCT_SPEC.md;
-порядок разработки и обязательные проверки — в IMPLEMENTATION_PLAN.md.
+Эти правила действуют во всём репозитории. Работа ведётся во встроенном Goal Mode.
+Актуальные задачи: docs/product/ROADMAP.md и TASK_STATUS.md; решения —
+PRODUCT_DECISIONS.md, дизайн — DESIGN_SYSTEM.md, прогресс — DEVELOPMENT_LOG.md.
+Полный источник направления: docs/product/UstaDesk_Product_Strategy_UX_UI_Master_Report.md.
+Приоритет: актуальные указания владельца/безопасность → текущие product docs и
+подтверждённые решения → технические контракты/ADR → Master Report/CX → архивные
+планы. [H]/[R] требуют проверки. A.0 пункты8–10 Master Report о runner/commit и
+переносе CX в tasks.json устарели. docs/PRODUCT_SPEC.md и прежние36 задач — baseline.
 
 - Название: UstaDesk. JavaScript/JSX, без TypeScript в исходниках приложения.
 - Mobile: React Native, Expo Router, TanStack Query, Zustand, RHF, Zod, Axios,
@@ -9,28 +15,24 @@
   PostgreSQL, Prisma, REST, Socket.IO, Argon2id, JWT access/refresh, Zod, Pino.
 - Monorepo: apps/mobile, apps/customer-web, services/api, packages/shared,
   infrastructure, docs. Бизнес-логика по модулям, UI отдельно от API.
-- Автоматический вызов реализует только переданную подзадачу NN-MM из 36 внутри
-  прежних 9 этапов. Критерии, зависимости и проверки — .codex-progress/tasks.json.
-  Сначала прочитай docs/DEVELOPMENT_CONTEXT.md и нужные строки docs/MODULE_MAP.md,
-  проверь git status и относящийся к задаче diff (включая untracked). Затем читай
-  текущую секцию плана, релевантную часть ТЗ и summary предыдущих dependency reports.
-  PROGRESS/state определяют выполнение; техническая память не заменяет эти записи.
+- Выбирай следующую CX-задачу по приоритету и выполненным зависимостям, не создавай
+  новую очередь runner. Сначала docs/DEVELOPMENT_CONTEXT.md, нужные MODULE_MAP rows,
+  git status/diff (включая untracked), карточка CX и связанные решения. Existing
+  код/тесты проверяй до повторной реализации. TASK_STATUS владеет CX статусом;
+  VERIFIED только после всех acceptance checks, с evidence и commit SHA.
 - Продолжай существующую работу; не пересоздавай проект поверх файлов, не делай
   git reset/clean, не удаляй историю, миграции, данные или чужие изменения.
-- Работай только в корне этого репозитория. Кеши/временные файлы — в
-  .codex-progress/cache и .codex-progress/tmp. Не изменяй настройки пользователя.
-- Не редактируй .gitignore, auto-codex.sh, scripts/automation/**, .codex-progress/*.json,
-  .codex-progress/*.yaml, .codex-progress/*.toml, .codex-progress/github/**, IMPLEMENTATION_PLAN.md, AGENTS.md, AUTOMATION_README.md,
-  docs/PRODUCT_SPEC.md, тесты автоматизации, .codex-progress/runtime.env и состояние .codex-progress/stages/**,
-  .codex-progress/tasks/** и .codex-progress/migration-backup/**.
-  Также не изменяй .agents/skills/**, .codex-progress/skills-routing.json и
-  docs/SKILLS_REGISTRY.md: это проверенная конфигурация, защищённая runner.
-  Записи этапов и завершение в PROGRESS.md делает runner. Обнаруженный дефект
-  автоматизации укажи в отчёте; не обходи проверки и не ослабляй тесты.
-- Не запускай вложенные Codex, auto-codex.sh run или параллельные этапы.
+- Работай только в корне этого репозитория. Новые caches/tmp/evidence — в .local/,
+  private ENV — вне Git. Legacy .codex-progress сохраняет локальные доказательства
+  до безопасного архивирования; не публикуй его runtime/logs/credentials.
+- Старый auto-codex.sh run, вложенные Codex и параллельные этапы не запускать.
+  Миграция runner разрешена текущим Goal после dependency audit и проверенного
+  backup: сохранить полезные checks, Skills, Docker, CI, миграции и evidence.
+  Не переписывай исторические receipts/journals ради успешного статуса.
 - Только sandbox workspace-write; не проси расширить права и не отключай защиту.
   Если sandbox или инфраструктура блокируют работу — верни status=blocked.
-- Локальные сервисы и DATABASE_URL/TEST_DATABASE_URL предоставляет runner.
+- Локальные сервисы и private ENV проверяй по dev-инструкции; TEST_DATABASE_URL
+  должен указывать на dedicated isolated loopback test DB.
   Не используй production URL; не выполняй migrate reset, db push --accept-data-loss,
   DROP/TRUNCATE, docker down -v, prune или изменение чужих контейнеров.
 - Не используй DATABASE_URL/TEST_DATABASE_URL как shadow database: Prisma может
@@ -40,10 +42,11 @@
   --from-schema-datamodel/--to-schema-datamodel без URL. Применение — migrate deploy.
   P3005/утрата migration history — blocked; baseline/resolve выполняет только
   явная maintenance-процедура после backup и доказанного совпадения схемы.
-- Не делай git add/commit/push из сессии Codex. Только доверенный runner после всех
-  gates выполняет commit и push в sarsennurasyll/ustadesk, ветка
-  codex/ustadesk-development, с проверкой точного SHA на remote. main/master,
-  force push, merge и изменение remote запрещены. Не изменяй Git-транзакции.
+- После проверенной логической задачи обычный commit/push разрешён только в
+  sarsennurasyll/ustadesk, codex/ustadesk-development. Подтверди origin, branch,
+  author/committer NURASSYL SARSEN <sarsennurasyll@gmail.com>, diff, секреты и tests;
+  затем exact SHA remote. main/master, force push, merge, изменение remote и
+  history rewrite запрещены без отдельного разрешения.
 - Не делай другие публикации, релизы, production deployment, отправку писем,
   сообщений, push-уведомлений или загрузку кода/секретов во внешние сервисы.
   npm download разрешён для зависимостей; email — только локальный Mailpit;
@@ -58,34 +61,31 @@
   внешних адаптеров. Seed — отдельный, явный, повторяемый и без реальных PII.
 - Тесты обязаны проверять поведение. Не пропускай обязательные тесты, не меняй
   exit code на успешный, не подменяй JUnit/JSON отчёты текстом об успехе.
-- Для каждой подзадачи добавь tests/tasks/task-NN-MM.test.js с минимум 4 содержательными
-  assertions. Проверяй реальные функции/HTTP/DB, а не наличие строк или констант успеха.
-  Не заменяй прежние tests/acceptance/stage-NN.test.js: полные gates этапа обязательны
-  на NN-04, все предыдущие task suites выполняются повторно. С 09-02 критические
-  dependency vulnerabilities блокируют runner через npm audit.
-- На каждой подзадаче обновляй OpenAPI (с 01-02) и docs/stages/NN.md: изменения, команды,
-  тесты, ограничения. Сохраняй ru/kk/en словари, светлую/тёмную тему и UI states.
+- Для каждой CX-задачи нужны поведенческие regressions, а не string/constant
+  checks. Прежние tests/tasks и tests/acceptance сохраняются как regression
+  baseline; не заменяй их фиктивными success reports. Critical dependency
+  vulnerabilities блокируют публикацию через npm audit. UI требует реального
+  поведения компонентов/рендеров, export не заменяет visual/device proof.
+- Обновляй TASK_STATUS/DEVELOPMENT_LOG, релевантные product/technical docs и
+  OpenAPI при изменении API. Сохраняй ru/kk/en, обе темы и UI states.
 - Недоступный внешний сервис: реализуй адаптер, локальный тест, инструкцию;
   не имитируй доставку или оплату. Kaspi пока только вручную отмеченный способ.
-- Верни JSON по переданной схеме; completed только при выполнении критериев.
-  Для подзадач stage=NN, task=NN-MM. Не выдавай весь этап за готовый после ранней подзадачи.
-  Непроверенные emulator/device/production проверки явно укажи в limitations.
+- Итог краткий: результат, changed files, реальные checks, ограничения и следующий
+  шаг. Для CX: PENDING/IN_PROGRESS/VERIFIED/BLOCKED/DEFERRED; не называй весь Goal
+  готовым после одной задачи. Непроверенные visual/emulator/device/production
+  проверки указывай явно; бизнес-гипотезы и внешние разрешения не выдумывай.
 
 - В Git допустимы только исходники, тесты и безопасные шаблоны ENV. Не добавляй
   логи, сборки, .env, клиентские данные, дампы и локальные БД. Тестовые контакты
   генерируй синтетически, email — на example.test; пароль/секрет — явный placeholder.
   Не создавай .gitleaksignore, allowlist или обход проверки секретов.
 
-- Commit создаёт только runner после проверки текущего результата. Subject из manifest:
-  Conventional Commits, английские type(scope), конкретное русское описание. Если
-  фактический результат не соответствует плановому subject, верни incomplete/blocked,
-  а не выдумывай завершение. Runner хранит UstaDesk-Stage, UstaDesk-Task и уникальный
-  UstaDesk-Transaction в теле commit, подтверждает SHA remote до следующего вызова.
-
-- Используй только выбранные runner Skills из task packet; не загружай все навыки
-  и references одновременно. Выбор не даёт дополнительных прав: ограничения runner
-  и безопасные правила AGENTS.md сохраняют приоритет над Skill. Не устанавливай
-  плагины, skills или библиотеки только потому, что пример из Skill их предлагает.
+- Commit: Conventional Commits с English type(scope) и конкретным русским
+  описанием реальных проверенных изменений. CX ID/evidence указывай в body и
+  TASK_STATUS после выполнения; legacy transaction trailers не создавай заново.
+- Выбирай только релевантные текущей задаче Skills и references; не загружай все
+  одновременно. Skill не расширяет права. Не устанавливай plugins/skills/
+  библиотеки только потому, что пример это предлагает.
 - Не меняй архитектуру без конкретной причины и проверки зависимостей. Не создавай
   дублирующие сервисы/модули, бессмысленные абстракции и не переписывай работающий код
   ради другого стиля. Сначала используй существующие зависимости и owning module.
@@ -98,6 +98,6 @@
   полный PROGRESS, логи или secrets. Не добавляй зеркала этих документов с другим регистром.
 - Читай выборочно через rg и ограниченные участки файла; не загружай node_modules,
   build/coverage/generated в контекст. Не повторяй длинный архитектурный текст в отчёте.
-  Детерминированные проверки выполняет runner; подтвердить изменения реальными тестами
-  обязательно. Финальный JSON краткий: результат, changed files, фактические checks,
+  Подтвердить изменения реальными тестами обязательно. Финальный JSON краткий:
+  результат, changed files, фактические checks,
   ограничения и следующий технический шаг, без длинного самоанализа.

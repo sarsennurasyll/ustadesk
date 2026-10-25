@@ -1,4 +1,7 @@
 # Local automation evidence may include source excerpts and test credentials.
+# Goal Mode local runtime, private evidence and caches.
+.local/
+
 .codex-progress/runs/*
 !.codex-progress/runs/.gitkeep
 .codex-progress/automation-tests/*

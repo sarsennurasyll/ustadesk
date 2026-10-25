@@ -989,3 +989,21 @@ grants or a larger pool do not solve the race; longer TTLs or limiter changes
 would weaken policy. No migrations, new endpoints, global DB settings or external
 delivery. Forty-six real HTTP/PostgreSQL/S3 regressions and delayed-response
 proofs are described in audit/REMEDIATION_25.md.
+
+## ADR-061 — Goal Mode replaces the development queue
+
+The owner explicitly replaces the self-hosted Codex CLI loop with built-in Goal
+Mode. Product direction is the complete imported Master Report, verified against
+the supplied Markdown. Direct instructions and confirmed current contracts take
+precedence over research hypotheses and its obsolete A.0 runner prohibitions.
+Keep39 CX IDs/dependencies/acceptance in docs/product/TASK_STATUS.md; never append
+them to the old36-task manifest or equate registry creation with VERIFIED.
+
+Retire execution/retry/queue/publication orchestration after dependency audit.
+Compose/CI use its local storage source and service config; useful probes, SQL/
+secret checks and project Skills must be separated before files are removed.
+Private source/state archive2113 files and verified Git bundle preserve recovery;
+11G raw local evidence remains untouched during this step. No archives/credentials
+in Git, no history rewrite, no volume removal. Retirement is IN_PROGRESS, not yet
+claimed finished. Ordinary verified commits/push in the fixed development branch
+are explicitly authorized; final remote SHA confirmation and safety gates remain.
