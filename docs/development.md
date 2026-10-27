@@ -56,7 +56,9 @@ python3 -B scripts/dev/local.py exec -- python3 -B scripts/quality/check.py
 Полная проверка дополнительно требует dedicated loopback `/ustadesk_test`, запускает
 Prisma validate/generate, lint, все app unit/integration/task/acceptance suites,
 проверяет реальные Vitest assertions (baseline743, без failed/skipped/todo),
-сохранение36 task и9 stage suites с прежними minimum counts, critical npm audit,
+запускает файлы последовательно (`--maxWorkers=1`) для локального DDL/CPU budget;
+явные multi-connection concurrency tests и прежние timeout/query bounds сохранены.
+Дополнительно проверяются сохранение36 task и9 stage suites с прежними minimum counts, critical npm audit,
 Android export, portal build и независимый HTTP/DB probe.
 Для каждого Vitest run и probe создаётся новая additive test schema; прежние
 схемы/данные не очищаются. Restore drill использует отдельную новую тестовую БД.

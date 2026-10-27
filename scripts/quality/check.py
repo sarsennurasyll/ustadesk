@@ -61,7 +61,7 @@ class Checks:
         self.command('prisma-validate', ['npm', 'run', 'prisma:validate', '-w', 'services/api'])
         self.command('prisma-generate', ['npm', 'run', 'prisma:generate', '-w', 'services/api'])
         self.command('lint', ['npm', 'run', 'lint'])
-        self.command('application-tests', ['npm', 'test', '--', '--reporter=json', '--outputFile=' + str(self.evidence / 'vitest.json')])
+        self.command('application-tests', ['npm', 'test', '--', '--maxWorkers=1', '--reporter=default', '--reporter=json', '--outputFile=' + str(self.evidence / 'vitest.json')])
         assertions = assert_test_report(self.evidence / 'vitest.json', 743)
         assert_baseline_suites(self.evidence / 'vitest.json')
         self.results.append({'check': 'actual-vitest-assertions', 'passed': True, 'count': assertions})
