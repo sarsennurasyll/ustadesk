@@ -1,8 +1,8 @@
 # UstaDesk — локальная эксплуатация
 
 Node 24 LTS, npm lockfile, PostgreSQL 17, PostgreSQL client >= server version,
-локальные MinIO и Mailpit. Runner владеет сервисами/volumes и передаёт ENV;
-не запускать второй Compose project. См. infrastructure/README.md и .env.example.
+локальные MinIO и Mailpit. scripts/dev/local.py сохраняет project/volumes и передаёт
+private ENV; не запускать второй dev Compose project. См. infrastructure/README.md и .env.example.
 Никогда не копировать runtime.env, пароли, токены или дампы в Git/логи/CI artifacts.
 
 ## Старт и обновление
@@ -110,3 +110,14 @@ JWT_ACCESS_SECRET is mandatory at startup (>=32); health remains DB-only. Recove
 RECOVERY_WORK_FAILED contain no address/token/raw error. Bounded recovery queue is
 volatile and drained on graceful shutdown; crash can lose work. Re-request is safe,
 but this is not durable email replay. Email transport remains loopback-only.
+
+
+## CX-02 — отдельная локальная проверка контейнерной схемы
+
+Конфигурация подготовки VPS: infrastructure/production/README.md. API/portal
+Dockerfile, one-shot migrate и TLS gateway отделены от dev Compose. Только
+изолированный local override использует internal CA и отдельные synthetic volumes;
+настоящий public domain/ACME/VPS не запускались. scripts/operations/encrypted-backup.js
+добавляет authenticated CMS backup и restore в новую test DB; прежний restore-drill
+по умолчанию сохранён. Private recipient key вне Git и отдельно от backup source.
+Внешние backup copies, расписание, alerts и deployment требуют согласования.

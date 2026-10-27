@@ -1,0 +1,5 @@
+# Optional operator-only access for a local host backup job. No public bind.
+# Pick an unused port explicitly; an occupied port must fail, never stop another process.
+services:
+  db:
+    ports: ["127.0.0.1:${BACKUP_DB_PORT:?explicit unused loopback backup port required}:5432"]

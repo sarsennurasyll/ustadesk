@@ -1,0 +1,6 @@
+# Local TLS smoke only: no ACME, no public bind, no cloud mail/storage configured.
+services:
+  caddy:
+    ports: !override ["127.0.0.1::443"]
+    volumes:
+      - ./local.caddy:/etc/caddy/Caddyfile:ro

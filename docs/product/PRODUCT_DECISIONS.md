@@ -66,3 +66,13 @@ gate нет. Остальные CX-01 критерии сохраняются. R
 реальная SMTP-доставка и проверка телефона не объявляются сделанными по unit mocks;
 они требуют отдельной среды/разрешений. Локальный публичный origin проверяется
 реальной загрузкой файла и MinIO signature verification.
+
+
+## PD-009 — CX-02: локальная подготовка и внешние BLOCKED steps
+
+Разрешённый scope Goal: build/config/isolated TLS/login/backup/restore tests локально.
+Настоящий KZ VPS, public domain/ACME, backup destination/retention/расписание и
+реальные monitoring alerts не выбираются и не подключаются от имени владельца.
+Эти шаги BLOCKED до отдельного разрешения с host/provider/budget/recipients и RPO/RTO.
+Документация/образы и local smoke не подтверждают production readiness; CX-06 и
+расследование PostgreSQL/ARM signal11 нужны до реальной эксплуатации. ADR-065.

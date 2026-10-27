@@ -222,3 +222,10 @@ Storage I/O and public-origin presigning are separate clients; privacy/HTTPS gat
 and live DB ACL both apply. Remote SMTP requires explicit auth/from/TLS; notification
 email also requires its external-delivery switch. Local defaults stay loopback.
 See integrations.md; external infrastructure/device verification remains separate.
+
+
+Container boundary preparation (CX-02/ADR-065): separate migration target and
+non-root API runtime, static portal, TLS gateway and isolated DB/volumes are in
+infrastructure/production/. Local smoke uses internal CA without changing host
+trust; real deployment and external backups/alerts remain unauthorized. Authenticated
+CMS backup/drill uses existing pg_dump/restore invariants, no destructive restore.

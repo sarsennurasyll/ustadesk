@@ -1,0 +1,94 @@
+# PREPARATION ONLY: real host deployment requires separate owner authorization.
+# Use a unique --project-name; never reuse the local development project/volumes.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+x-api-env: &api-env
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  PORT: "3000"
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: ${DATABASE_URL:?external private ENV required}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?external private ENV required}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?external private ENV required}
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+  S3_REQUIRE_PRIVATE_BUCKET_CHECK: ${S3_REQUIRE_PRIVATE_BUCKET_CHECK:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_ALLOW_REMOTE: ${SMTP_ALLOW_REMOTE:-false}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  NOTIFICATIONS_EXTERNAL_ENABLED: ${NOTIFICATIONS_EXTERNAL_ENABLED:-false}
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ustadesk
+      POSTGRES_DB: ustadesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?external private ENV required}
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ustadesk -d ustadesk"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+  migrate:
+    image: ustadesk-migrate:${IMAGE_TAG:-local}
+    build: {context: ../.., dockerfile: services/api/Dockerfile, target: migrate}
+    environment: {DATABASE_URL: "${DATABASE_URL:?external private ENV required}"}
+    depends_on: {db: {condition: service_healthy}}
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+  api:
+    image: ustadesk-api:${IMAGE_TAG:-local}
+    build: {context: ../.., dockerfile: services/api/Dockerfile, target: runtime}
+    environment: *api-env
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *logging
+  web:
+    image: ustadesk-portal:${IMAGE_TAG:-local}
+    build: {context: ../.., dockerfile: apps/customer-web/Dockerfile}
+    read_only: true
+    tmpfs: ["/config:rw,nosuid,size=16m", "/data:rw,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *logging
+  caddy:
+    image: caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-80}:80", "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-443}:443"]
+    environment: {SITE_ADDRESS: "${SITE_ADDRESS:?external private ENV required}", ACME_EMAIL: "${ACME_EMAIL:?external private ENV required}"}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./routes.caddy:/etc/caddy/routes.caddy:ro
+      - certificates:/data
+      - caddy-config:/config
+    depends_on: {api: {condition: service_healthy}, web: {condition: service_healthy}}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *logging
+volumes:
+  database:
+  certificates:
+  caddy-config:

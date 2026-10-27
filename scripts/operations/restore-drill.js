@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, chmodSync } from 'node:fs';
+import { mkdirSync, chmodSync, lstatSync } from 'node:fs';
 import { PrismaClient } from '@prisma/client';
 import { join } from 'node:path';
 
@@ -31,13 +31,17 @@ function pg(command, url, args) {
  if (result.error || result.status !== 0) throw new Error(`${command} failed; no fallback or destructive retry`);
 }
 // New database only; never restores over dev/test, never cleans source or target.
-export async function restoreDrill(value) {
+export async function restoreDrill(value, { archive: suppliedArchive } = {}) {
  const source = drillSource(value), schema = source.searchParams.get('schema');
  const name = 'ustadesk_restore_' + randomUUID().replaceAll('-', '');
  const target = new URL(source); target.pathname = '/' + name;
  const dir = '.local/tmp/' + name;
  mkdirSync(dir, { recursive: true, mode: 0o700 });
- const archive = dir + '/snapshot.dump';
+ const archive = suppliedArchive || dir + '/snapshot.dump';
+ if (suppliedArchive) {
+  const stat = lstatSync(suppliedArchive);
+  if (!stat.isFile() || stat.isSymbolicLink() || (stat.mode & 0o077)) throw new Error('Private regular restore archive required');
+ }
  const admin = new PrismaClient({ datasources: { db: { url: source.href } } });
  let dump, restore;
  try {
@@ -45,8 +49,10 @@ export async function restoreDrill(value) {
   [dump, restore] = postgresTools(Math.floor(version.version / 10000));
   await admin.$executeRawUnsafe(`CREATE DATABASE "${name}"`);
  } finally { await admin.$disconnect(); }
- pg(dump, source, ['--format=custom', '--no-owner', '--no-acl', '--schema=' + schema, '--file=' + archive]);
- chmodSync(archive, 0o600);
+ if (!suppliedArchive) {
+  pg(dump, source, ['--format=custom', '--no-owner', '--no-acl', '--schema=' + schema, '--file=' + archive]);
+  chmodSync(archive, 0o600);
+ }
  const restored = new PrismaClient({ datasources: { db: { url: target.href } } });
  try { await restored.$executeRawUnsafe('CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public'); } finally { await restored.$disconnect(); }
  pg(restore, target, ['--exit-on-error', '--no-owner', '--no-acl', '--dbname=' + name, archive]);

@@ -8,7 +8,10 @@ SQL/report/security/HTTP probes — scripts/quality, services — scripts/dev,
 Compose — infrastructure/compose.yaml. Post-migration gates и обычная публикация подтверждены: a27d33d6 (Phase0 VERIFIED).
 CX-01 VERIFIED (dd9f9bfb, exact remote SHA): configured S3/SMTP и explicit server adapter wiring реализованы;
 full gates764/764 app +84 Python/builds/probe и ordinary push прошли.
-CX-02 local deployment preparation IN_PROGRESS; VPS/external delivery не разрешены.
+CX-02 local deployment preparation IN_PROGRESS: infrastructure/production,
+separate API/portal Dockerfile, CMS backup/drill (ADR-065); local smoke/full gates
+прошли769 app/84 Python +28 TLS/container и10 backup/restore cases; publication
+ещё pending. VPS/external copies/schedules/alerts BLOCKED до разрешения.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
 (новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch
 с SQL NOW(), explicit retry times не изменены. PostgreSQL signal11 — отдельный риск.

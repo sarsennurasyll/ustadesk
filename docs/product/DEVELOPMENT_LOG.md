@@ -140,3 +140,43 @@ Internal Alpha не объявляются готовыми.
 Dockerfile/Compose/TLS. Существующие services/volumes и synthetic restore-drill
 сохраняются. Работа — локальная подготовка и isolated smoke; VPS/domain/paid
 services/реальная off-host delivery остаются вне разрешённого объёма.
+
+
+## 2026-10-27 — CX-02 local preparation (external steps not authorized)
+
+- Созданы отдельные API/migrate/portal images и production/local TLS Compose с
+  собственными volumes/project `ustadesk-cx02-20261027`; dev Compose не изменён.
+  Root Docker context whitelist исключает private archives, ENV, Git и logs.
+- Initial startup сохранился в `.local/tmp/cx-02-20261027/start.log`: web unhealthy,
+  `exec /usr/bin/caddy: operation not permitted`. Удалена наследуемая low-port file
+  capability только из нового portal image; cap_drop ALL/no-new-privileges сохранены.
+- Runtime inspection дополнительно обнаружил Prisma CLI после npm omit flags:
+  `npm explain` показал mixed devOptional edge. Только build-time CLI/bin исключены
+  из нового dependency image перед runtime COPY; generated client/engine сохранены.
+  Повторный smoke до завершения пересборки всё ещё видел старый image; после
+  завершения live build/restart28/28 checks прошли (`container-smoke.json`).
+- Реальные проверки: correct CA TLS и untrusted-CA rejection, health DB, portal/
+  JS assets, register/login/me и wrong-password401, Socket.IO route, UID1000,
+  no CLI/private context, DB/API/web без host ports, migration exit0/healthchecks.
+  Это HTTP/TLS proof, не ручная visual/device или внешняя production проверка.
+- CMS AES-256-GCM/RSA-OAEP backup streaming/atomic no-overwrite и test-only decrypted
+  restore подтверждены real PostgreSQL/API/FK/tenant assertions; tampered ciphertext
+  не публикует plaintext и не создаёт target DB. Daily entry реально создал encrypted
+  snapshot, отказал без recipient; final backup+legacy restore10/10 без skips.
+  Scheduler templates не установлены; remote DB/copy/alerts не выполнялись.
+- Full `.local/quality/20261027-152229-bb6cbc21/`:768/768 app,84 Python, Prisma/lint,
+  critical audit, Android/portal builds, HTTP/DB probe PASS. Финальный cumulative
+  run включает добавленный daily regression; статус ещё не VERIFIED/публикация pending.
+- Только собственный smoke project остановлен через stop, данные/volumes сохранены.
+  Dev services check `.local/services/20261027-193459-d3b625dd/` PASS SQL обеих DB,
+  MinIO/Mailpit и SMTP NOOP (без письма). Внешние CX-02 steps BLOCKED по PD-009.
+
+- Финальный full `.local/quality/20261027-193641-fdcc6979/`:769/769 app tests,
+  0 failed/pending,84 Python, Prisma/lint/audit/builds/probe PASS. Daily wrapper
+  включён; bash -n PASS. Никакие прежние task/stage assertions не ослаблены.
+- Backup host access gap устранён отдельным opt-in loopback-only override: без
+  явного порта config отказал до запуска; random loopback port использован только
+  на собственном isolated DB. Real source dump→CMS→authenticated decrypt→pg_restore
+  --list прошёл37 TABLE DATA entries (`container-backup.json`), без remote copy.
+  DB снова остановлена, volumes/данные сохранены. Smoke evidence guards отказали
+  перезаписи отчёта и записи вне .local; hash исходного report сохранился.

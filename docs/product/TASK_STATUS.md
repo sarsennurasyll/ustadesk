@@ -29,14 +29,14 @@
 - Зависимости A.1: CX-01.
 - Модули: `infrastructure/*`, `.github/workflows/ci.yml`, `infrastructure/production/*`, `docs/OPERATIONS.md`, `docs/DECISIONS.md`.
 - Статус: **IN_PROGRESS**.
-- Результат проверки: Начальный аудит: Dockerfile API/portal, TLS proxy и production compose отсутствуют. Существующий synthetic restore-drill сохранён; локальный Compose/volumes не меняются. Подготовка и проверки только в отдельном локальном project; настоящий VPS/domain/remote backup/monitoring требуют отдельного разрешения. Acceptance пока не подтверждены.
+- Результат проверки: локальная подготовка реализована: API/migrate/portal images, isolated TLS Compose, encrypted CMS backup/restore + daily-entry/scheduler templates. Production/local config PASS; реальные container/TLS/HTTP checks28/28, backup/restore suites10/10. Финальный gate `.local/quality/20261027-193641-fdcc6979/` прошёл769/769 app (0 skipped) +84 Python, Prisma/lint, critical audit, builds/probe; daily-entry regression включён. Loopback backup access и actual container DB dump/decrypt/37 TOC data entries подтверждены, missing-port fail-closed; backup source preserved. Initial Caddy file-capability и npm mixed devOptional CLI проблемы исправлены и проверены в реальном image. Private evidence `.local/tmp/cx-02-20261027/`; source policy26 files PASS. Настоящий KZ VPS/domain/ACME, production ENV вне checkout, off-host DB/object copies, включение расписания и реальные alerts не разрешены/не проверены (PD-009); это не production readiness.
 - Commit SHA после выполнения: —.
 - Проверки: `docker compose config` в CI (новый шаг); unit-тесты не требуются.
 
 **Критерии приёмки (полностью из источника):**
-- [ ] `docker compose -f infrastructure/production/compose.yaml config` валиден.
-  - [ ] Локальный прогон production-compose с самоподписанным сертификатом: `/health` 200, портал открывается, `/api/v1/auth/login` работает.
-  - [ ] Скрипт бэкапа создаёт зашифрованный дамп; restore-drill восстанавливает его в новую БД и проходит проверки.
+- [x] `docker compose -f infrastructure/production/compose.yaml config` валиден.
+  - [x] Локальный прогон production-compose с самоподписанным сертификатом: `/health` 200, портал открывается, `/api/v1/auth/login` работает.
+  - [x] Скрипт бэкапа создаёт зашифрованный дамп; restore-drill восстанавливает его в новую БД и проходит проверки.
   - [ ] Секреты только через env-файл вне репозитория; в репозитории — шаблон.
 
 Полные требования, контекст и вне рамок: [исходное приложение A](UstaDesk_Product_Strategy_UX_UI_Master_Report.md#appendix-a), CX-02.

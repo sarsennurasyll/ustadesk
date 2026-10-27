@@ -33,3 +33,6 @@ health/error/enums и Axios client; API и mobile потребляют health sc
 вызывающим/вызываемым файлам. Не читать все source trees ради поиска владельца.
 
 Presentation (реализовано): packages/shared/src/presentation.js; mobile ui/money-input.jsx, ui/kit.jsx; customer-web main/approval/model; members/service.js withActorNames. ADR-041; tests/unit/presentation.test.js, tests/integration/presentation-authors.test.js, tests/native/portal-presentation.js.
+
+| Container deployment preparation (CX-02, local only) | services/api/Dockerfile, apps/customer-web/Dockerfile, infrastructure/production/*, tests/operations/container-smoke.py | separate migrate/runtime/web/TLS and volumes; no real deployment; ADR-065 |
+| Encrypted database backup/drill | scripts/operations/{encrypted-backup,restore-drill}.js, tests/integration/encrypted-backup.test.js | CMS AES-GCM/RSA-OAEP, atomic no-overwrite, test-only new DB restore; external schedule/copies/alerts BLOCKED |

@@ -58,6 +58,8 @@ jobs:
           done
           exit 1
       - run: mkdir -p .local/tmp
+      - name: Container configuration
+        run: docker compose --env-file infrastructure/production/.env.production.example -f infrastructure/production/compose.yaml config --quiet
       - run: python3 -B scripts/quality/check.py --static
       - run: npm ci
       - run: npm run prisma:generate -w services/api

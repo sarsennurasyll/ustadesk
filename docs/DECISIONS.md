@@ -1084,3 +1084,35 @@ claim SQL. Rejected: that preserves cross-clock ambiguity or consumes intentiona
 future retries early. No polling sleep or modified existing acceptance assertions.
 Existing rows/explicit retry times and original SQL history stay intact. Tests and
 separate PostgreSQL SIGSEGV limitation: docs/audit/REMEDIATION_26.md.
+
+
+## ADR-065 — local proof of a separate container deployment boundary (CX-02)
+
+Use existing workspace/server/portal contracts, not a second API. Repository-root
+Docker context is whitelist-only; pinned multiarch Node24/Caddy images are shared
+by arm64/amd64 builds. Prisma CLI is a separate one-shot migrate target; runtime
+uses npm ci --omit=dev --omit=peer plus the matching generated client, non-root and
+read-only. The locked mixed devOptional edge retains Prisma despite omit flags; the build
+therefore excludes only node_modules/prisma and its bin link before runtime COPY.
+The lockfile and client/query engine are unchanged; real container checks enforce
+CLI absence and working native modules/HTTP/DB.
+Portal Caddy on8080 removes its inherited low-port file capability so cap_drop ALL
+and no-new-privileges remain enforced. Gateway owns TLS, only published ports,
+unchanged /api and /socket.io paths; no access logs of capability URLs.
+
+The production configuration uses automatic ACME only after operator authorization;
+local proof overrides it with internal CA/loopback/random port and a fresh project.
+No trust-store installation, public DNS, cloud messages or shared dev volume changes.
+An authenticated CMS AES-256-GCM/RSA-OAEP encrypted dump is preferable to custom
+cryptographic framing or unauthenticated openssl enc. Dump streams to encryption,
+atomic publication never overwrites; decrypt authentication precedes new-DB restore.
+Existing restore-drill keeps its default behavior and test-only source guard.
+
+Alternatives: reuse dev volumes or certify deployment from compose config alone.
+Rejected: config does not prove native modules, migrations, UID/capabilities, TLS,
+proxy paths or real login; reuse risks existing data. Real KZ host/provider, remote
+backup/object copy, daily schedule and monitoring alerts remain BLOCKED pending
+owner authorization. Local checks are evidence of preparation, not production QA.
+Sources: [Docker multi-stage](https://docs.docker.com/build/building/multi-stage/),
+[Caddy TLS](https://caddyserver.com/docs/caddyfile/directives/tls),
+[OpenSSL CMS AEAD](https://docs.openssl.org/3.5/man1/openssl-cms/).

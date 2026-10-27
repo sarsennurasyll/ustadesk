@@ -1,0 +1,12 @@
+# TEMPLATE ONLY: enabling it is an operator action after approval.
+[Unit]
+Description=Daily UstaDesk encrypted database snapshot
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=10min
+Persistent=true
+Unit=ustadesk-backup.service
+
+[Install]
+WantedBy=timers.target
