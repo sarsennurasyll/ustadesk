@@ -99,3 +99,8 @@ Implemented audit addition: Attachment ||--o| AttachmentDeletion, composite
 (attachmentId,organizationId) FK and unique intent. Job holds technical state,
 attempts/lease/error code, no credentials/raw errors. Migration 202610240024;
 lifecycle/alternatives: ADR-034.
+
+
+Immediate NotificationEvent/NotificationDelivery.availableAt defaults are explicitly
+DB-generated CURRENT_TIMESTAMP (additive migration202610260025, ADR-064), matching
+PostgreSQL claim time. Existing explicit future/retry values are preserved.

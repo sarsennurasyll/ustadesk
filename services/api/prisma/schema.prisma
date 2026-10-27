@@ -577,7 +577,7 @@ model NotificationEvent {
  kind NotificationKind
  state NotificationEventState @default(PENDING)
  attempts Int @default(0)
- availableAt DateTime @default(now()) @db.Timestamptz(3)
+ availableAt DateTime @default(dbgenerated("CURRENT_TIMESTAMP")) @db.Timestamptz(3)
  leaseUntil DateTime? @db.Timestamptz(3)
  leaseToken String? @db.Uuid
  createdAt DateTime @default(now()) @db.Timestamptz(3)
@@ -615,7 +615,7 @@ model NotificationDelivery {
  locale String @db.VarChar(2)
  state String @default("PENDING") @db.VarChar(20)
  attempts Int @default(0)
- availableAt DateTime @default(now()) @db.Timestamptz(3)
+ availableAt DateTime @default(dbgenerated("CURRENT_TIMESTAMP")) @db.Timestamptz(3)
  leaseUntil DateTime? @db.Timestamptz(3)
  leaseToken String? @db.Uuid
  history Json @default("[]")
