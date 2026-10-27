@@ -28,9 +28,11 @@ Node 24 LTS, npm lockfile, PostgreSQL 17, PostgreSQL client >= server version,
 TEST_DATABASE_URL — только localhost/ustadesk_test. Vitest создаёт свежую
 `test_run_*` schema и применяет миграции; данные прежних запусков не очищаются.
 JWT_ACCESS_SECRET/JWT_REFRESH_SECRET задаёт local ENV; не менее 32 символов для access.
-S3_ENDPOINT/credentials/bucket/region — private loopback S3; SMTP_HOST/PORT и
-MAILPIT_URL — только локальный Mailpit. Expo UNCONFIGURED, WhatsApp link-only,
-Kaspi — ручная отметка; внешняя доставка не включается.
+Локальная среда использует private loopback S3 и Mailpit. Конфигурация отдельного
+public S3 signer, HTTPS/privacy gates и явного authenticated TLS SMTP opt-in —
+[в integrations.md](integrations.md). NOTIFICATIONS_EXTERNAL_ENABLED=false сохраняет
+remote notification email UNCONFIGURED. Реальные внешние подключения/deployment
+в Goal-сессии не выполняются. Expo UNCONFIGURED, WhatsApp link-only, Kaspi — ручная отметка.
 
 ## Проверяемый restore drill
 

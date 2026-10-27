@@ -42,8 +42,9 @@ recovery — 5. Malformed запросы тоже расходуют IP limit. X
 IP/email ключи хранятся только в виде digest. За reverse proxy нужна отдельная
 проверенная настройка trusted proxies; текущий лимит использует socket IP.
 
-Почтовый адаптер использует nodemailer только с literal loopback SMTP_HOST
-(localhost/127.0.0.1/::1) и SMTP_PORT из local ENV. Нет внешнего SMTP или fallback.
+Почтовый адаптер по умолчанию использует nodemailer с literal loopback SMTP_HOST
+(localhost/127.0.0.1/::1) и SMTP_PORT из local ENV. Явный SMTP_ALLOW_REMOTE требует
+auth/from и verified TLS без plaintext fallback; см. integrations.md (ADR-063).
 Не настроен → 503 MAIL_UNCONFIGURED для любого email. HTTP 202 подтверждает только
 приём запроса: lookup/token issuance/SMTP выполняются в bounded volatile queue
 (64 pending на auth router). Переполнение → 503 RECOVERY_BUSY независимо от email.

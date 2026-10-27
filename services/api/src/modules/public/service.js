@@ -3,7 +3,7 @@ import { AuthError, createAuthService } from '../auth/service.js';
 import { createStorage } from '../attachments/storage.js';
 const hash = token => createHash('sha256').update(token).digest('hex');
 const missing = () => { throw new AuthError(404, 'NOT_FOUND', 'Resource not found'); };
-export function createTrackingService(prisma, secret) {
+export function createTrackingService(prisma, secret, storage) {
  const auth = createAuthService(prisma, secret);
  async function access(header, repairOrderId, db = prisma, expected) {
   const identity = await (db === prisma ? auth : createAuthService(db, secret)).authenticate(header);
@@ -70,7 +70,7 @@ export function createTrackingService(prisma, secret) {
    if (kind) {
     const file = await (kind === 'photos' ? prisma.attachment : prisma.document).findFirst({ where: { ...where, id, customerVisible: true, ...(kind === 'photos' ? { revokedAt: null } : {}) } });
     if (!file) missing();
-    const bytes = await createStorage().getPdf(kind === 'photos' ? file.objectKey : file.storageKey);
+    const bytes = await (storage ?? createStorage()).getPdf(kind === 'photos' ? file.objectKey : file.storageKey);
     // One fresh query checks the same capability and current file opt-in/revocation.
     await capability(token, row, { kind, id });
     if (kind === 'documents' && createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new AuthError(503, 'DOCUMENT_UNAVAILABLE', 'Document unavailable');

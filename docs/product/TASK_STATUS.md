@@ -10,16 +10,16 @@
 - Зависимости A.1: —.
 - Модули: `services/api/src/modules/attachments/storage.js`, `services/api/src/modules/auth/mail.js`, `notifications/adapters.js`, `services/api/src/config.js`, `app.js`, `server.js`, `services/api/src/modules/notifications/adapters.js`, `.env.example`, `docs/DECISIONS.md`, `docs/OPERATIONS.md`.
 - Статус: **IN_PROGRESS**.
-- Результат проверки: аудит подтвердил loopback-only S3/SMTP и отсутствие remote/TLS validation в config.js; SMTP_PASSWORD уже redacted. Код ещё не изменён, acceptance pending. Baseline и Phase0: a27d33d6c193ef06f281f7269e40bc628ffa79ca,744 app cases PASS.
+- Результат проверки: configured private S3/public signer, authenticated TLS SMTP и explicit server adapter wiring прошли focused SDK/transport и real Express/PG/MinIO/Mailpit checks. Cumulative `.local/quality/20261027-145431-ac737f2b/`:764/764 app tests (0 skipped),84 Python, Prisma/lint, critical audit (0 Critical,4 High), Android/portal builds и HTTP/DB probe PASS. Final focused20/20 включает production startup config rejection без значений секретов. Исправлен DB-generated queue default (additive migration025); текущий статус ожидает подтверждения commit/push. Private evidence: `.local/tmp/cx-01-20261026/`. Физический телефон и настоящий cloud S3/SMTP/TLS provider не проверены, реальных внешних отправок/deployment нет.
 - Commit SHA после выполнения: —.
 - Проверки: unit для `createStorage` (выбор endpoint, отказ http в production), unit для mailer (allow-remote, TLS, from); существующие интеграционные — без изменений.
 
 **Критерии приёмки (полностью из источника):**
-- [ ] В development без новых переменных поведение идентично текущему (существующие тесты зелёные).
-  - [ ] В production с `S3_ENDPOINT=https://…` и `S3_PUBLIC_ENDPOINT` подписанный URL содержит публичный хост, а не loopback.
-  - [ ] Production-старт с `http://` удалённым endpoint или без `SMTP_FROM` при `SMTP_ALLOW_REMOTE=true` завершается ошибкой конфигурации без печати значений секретов.
-  - [ ] Письмо восстановления пароля доставляется через локальный Mailpit (dev) и через TLS-транспорт (unit-тест с моком транспорта).
-  - [ ] Логи не содержат `S3_SECRET_ACCESS_KEY` и `SMTP_PASSWORD` (redact уже есть в `logger.js`; добавить `SMTP_PASSWORD` в проверку).
+- [x] В development без новых переменных поведение идентично текущему (существующие тесты зелёные).
+  - [x] В production с `S3_ENDPOINT=https://…` и `S3_PUBLIC_ENDPOINT` подписанный URL содержит публичный хост, а не loopback.
+  - [x] Production-старт с `http://` удалённым endpoint или без `SMTP_FROM` при `SMTP_ALLOW_REMOTE=true` завершается ошибкой конфигурации без печати значений секретов.
+  - [x] Письмо восстановления пароля доставляется через локальный Mailpit (dev) и через TLS-транспорт (unit-тест с моком транспорта).
+  - [x] Логи не содержат `S3_SECRET_ACCESS_KEY` и `SMTP_PASSWORD` (redact уже есть в `logger.js`; добавить `SMTP_PASSWORD` в проверку).
 
 Полные требования, контекст и вне рамок: [исходное приложение A](UstaDesk_Product_Strategy_UX_UI_Master_Report.md#appendix-a), CX-01.
 

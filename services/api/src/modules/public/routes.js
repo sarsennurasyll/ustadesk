@@ -3,8 +3,8 @@ import { trackingCreateSchema, trackingTokenSchema, organizationIdSchema } from 
 import { AuthError } from '../auth/service.js';
 import { consumeAuthLimit } from '../auth/rate-limit.js';
 import { createTrackingService } from './service.js';
-export function trackingRoutes(prisma, secret) {
- const router = Router(), service = createTrackingService(prisma, secret);
+export function trackingRoutes(prisma, secret, storage) {
+ const router = Router(), service = createTrackingService(prisma, secret, storage);
  const parse = (schema, value) => { const result = schema.safeParse(value); if (!result.success) throw new AuthError(400, 'VALIDATION_ERROR', 'Invalid tracking input'); return result.data; };
  router.use(['/public/tracking', '/repairs/:id/tracking-links', '/repairs/:id/portal-files'], async (req, res, next) => {
   res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer');

@@ -16,7 +16,7 @@ import { organizationRoutes } from './modules/organizations/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { AuthError } from './modules/auth/service.js';
 import { healthResponseSchema } from '@ustadesk/shared';
-export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer, invitationMailer }) {
+export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer, invitationMailer, storage }) {
   const app = express();
   app.disable('x-powered-by');
   // The portal uses a same-origin /api proxy; no cross-origin grants.
@@ -32,7 +32,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
     next();
   });
   // Authenticate and bound binary uploads before the generic JSON parser.
-  app.use('/api/v1', attachmentRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', attachmentRoutes(prisma, jwtAccessSecret, storage));
   app.use(express.json({ limit: '1mb' }));
   app.get('/health', async (req, res) => {
     try {
@@ -43,8 +43,8 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
       res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } });
     }
   });
-  app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret));
-  app.use('/api/v1', documentRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret, storage));
+  app.use('/api/v1', documentRoutes(prisma, jwtAccessSecret, storage));
   const authentication = authRoutes(prisma, jwtAccessSecret, recoveryMailer, logger);
   app.locals.waitForRecovery = authentication.waitForRecovery;
   app.use('/api/v1', authentication);

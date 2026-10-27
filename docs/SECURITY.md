@@ -281,10 +281,22 @@ Upstream [patch a0ebf97](https://github.com/colinhacks/zod/commit/a0ebf970f2d752
 Нельзя подменять require на zod/v3 и объявлять vulnerability устранённой лишь
 из-за номера npm package. CLI High остаётся открытым до совместимого исправления.
 
+## Повторный dependency gate (27.10.2026)
+
+Текущий full local gate `.local/quality/20261027-145431-ac737f2b/` получил4 High,
+0 Critical; `npm audit --audit-level=critical` exit0. В отчёте остаются node-forge,
+legacy Zod3 и его Expo/CLI parents. package.json/package-lock.json в CX-01 не
+менялись: отличие числа npm записей от отчёта25.10 не является исправлением этих
+двух первичных проблем. Исторические результаты выше сохранены, suppressions и
+несовместимый Zod4 override не применялись.
+
 ## Ограничения
 
 Safe-artifacts/secret scanner, cumulative tests/builds и независимые HTTP gates
 фиксируются в docs/stages/09.md. Production HTTPS/reverse proxy/static headers,
 внешние сервисы, device/native и browser penetration testing не проверялись.
 Backup/restore и operations относятся к 09-04. Внешние уведомления не отправлялись;
-SMTP/S3 ограничены loopback, Expo честно UNCONFIGURED, WhatsApp LINK_ONLY.
+SMTP/S3 по умолчанию local; remote S3 требует opt-in вне production и HTTPS/privacy
+gates в production; remote SMTP — explicit authenticated TLS, notification delivery
+ещё и NOTIFICATIONS_EXTERNAL_ENABLED=true (ADR-063, integrations.md). Expo честно
+UNCONFIGURED, WhatsApp LINK_ONLY. Внешняя инфраструктура здесь не сертифицирована.

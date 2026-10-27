@@ -79,12 +79,11 @@ Worker после inbox обрабатывает один канал через 
 SMTP вызывается вне транзакции; результат фиксируется только с живым token.
 Пять попыток, backoff 1/2/4/8s, затем DEAD. Истёкшая lease даёт ABANDONED/
 LEASE_EXPIRED и тот же backoff; история ограничена пятью записями. Mailpit
-acceptance -> channel DELIVERED, ошибка -> RETRY/MAIL_UNAVAILABLE. Только
-literal loopback SMTP_HOST и валидный SMTP_PORT из local ENV, без DNS aliases,
-TLS/credentials/external service. Runner должен направлять порт на локальный
-Mailpit (mapped host port допустим); адаптер не умеет идентифицировать SMTP-сервер
-по протоколу. MAILPIT_URL нужен тестам для проверки фактического письма через
-локальный HTTP API. Отсутствие конфигурации -> terminal UNCONFIGURED.
+acceptance -> channel DELIVERED, ошибка -> RETRY/MAIL_UNAVAILABLE. По умолчанию
+literal loopback SMTP_HOST и валидный SMTP_PORT из local ENV; local.py направляет
+порт на локальный Mailpit. Remote SMTP требует SMTP_ALLOW_REMOTE=true, auth/from,
+verified TLS и NOTIFICATIONS_EXTERNAL_ENABLED=true; иначе UNCONFIGURED. Подробности
+и provider/device ограничения — integrations.md. Expo остаётся UNCONFIGURED.
 
 SMTP at-least-once: при падении после приёма письма возможен повтор. Стабильный
 Message-ID `<delivery-id@notifications.example.test>` помогает сопоставлению,

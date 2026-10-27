@@ -1040,3 +1040,47 @@ its offline scenario is preserved and may be included via --mcp-package. It neve
 starts/connects a tunnel and does not become an application dependency. Generic
 quality checks do not silently install optional providers. Skill instructions now
 follow CX/Goal docs; all eight instruction-only resources/references remain.
+
+
+## ADR-063 — configured private S3 and authenticated SMTP (CX-01)
+
+The same adapter interfaces and REST/RBAC/capability contracts remain. A small
+integration-config.js owns validated ENV shared by config/storage/recovery/notification
+mail; duplicating SMTP/TLS rules across both mailers would diverge. startServer(env)
+passes explicit adapters into routes/workers/invitations so custom configuration
+cannot silently fall back to ambient process.env. Factory defaults remain compatible.
+
+S3 has an internal I/O client and an optional separate public-origin signer with
+identical bucket/region/credentials, SDK signing and60s TTL. Remote production uses
+HTTPS; dev/test requires explicit opt-in. Production never creates a missing bucket.
+The Master suggestion to infer privacy from no public object ACL is insufficient:
+[AWS documents separate bucket-policy and ACL public grants](https://docs.aws.amazon.com/AmazonS3/latest/userguide/granting-public-access.html).
+Instead remote production default skips policy query only when all four provider
+Block Public Access flags are verified. The explicit compatible strict mode requires
+no bucket policy and owner-only bucket ACL. Local strict policy behavior stays.
+Unsupported/forbidden/ambiguous privacy API fails closed, never a fictitious private
+bucket. Provider IAM/Object Ownership/configuration still need an external audit.
+
+Remote SMTP is opt-in, requires complete auth/from, verified implicit TLS or required
+STARTTLS per [Nodemailer](https://nodemailer.com/smtp); no plaintext fallback. Notification
+email additionally respects NOTIFICATIONS_EXTERNAL_ENABLED=true for remote hosts;
+recovery/invitations share SMTP opt-in. Local Mailpit defaults and safe unavailable
+codes/worker transactions remain. No real external connections/delivery/deployment
+are performed to verify these adapters; only local services and isolated I/O mocks.
+Details/defaults/limitations: docs/integrations.md. No new dependencies or migrations.
+
+
+## ADR-064 — database clock owns immediate notification availability
+
+The real interleaved delivery regression exposed a default-source mismatch:
+Prisma @default(now()) supplies client/engine time, claims use PostgreSQL NOW().
+Delayed real transactions reproduced119ms/109ms default divergence. Keep claim
+SQL and retry semantics unchanged; make Event/Delivery.availableAt explicitly
+DB-generated CURRENT_TIMESTAMP. An offline schema-to-schema diff produced the
+new additive migration025 with two SET DEFAULT statements, no data updates.
+
+Alternative: enqueue based on application Date or tolerate future timestamps in
+claim SQL. Rejected: that preserves cross-clock ambiguity or consumes intentional
+future retries early. No polling sleep or modified existing acceptance assertions.
+Existing rows/explicit retry times and original SQL history stay intact. Tests and
+separate PostgreSQL SIGSEGV limitation: docs/audit/REMEDIATION_26.md.

@@ -3467,7 +3467,7 @@
             "description": "STORAGE_UNAVAILABLE"
           }
         },
-        "description": "Cache-Control private, no-store. Bearer capability expires after 60 seconds; session revoke prevents new URLs, issued URLs live until expiry or object deletion. No anonymous metadata API. Local S3 endpoint must be reachable from device. After asynchronous storage signing/setup, recheck live session, tenant/assignment and non-revoked attachment before returning the URL. Denial releases no new URL. Previously released URLs retain their original TTL or physical-deletion lifetime; later revocation cannot retract an admitted response."
+        "description": "Cache-Control private, no-store. Bearer capability expires after 60 seconds; session revoke prevents new URLs, issued URLs live until expiry or object deletion. No anonymous metadata API. URL uses the configured client-facing S3 origin (S3_PUBLIC_ENDPOINT or S3_ENDPOINT), which must be reachable from the device. The internal storage origin is not substituted into an already signed URL. After asynchronous storage signing/setup, recheck live session, tenant/assignment and non-revoked attachment before returning the URL. Denial releases no new URL. Previously released URLs retain their original TTL or physical-deletion lifetime; later revocation cannot retract an admitted response."
       }
     },
     "/api/v1/repairs/{repairId}/attachments/{id}": {

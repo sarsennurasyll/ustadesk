@@ -66,7 +66,7 @@ export async function runOnce(prisma) {
  const claim = await claimNext(prisma);
  return claim ? deliverClaim(prisma, claim) : false;
 }
-export function startNotificationWorker(prisma, logger) {
+export function startNotificationWorker(prisma, logger, adapters) {
  let stopped = false, timer, pending;
  let nextScan = 0;
  const workerFailed = () => {
@@ -78,7 +78,7 @@ export function startNotificationWorker(prisma, logger) {
   const inboxProgress = await runOnce(prisma);
   // Finish the claim already in flight, but never acquire another after stop.
   if (stopped) return false;
-  const channelProgress = await runDeliveryOnce(prisma);
+  const channelProgress = await runDeliveryOnce(prisma, adapters);
   return inboxProgress || channelProgress;
  };
  const tick = () => {

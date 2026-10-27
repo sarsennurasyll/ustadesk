@@ -214,3 +214,11 @@ Shared presentation subpath owns exact BigInt-based KZT display/input and locali
 workshop instants/document names. Native MoneyInput adapts drafts to existing integer
 RHF/API values. Authenticated history services batch tenant-scoped current author
 names within existing read transactions; public projections stay explicit. ADR-041.
+
+
+S3/SMTP configuration (CX-01, ADR-063): integration-config.js validates shared ENV;
+startServer binds one configured storage and mail adapters to routes/workers.
+Storage I/O and public-origin presigning are separate clients; privacy/HTTPS gates
+and live DB ACL both apply. Remote SMTP requires explicit auth/from/TLS; notification
+email also requires its external-delivery switch. Local defaults stay loopback.
+See integrations.md; external infrastructure/device verification remains separate.

@@ -54,3 +54,15 @@ Legacy phone-pattern scanner пометил5 совпадений в импор�
 прямому требованию владельца. Это manual content review документа, не исключение
 в secret scanner: Gitleaks и поиск literal/runtime secrets остаются обязательными.
 Никаких allowlists, ignore-файлов или изменений source report не добавляется.
+
+
+## PD-008 — CX-01 privacy recommendation уточнена по фактам
+
+Отсутствие public object ACL не исключает public bucket policy (официальные AWS
+источники и причина в ADR-063). Поэтому пропуск policy query в remote production
+сопровождается обязательной проверкой всех4 Block Public Access flags; compatible
+strict mode проверяет отсутствие policy и owner-only bucket ACL. Отключения privacy
+gate нет. Остальные CX-01 критерии сохраняются. Remote production provisioning,
+реальная SMTP-доставка и проверка телефона не объявляются сделанными по unit mocks;
+они требуют отдельной среды/разрешений. Локальный публичный origin проверяется
+реальной загрузкой файла и MinIO signature verification.

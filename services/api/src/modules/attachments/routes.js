@@ -2,8 +2,8 @@ import express, { Router } from 'express';
 import { attachmentUploadSchema, organizationIdSchema, sessionListSchema } from '@ustadesk/shared';
 import { AuthError } from '../auth/service.js';
 import { createAttachmentService } from './service.js';
-export function attachmentRoutes(prisma, secret) {
- const router = Router(), service = createAttachmentService(prisma, secret);
+export function attachmentRoutes(prisma, secret, storage) {
+ const router = Router(), service = createAttachmentService(prisma, secret, storage);
  const parse = (schema, value) => { const result = schema.safeParse(value); if (!result.success) throw new AuthError(400, 'VALIDATION_ERROR', 'Invalid attachment input'); return result.data; };
  const root = '/repairs/:repairId/attachments';
  router.use(root, async (req, res, next) => {

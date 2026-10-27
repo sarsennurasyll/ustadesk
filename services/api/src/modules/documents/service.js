@@ -6,8 +6,8 @@ import { renderPdf } from './pdf.js';
 const digest = value => createHash('sha256').update(value).digest('hex');
 const missing = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 const project = row => ({ id: row.id, type: row.type, locale: row.locale, createdAt: row.createdAt });
-export function createDocumentService(prisma, secret) {
- const auth = createAuthService(prisma, secret), storage = createStorage();
+export function createDocumentService(prisma, secret, storage = createStorage()) {
+ const auth = createAuthService(prisma, secret);
  async function access(header, db = prisma, expected) {
   const identity = await (db === prisma ? auth : createAuthService(db, secret)).authenticate(header);
   if (expected && (identity.organization.id !== expected.organizationId || identity.membership.id !== expected.actorId)) throw new AuthError(401, 'UNAUTHORIZED', 'Authentication required');

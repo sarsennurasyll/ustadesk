@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { documentCreateSchema, organizationIdSchema } from '@ustadesk/shared';
 import { AuthError } from '../auth/service.js';
 import { createDocumentService } from './service.js';
-export function documentRoutes(prisma, secret) {
- const router = Router(), service = createDocumentService(prisma, secret);
+export function documentRoutes(prisma, secret, storage) {
+ const router = Router(), service = createDocumentService(prisma, secret, storage);
  const parse = (schema, value) => { const result = schema.safeParse(value); if (!result.success) throw new AuthError(400, 'VALIDATION_ERROR', 'Invalid document input'); return result.data; };
  router.use('/documents', (req, res, next) => { res.set('Cache-Control', 'private, no-store').set('Referrer-Policy', 'no-referrer').set('X-Content-Type-Options', 'nosniff'); next(); });
  router.post('/documents', async (req, res) => res.status(201).json({ data: await service.create(req.headers.authorization, parse(documentCreateSchema, req.body)) }));

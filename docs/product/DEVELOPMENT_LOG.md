@@ -82,3 +82,44 @@ CX-01 IN_PROGRESS, acceptance ещё не подтверждены.
 Проверен actual Cloud Actions run для a27d33d: completed/startup_failure.
 Cloud jobs не подтверждены выполнением; локальные gates не называют cloud CI
 успешным. Настройки аккаунта/оплаты/permissions не менялись.
+
+
+## 2026-10-26/27 — CX-01 и подтверждённый clock defect (публикация pending)
+
+- Configured private S3/internal I/O + public60s signer, authenticated TLS SMTP,
+  shared Zod config и startServer(env) adapter wiring реализованы. Существующий
+  SMTP_PASSWORD redaction сохранён/проверен. Production bucket не создаётся неявно.
+  Remote notification email требует дополнительного external flag; default off.
+- `transports-focused.json`:22/22; `storage-focused.json`:95/95, включая real
+  MinIO alternate-origin image fetch/unsigned403/tenant/PDF/portal и прежние file/
+  tracking access races + Mailpit. Путь: .local/tmp/cx-01-20261026/. Remote SMTP/S3
+  I/O unit-isolated, настоящих external deliveries или deployment не было.
+- Full `.local/quality/20261026-000955-d0a9b09a/`:760/761,0pending; повторился
+  прежний scan-delivery EMAIL PENDING/attempts0. Доказан client/DB default mismatch:
+  real transaction delay даёт119ms для Event.availableAt и109ms для Channel.
+  Новая additive migration025 и dbgenerated CURRENT_TIMESTAMP сохраняют данные/
+  explicit retry times, claim SQL unchanged. После generate: clock-after20/20.
+  Обоснование/неизменяемая история — audit/REMEDIATION_26.md, ADR-064.
+- Во время исходной clock fixture PostgreSQL17/ARM signal11 и recovery сохранены
+  отдельно. БД восстановилась сама; check подтвердил authenticated SQL/readiness.
+  Эта инфраструктурная ошибка не объявляется исправленной timestamp migration.
+- Full `.local/quality/20261027-144029-f54e1266/`:739 passed,0failed,25pending,
+  suite-level setup failure tracking-access-race. Gate корректно остановился.
+  JSON reporter не сохранил текст hook error, поэтому к обязательному JSON добавлен
+  default reporter для private diagnostics, без изменения exit/criteria. Отдельный
+  tracking recheck46/46 passed, asserts/timeouts не менялись; это не подменяет full.
+- Full `.local/quality/20261027-144759-60343efb/`:716 passed,2 failed,46 skipped.
+  Default reporter показал10s beforeAll timeout двух tracking suites и15s test
+  timeout notification-worker/scheduled-stock при параллельной подготовке схем.
+  Эти попытки не приняты как успешные gates. Файлы полного локального gate теперь
+  последовательны; прежние assertions, timeouts, SQL bounds и явная конкурентность
+  внутри tests сохранены. Дополнительный default reporter оставлен рядом с JSON.
+- Full `.local/quality/20261027-145431-ac737f2b/`:PASS,764/764 app tests,0 skipped,
+  84 Python tests, Prisma validate/generate, lint, critical dependency audit,
+  Android export, portal build и независимый HTTP/DB probe. Audit содержит4 High,
+  0 Critical; это не zero-vulnerability release. Все прежние24 migration files
+  byte-identical, Master SHA256 прежний. Final focused20/20 дополнительно проверил
+  production startup без SMTP_FROM (`final-focused.json`), без запуска listener/DB.
+- CX-01 пока IN_PROGRESS до подтверждения публикации. Следующая CX не запускалась;
+  clock correction — блокировавшая QA зависимость. Native device/cloud TLS provider
+  не проверены; cloud Actions startup_failure не называется успешным CI.

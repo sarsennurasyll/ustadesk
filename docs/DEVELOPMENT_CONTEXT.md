@@ -6,7 +6,11 @@ Master Report импортирован полностью, но его A.0 runne
 заменены актуальным заданием владельца. Фаза0 migration: старый Codex loop/queue/publisher удалён;
 SQL/report/security/HTTP probes — scripts/quality, services — scripts/dev,
 Compose — infrastructure/compose.yaml. Post-migration gates и обычная публикация подтверждены: a27d33d6 (Phase0 VERIFIED).
-Следующая CX-01 IN_PROGRESS: initial audit S3/SMTP/config; acceptance ещё pending.
+CX-01 IN_PROGRESS: configured S3/SMTP и explicit server adapter wiring реализованы;
+full gates764/764 app +84 Python/builds/probe прошли; publication ещё pending.
+Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
+(новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch
+с SQL NOW(), explicit retry times не изменены. PostgreSQL signal11 — отдельный риск.
 Private caches/evidence — .local/; исторический .codex-progress перенесён в .local/archive/legacy-runner/,
 receipts/attestation не переписаны. Архив: docs/archive/legacy-development/README.md.
 Ни одна CX не VERIFIED только из-за регистрации; legacy36 задач — baseline.
@@ -69,7 +73,8 @@ Journal transition/work/assignment auth also uses its transaction connection and
 explicit ReadCommitted; post-lock scope pins tenant/actor and reads current role,
 assignment and status (ADR-055). Pool1/foreign/snapshot waits are covered by
 repair-journal-access-race.test.js; other module lock helpers still need review.
-Recovery SMTP только loopback Mailpit; tests требуют local MAILPIT_URL.
+Recovery SMTP: local Mailpit default, remote только validated authenticated TLS opt-in
+(ADR-063, docs/integrations.md); tests требуют local MAILPIT_URL.
 Startup validates JWT secret >=32. Recovery responds before lookup/SMTP: bounded
 volatile queue, safe failure codes, graceful drain, no delivery promise across
 crash (ADR-035). SMTP outage does not alter status/body by account existence;
@@ -106,7 +111,7 @@ migrate deploy and HTTP/concurrency gates pass. CRM history reads scoped persist
 Repairs workflow/journal API: workflow.js explicit edges/reasoned returns; RepairOrder row lock and atomic StatusHistory/AuditLog. RepairWork PRIVATE/PUBLIC; public projection excludes internal status comments and actors. Assigned technician scope; OWNER-only audit. Migration 202610230007_repair_journal; ADR-016, docs/stages/04.md.
 
 
-Private repair photos: modules/attachments; Attachment migration 202610230008_attachments. Raw bounded images re-encoded by sharp, private loopback S3 adapter, 60s ACL-gated presigned GET, requestId retries. Revoke/audit/AttachmentDeletion atomic; deletion-worker uses fenced persisted jobs/max 5 attempts (migration 202610240024, ADR-034). Already issued URLs survive until their TTL or physical deletion. Mobile src/repairs/attachments.jsx picker/camera/upload panel. ADR-017 and docs/stages/04.md cover capability TTL, device S3 reachability and crash orphan limitation.
+Private repair photos: modules/attachments; Attachment migration 202610230008_attachments. Raw bounded images re-encoded by sharp, configured private S3 adapter (local default), 60s ACL-gated presigned GET, requestId retries. Revoke/audit/AttachmentDeletion atomic; deletion-worker uses fenced persisted jobs/max 5 attempts (migration 202610240024, ADR-034). Already issued URLs survive until their TTL or physical deletion. Mobile src/repairs/attachments.jsx picker/camera/upload panel. ADR-017 and docs/stages/04.md cover capability TTL, device S3 reachability and crash orphan limitation.
 
 Repair workplace: GET /repairs/workspace (assigned TECHNICIAN scope, composable filters),
 PATCH /{id}/assignment (admin, repair lock + audit), GET /repairs/dashboard?days=7|30
