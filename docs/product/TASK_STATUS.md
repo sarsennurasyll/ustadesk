@@ -28,9 +28,9 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: CX-01.
 - Модули: `infrastructure/*`, `.github/workflows/ci.yml`, `infrastructure/production/*`, `docs/OPERATIONS.md`, `docs/DECISIONS.md`.
-- Статус: **IN_PROGRESS**.
-- Результат проверки: локальная подготовка реализована: API/migrate/portal images, isolated TLS Compose, encrypted CMS backup/restore + daily-entry/scheduler templates. Production/local config PASS; реальные container/TLS/HTTP checks28/28, backup/restore suites10/10. Финальный gate `.local/quality/20261027-193641-fdcc6979/` прошёл769/769 app (0 skipped) +84 Python, Prisma/lint, critical audit, builds/probe; daily-entry regression включён. Loopback backup access и actual container DB dump/decrypt/37 TOC data entries подтверждены, missing-port fail-closed; backup source preserved. Initial Caddy file-capability и npm mixed devOptional CLI проблемы исправлены и проверены в реальном image. Private evidence `.local/tmp/cx-02-20261027/`; source policy26 files PASS. Настоящий KZ VPS/domain/ACME, production ENV вне checkout, off-host DB/object copies, включение расписания и реальные alerts не разрешены/не проверены (PD-009); это не production readiness.
-- Commit SHA после выполнения: —.
+- Статус: **BLOCKED** (внешние production steps; локальная подготовка проверена).
+- Результат проверки: локальная подготовка реализована: API/migrate/portal images, isolated TLS Compose, encrypted CMS backup/restore + daily-entry/scheduler templates. Production/local config PASS; реальные container/TLS/HTTP checks28/28, backup/restore suites10/10. Финальный gate `.local/quality/20261027-193641-fdcc6979/` прошёл769/769 app (0 skipped) +84 Python, Prisma/lint, critical audit, builds/probe; daily-entry regression включён. Loopback backup access и actual container DB dump/decrypt/37 TOC data entries подтверждены, missing-port fail-closed; backup source preserved. Exact staged container/TLS/HTTP recheck28/28 PASS, own project stopped/volumes retained. Ordinary push и повторный index/history/Gitleaks PASS. Initial Caddy file-capability и npm mixed devOptional CLI проблемы исправлены и проверены в реальном image. Private evidence `.local/tmp/cx-02-20261027/`; source policy26 files PASS. Настоящий KZ VPS/domain/ACME, production ENV вне checkout, off-host DB/object copies, включение расписания и реальные alerts не разрешены/не проверены (PD-009); это не production readiness.
+- Commit SHA после выполнения: — (полная CX ещё не VERIFIED); локальная подготовка опубликована: `83d35d01c6dd12619782ca7eb604625e3e451725`, exact remote SHA подтверждён.
 - Проверки: `docker compose config` в CI (новый шаг); unit-тесты не требуются.
 
 **Критерии приёмки (полностью из источника):**
@@ -63,8 +63,8 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: CX-01.
 - Модули: `services/api/src/modules/repairs/{service,workflow}.js`, `services/api/src/modules/public/service.js`, `public/routes.js`, `repairs/service.js`, `config.js`, `packages/shared/src/index.js`, `apps/mobile/src/ui/ShareLink.jsx`, `apps/mobile/src/repairs/workplace.jsx`, `docs/openapi.json`.
-- Статус: **PENDING**.
-- Результат проверки: целиком не проверена; existing/partial implementation сверяется перед началом.
+- Статус: **IN_PROGRESS**.
+- Результат проверки: Аудит подтверждает gap: issue возвращает относительный URL; intake не создаёт capability; rotate и mobile sharing отсутствуют. Переиспользуется существующий post-lock tenant/RBAC helper, raw token — только разовый ответ/память, без логов/постоянного клиентского хранения. Для expiry setting понадобится additive migration; реализация/acceptance ещё не подтверждены. Expo58.0.19 bundledNativeModules указывает совместимый expo-clipboard~58.0.4; пока не установлен.
 - Commit SHA после выполнения: —.
 - Проверки: интеграционные для `intake` + `rotate` (RBAC, tenant, отзыв); unit для генерации текста и wa.me-URL.
 

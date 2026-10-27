@@ -180,3 +180,21 @@ services/реальная off-host delivery остаются вне разреш
   --list прошёл37 TABLE DATA entries (`container-backup.json`), без remote copy.
   DB снова остановлена, volumes/данные сохранены. Smoke evidence guards отказали
   перезаписи отчёта и записи вне .local; hash исходного report сохранился.
+
+
+## 2026-10-27 — локальная CX-02 опубликована, следующий scope CX-04
+
+`83d35d01c6dd12619782ca7eb604625e3e451725` — обычный commit/push в фиксированную
+ветку, exact remote SHA/identity и повторные source/index/history/Gitleaks PASS.
+Exact staged Python/container smoke28/28, собственный project остановлен без
+удаления данных/volumes. CX-02 BLOCKED для реального VPS/ACME/production ENV/
+off-host copy/schedule/alerts (PD-009); локальные acceptance не подменяют эти шаги.
+Master/25 prior migrations/lockfile unchanged; cloud CI этого SHA не проверен.
+
+CX-04 IN_PROGRESS, dependency CX-01 VERIFIED: existing issue relative, intake без
+tracking capability, rotate/mobile sharing отсутствуют. Дальнейший scope — configured
+portal origin, transactional one-time capability/rotation, native share/copy без
+внешней отправки и behavioral/RBAC/idempotency checks. Expiry setting требует
+additive migration; старые SQL не изменять. Expo bundled clipboard compatibility
+~58.0.4 подтверждена локально, dependency пока не установлен. Функция не объявляется
+реализованной по одному аудиту.
