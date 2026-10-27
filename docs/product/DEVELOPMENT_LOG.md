@@ -123,3 +123,20 @@ Cloud jobs не подтверждены выполнением; локальн�
 - CX-01 пока IN_PROGRESS до подтверждения публикации. Следующая CX не запускалась;
   clock correction — блокировавшая QA зависимость. Native device/cloud TLS provider
   не проверены; cloud Actions startup_failure не называется успешным CI.
+
+
+## 2026-10-27 — CX-01 VERIFIED, публикация подтверждена
+
+Отдельные ordinary commits/push: local QA `b7043eff876a109b0e664f6a70a6e906f13331e6`,
+clock fix `d524af14331da4e986f3ee015b4b7ac2f3c9acb3`, CX-01
+`dd9f9bfb979ef98c4587d3365b4f63c541aae612`. Для каждого exact remote SHA, identity,
+branch/origin и повторные staged/history/Gitleaks проверки PASS. Clock exact staged
+snapshot7/7; feature staged snapshot25/25 (real MinIO/Mailpit/HTTP/PG),0 skipped.
+Master и прежние migrations не менялись, private evidence не опубликованы.
+Это локальная верификация adapter acceptance; real device/cloud services и весь
+Internal Alpha не объявляются готовыми.
+
+Следующая зависимая P0 CX-02 IN_PROGRESS: подтверждено отсутствие production
+Dockerfile/Compose/TLS. Существующие services/volumes и synthetic restore-drill
+сохраняются. Работа — локальная подготовка и isolated smoke; VPS/domain/paid
+services/реальная off-host delivery остаются вне разрешённого объёма.

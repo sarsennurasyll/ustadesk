@@ -6,8 +6,9 @@ Master Report импортирован полностью, но его A.0 runne
 заменены актуальным заданием владельца. Фаза0 migration: старый Codex loop/queue/publisher удалён;
 SQL/report/security/HTTP probes — scripts/quality, services — scripts/dev,
 Compose — infrastructure/compose.yaml. Post-migration gates и обычная публикация подтверждены: a27d33d6 (Phase0 VERIFIED).
-CX-01 IN_PROGRESS: configured S3/SMTP и explicit server adapter wiring реализованы;
-full gates764/764 app +84 Python/builds/probe прошли; publication ещё pending.
+CX-01 VERIFIED (dd9f9bfb, exact remote SHA): configured S3/SMTP и explicit server adapter wiring реализованы;
+full gates764/764 app +84 Python/builds/probe и ordinary push прошли.
+CX-02 local deployment preparation IN_PROGRESS; VPS/external delivery не разрешены.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
 (новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch
 с SQL NOW(), explicit retry times не изменены. PostgreSQL signal11 — отдельный риск.

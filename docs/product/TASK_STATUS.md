@@ -9,9 +9,9 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: —.
 - Модули: `services/api/src/modules/attachments/storage.js`, `services/api/src/modules/auth/mail.js`, `notifications/adapters.js`, `services/api/src/config.js`, `app.js`, `server.js`, `services/api/src/modules/notifications/adapters.js`, `.env.example`, `docs/DECISIONS.md`, `docs/OPERATIONS.md`.
-- Статус: **IN_PROGRESS**.
-- Результат проверки: configured private S3/public signer, authenticated TLS SMTP и explicit server adapter wiring прошли focused SDK/transport и real Express/PG/MinIO/Mailpit checks. Cumulative `.local/quality/20261027-145431-ac737f2b/`:764/764 app tests (0 skipped),84 Python, Prisma/lint, critical audit (0 Critical,4 High), Android/portal builds и HTTP/DB probe PASS. Final focused20/20 включает production startup config rejection без значений секретов. Исправлен DB-generated queue default (additive migration025); текущий статус ожидает подтверждения commit/push. Private evidence: `.local/tmp/cx-01-20261026/`. Физический телефон и настоящий cloud S3/SMTP/TLS provider не проверены, реальных внешних отправок/deployment нет.
-- Commit SHA после выполнения: —.
+- Статус: **VERIFIED**.
+- Результат проверки: configured private S3/public signer, authenticated TLS SMTP и explicit server adapter wiring прошли focused SDK/transport и real Express/PG/MinIO/Mailpit checks. Cumulative `.local/quality/20261027-145431-ac737f2b/`:764/764 app tests (0 skipped),84 Python, Prisma/lint, critical audit (0 Critical,4 High), Android/portal builds и HTTP/DB probe PASS. Final focused20/20 включает production startup config rejection без значений секретов. Исправлен DB-generated queue default (additive migration025); обычный push и точный SHA на remote подтверждены. Private evidence: `.local/tmp/cx-01-20261026/`. Физический телефон и настоящий cloud S3/SMTP/TLS provider не проверены, реальных внешних отправок/deployment нет.
+- Commit SHA после выполнения: `dd9f9bfb979ef98c4587d3365b4f63c541aae612` (код/документация); queue-clock prerequisite: `d524af14331da4e986f3ee015b4b7ac2f3c9acb3`; local QA: `b7043eff876a109b0e664f6a70a6e906f13331e6`.
 - Проверки: unit для `createStorage` (выбор endpoint, отказ http в production), unit для mailer (allow-remote, TLS, from); существующие интеграционные — без изменений.
 
 **Критерии приёмки (полностью из источника):**
@@ -28,8 +28,8 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: CX-01.
 - Модули: `infrastructure/*`, `.github/workflows/ci.yml`, `infrastructure/production/*`, `docs/OPERATIONS.md`, `docs/DECISIONS.md`.
-- Статус: **PENDING**.
-- Результат проверки: целиком не проверена; existing/partial implementation сверяется перед началом.
+- Статус: **IN_PROGRESS**.
+- Результат проверки: Начальный аудит: Dockerfile API/portal, TLS proxy и production compose отсутствуют. Существующий synthetic restore-drill сохранён; локальный Compose/volumes не меняются. Подготовка и проверки только в отдельном локальном project; настоящий VPS/domain/remote backup/monitoring требуют отдельного разрешения. Acceptance пока не подтверждены.
 - Commit SHA после выполнения: —.
 - Проверки: `docker compose config` в CI (новый шаг); unit-тесты не требуются.
 
