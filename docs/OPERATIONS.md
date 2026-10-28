@@ -91,6 +91,13 @@ TLS/domain, firewall, capacity и disaster recovery здесь не провер
 CI `.github/workflows/ci.yml`: read-only contents, без secrets/publish/deploy;
 изолированные PostgreSQL/Mailpit/MinIO, lint/tests/Prisma/audit/Expo/Vite.
 CI не загружает дампы, ENV или artifacts. GitHub запуск проверяется после обычного разрешённого push.
+Runner закреплён на Ubuntu 24.04. `scripts/ci/postgres-client.sh` устанавливает
+client17 через [официальный подписанный PGDG repository](https://www.postgresql.org/download/linux/ubuntu/):
+штатный APT runner не предоставил `postgresql-client-17` (Actions40648239161).
+Trust key ограничен PGDG через `Signed-By`; network retries ограничены. Helper
+отказывается менять macOS/не-CI host. `PG_BIN_DIR=/usr/lib/postgresql/17/bin`
+выбирает проверенные pg_dump/pg_restore17; обязательный isolated restore drill
+и запрет клиента с major ниже server major по-прежнему действуют.
 
 ## Photo deletion and recovery processing (audit remediation)
 

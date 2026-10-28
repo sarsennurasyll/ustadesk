@@ -325,3 +325,14 @@ fixture/Metro/VM процессы остановлены exit0, DB/volumes retai
 0 skipped +88 Python/Prisma/lint/audit/builds/HTTP-DB probe PASS после Back fix.
 4 High/0 Critical; physical/iOS/camera QR imaging/production остаются вне proof.
 CX-07 IN_PROGRESS до ordinary commit/push и exact remote confirmation.
+
+CX-07 опубликован обычным commit `a473cb76d65d54106c0feee69406cdb8000ff5fd`;
+exact remote SHA и author/committer GitHub login `sarsennurasyll` подтверждены.
+Actions40648239161 остановился до тестов: Ubuntu24.04 APT не нашёл
+postgresql-client-17. Для CI добавлен guard-checked helper официального подписанного
+PGDG repository, закреплены Ubuntu24.04 и PG_BIN_DIR17. Реальная установка в
+отдельном Ubuntu24.04 ARM64 container exit0: pg_dump/pg_restore17.11; behavioral
+non-CI guard1/1, bash-n, focused ESLint и YAML parse PASS. Mac packages/DB/data
+не изменялись; restore drill, client-major check и все downstream gates сохранены.
+CX-07 остаётся IN_PROGRESS до подтверждения исправленного CI; cloud tests первого
+запуска были skipped, локальные814/814 не подменяют результат GitHub Actions.

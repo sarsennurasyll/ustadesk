@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     services:
       postgres:
@@ -36,6 +36,7 @@ jobs:
       SMTP_PORT: '1025'
       MAILPIT_URL: http://127.0.0.1:8025
       NOTIFICATIONS_EXTERNAL_ENABLED: 'false'
+      PG_BIN_DIR: /usr/lib/postgresql/17/bin
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,9 +46,7 @@ jobs:
           node-version: '24'
           cache: npm
       - name: PostgreSQL client for isolated restore drill
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client-17
+        run: bash scripts/ci/postgres-client.sh
       - name: Local storage from existing pinned source
         run: |
           docker build -t ustadesk-ci-storage infrastructure/local-minio
