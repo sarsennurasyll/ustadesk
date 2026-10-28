@@ -21,6 +21,17 @@ export function whatsAppMessageUrl(phone, text) {
  if (!/^[1-9]\d{6,14}$/.test(digits)) throw new Error('INVALID_PHONE');
  return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text);
 }
+export function customerApprovalMessage({ locale, organizationName, orderNumber, device, url }) {
+ const workshop = clean(organizationName), number = clean(orderNumber);
+ const model = [device?.manufacturer, device?.model].map(clean).filter(Boolean).join(' ');
+ const link = publicShareUrl(url);
+ const templates = {
+  ru: `${workshop}\nЗаказ ${number} · ${model}\nОзнакомьтесь со сметой и выберите решение: ${link}\nПросмотр ссылки не означает согласия.`,
+  kk: `${workshop}\n${number} тапсырысы · ${model}\nСметамен танысып, шешіміңізді таңдаңыз: ${link}\nСілтемені қарау келісім болып саналмайды.`,
+  en: `${workshop}\nOrder ${number} · ${model}\nReview the estimate and choose your decision: ${link}\nViewing the link is not consent.`,
+ };
+ return templates[locale] || templates.ru;
+}
 // Only native I/O crosses this boundary. No external send or delivery receipt.
 export function createShareActions({ canOpenURL, openURL, share, copy, isActive = () => true }) {
  const shareMessage = async message => isActive() ? share({ message }) : 'cancelled';

@@ -345,3 +345,29 @@ Prisma/lint/critical audit/Android export/portal build. Первоначальн
 failed на APT bootstrap до тестов, evidence сохранено. Все local814/native20+4
 proof остаются действительными. CX-05 идёт отдельно, full/native ещё pending;
 незавершённый CX-05 source не включён в эту документационную публикацию CX-07.
+
+
+## 2026-10-28 — CX-05 IN_PROGRESS, абсолютные ссылки согласования
+
+Before3/3 failures подтверждают relative URL в issue/retry. В existing approval
+service передан validated PORTAL_ORIGIN из createApp; Host/forwarded inputs игнорируются.
+Mobile переиспользует ShareLink/approval message ru/kk/en, убран unconfigured switch;
+backend409 при identity=true, tenant/RBAC/post-lock/TTL/revocation/decision сохранены.
+Backend15/15, mobile14/14 PASS; initial mobile13/14 — неверная подпись в новом тесте.
+Review воспроизвёл raw token в mutation cache (2/3); reuse CustomerLink pattern
+исправляет хранение: mutation data undefined, mounted state только URL/id/expiry.
+Scoped14/14 и final full .local/quality/20261028-124600-1d768785/ PASS:823/823 app,
+122 suites,0 skipped;88 Python, Prisma/lint/critical audit/export/build/HTTP-DB probe.
+Ранний full823 до cache fix сохранён отдельно, не используется как final snapshot.
+Native attempts: System UI ANR до сценария, expo-core bootstrap EventEmitter после
+startup и cold restart; затем конкурирующий diagnostic UIAutomator дал137. Failed
+evidence сохранено. На стабильном запуске copy/actual chooser/no-consent4 PASS,
+но переход после chooser потребовал явного wait_for tab; final native ещё идёт
+на новой isolated schema. Нет изменения applied SQL, данных или публикации CX-05.
+
+CX-05 final native11/11 PASS (.local/tmp/cx05-native-verified/): real copy,
+WhatsApp absence→actual chooser foreground, one persisted challenge/no decision,
+ru/kk/en × light/dark. Все screenshots reviewed. Предыдущая попытка остановилась
+из-за неверной новой test label Ашық вместо существующей Жарық; исправлен только
+тест, failure retained (.local/tmp/cx05-native-final/label-failure/). Физический
+телефон/iOS/production не проверялись; публикация ещё pending.

@@ -56,7 +56,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', searchRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', deviceRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', repairRoutes(prisma, jwtAccessSecret, portalOrigin));
-  app.use('/api/v1', approvalRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', approvalRoutes(prisma, jwtAccessSecret, portalOrigin));
   app.use('/api/v1', estimateRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', diagnosticRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', reportRoutes(prisma, jwtAccessSecret));

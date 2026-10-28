@@ -34,6 +34,13 @@ const customer = await call('POST', '/customers', { name: 'Synthetic Native Cust
 const device = await call('POST', '/devices', { customerId: customer.id, type: 'Phone', manufacturer: 'Synthetic', model: 'Native', serialNumber: '490154203237518' }, owner.data);
 const order = await call('POST', '/repairs', { customerId: customer.id, deviceId: device.id, reportedIssue: 'Synthetic native repair', preliminaryPriceMinor: 10000, requestId: randomUUID() }, owner.data);
 const assigned = await call('POST', '/repairs', { customerId: customer.id, deviceId: device.id, reportedIssue: 'Synthetic assigned native repair', assignedMemberId: membership.id, requestId: randomUUID() }, owner.data);
+let approvalOrder;
+if (process.argv.includes('--approval')) {
+ approvalOrder = await call('POST', '/repairs', { customerId: customer.id, deviceId: device.id, reportedIssue: 'Synthetic approval repair', assignedMemberId: membership.id, requestId: randomUUID() }, owner.data);
+ await call('POST', '/repairs/' + approvalOrder.id + '/transitions', { status: 'DIAGNOSIS' }, owner.data);
+ await call('POST', '/estimates', { repairOrderId: approvalOrder.id, items: [{ type: 'LABOR', description: 'Synthetic approval labor', quantity: 1, unitPriceMinor: 12345 }], risk: 'Synthetic risk', expiresAt: new Date(Date.now() + 172800000).toISOString() }, owner.data);
+ await call('POST', '/repairs/' + approvalOrder.id + '/transitions', { status: 'AWAITING_APPROVAL' }, owner.data);
+}
 
 let dropNextPayment = false;
 const paymentRequests = [], tunnels = new Set();
@@ -62,10 +69,11 @@ const control = http.createServer(async (req, res) => {
  if (req.method === 'POST' && req.url === '/drop-next-payment') dropNextPayment = true;
  else if (req.method !== 'GET' || req.url !== '/state') { res.writeHead(404).end(); return; }
  const payments = await api.prisma.payment.findMany({ where: { repairOrderId: order.id }, select: { id: true, amountMinor: true } });
- res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ payments, paymentRequests }));
+ const approvals = approvalOrder ? await api.prisma.customerApproval.findMany({ where: { repairOrderId: approvalOrder.id }, select: { id: true, decision: true, revokedAt: true, expiresAt: true } }) : [];
+ res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ payments, paymentRequests, approvals }));
 });
 await new Promise(resolve => control.listen(3106, '127.0.0.1', resolve));
-fs.writeFileSync(path.join(evidence, 'fixture.json'), JSON.stringify({ pid: process.pid, schema: new URL(testUrl).searchParams.get('schema'), owner: { email: owner.email, password }, technician: { email: foreign.email, password, organization: owner.data.organization.name, ownOrganization: foreign.data.organization.name }, order: { id: order.id, number: order.number }, assigned: { id: assigned.id, number: assigned.number } }), { mode: 0o600 });
+fs.writeFileSync(path.join(evidence, 'fixture.json'), JSON.stringify({ pid: process.pid, schema: new URL(testUrl).searchParams.get('schema'), owner: { email: owner.email, password }, technician: { email: foreign.email, password, organization: owner.data.organization.name, ownOrganization: foreign.data.organization.name }, order: { id: order.id, number: order.number }, assigned: { id: assigned.id, number: assigned.number }, ...(approvalOrder ? { approvalOrder: { id: approvalOrder.id, number: approvalOrder.number } } : {}) }), { mode: 0o600 });
 let closing;
 const close = () => closing ??= (async () => { tunnels.forEach(socket => socket.destroy()); proxy.closeAllConnections(); control.closeAllConnections(); await Promise.all([new Promise(resolve => proxy.close(resolve)), new Promise(resolve => control.close(resolve))]); await api.shutdown(); })();
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { close().catch(() => { process.exitCode = 1; }); });

@@ -83,14 +83,14 @@
 - Зависимости A.1: CX-04.
 - Модули: `services/api/src/modules/approvals/service.js`, `apps/mobile/src/repairs/*`, `approvals/service.js`, `apps/mobile/src/repairs/approvals.jsx`, `docs/openapi.json`.
 - Статус: **IN_PROGRESS**.
-- Результат проверки: Воспроизведены3/3 failures относительного URL. Реализованы trusted absolute fragment URLs в issue/retry и reuse ShareLink; недоступный identity toggle удалён, backend fail-closed сохранён. Backend15/15 PASS; component/full/native проверки выполняются. Evidence .local/quality/cx05-approval-links/.
+- Результат проверки: Воспроизведены3/3 failures относительного URL. Реализованы trusted absolute fragment URLs в issue/retry и reuse ShareLink; недоступный identity toggle удалён, backend fail-closed сохранён. Backend15/15, components/sharing14/14 и final full823/823 app +88 Python/Prisma/lint/audit/builds/probe PASS (.local/quality/20261028-124600-1d768785/). Review regression подтвердил raw capability в mutation cache; исправлено хранение только в mounted card, cache test PASS. Final native11/11 Go58/API36/read-only PASS (copy/chooser/no-consent/6 locale-theme); screenshots reviewed, .local/tmp/cx05-native-verified/. Startup/UI reader/Kazakh label failures сохранены; приложение не менялось ради их обхода. Physical/iOS/production не проверялись. Ordinary publication pending; evidence .local/quality/cx05-approval-links/.
 - Commit SHA после выполнения: —.
 - Проверки: обновить существующие тесты согласования, которые проверяют формат `url`.
 
 **Критерии приёмки (полностью из источника):**
-- [ ] URL абсолютный и открывает `apps/customer-web` `ApprovalPortal` (проверка формата: `/approval/<uuid>#<64 hex>`).
-  - [ ] Кнопки WhatsApp, «Поделиться» и «Скопировать» работают (unit-тест построения ссылки).
-  - [ ] Переключатель проверки личности отсутствует.
+- [x] URL абсолютный и открывает `apps/customer-web` `ApprovalPortal` (проверка формата: `/approval/<uuid>#<64 hex>`).
+  - [x] Кнопки WhatsApp, «Поделиться» и «Скопировать» работают (unit-тест построения ссылки).
+  - [x] Переключатель проверки личности отсутствует.
 
 Полные требования, контекст и вне рамок: [исходное приложение A](UstaDesk_Product_Strategy_UX_UI_Master_Report.md#appendix-a), CX-05.
 

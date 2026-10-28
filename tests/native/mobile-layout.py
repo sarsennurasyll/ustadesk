@@ -22,7 +22,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', required=True)
 parser.add_argument('--serial', default='emulator-5580')
 parser.add_argument('--phase', choices=['baseline', 'after'], default='after')
-parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing', 'search', 'search-back'], default='core')
+parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing', 'search', 'search-back', 'approval-links'], default='core')
 parser.add_argument('--adb', default=str(pathlib.Path(os.environ.get('ANDROID_HOME', pathlib.Path.home() / 'Library/Android/sdk')) / 'platform-tools/adb'))
 args = parser.parse_args()
 OUT = pathlib.Path(args.evidence).resolve()
@@ -757,6 +757,56 @@ def search_back():
     wait_for(test_id='orders-global-search')
 
 
+def approval_links():
+    if not FIXTURE.get('approvalOrder'):
+        raise AssertionError('Start the isolated fixture with --approval')
+    anonymous()
+    login_mode()
+    login()
+    tab('Заказы')
+    wait_for(test_id='repair-' + FIXTURE['approvalOrder']['id'])
+    tap(test_id='repair-' + FIXTURE['approvalOrder']['id'])
+    wait_for(test_id='repair-sections')
+    section('estimates')
+    scroll_to(test_id='issue-approval')
+    check('native approval no longer offers an unavailable identity switch', lambda: not any(n.get('class') == 'android.widget.Switch' for n in ui()))
+    tap(test_id='issue-approval')
+    scroll_to(test_id='share-copy')
+    tap(test_id='share-copy')
+    wait_for('Ссылка скопирована')
+    check('native approval copy succeeds with one persisted challenge and no decision', lambda: len(control()['approvals']) == 1 and control()['approvals'][0]['decision'] is None)
+    screenshot('approval-copy')
+    scroll_to(test_id='share-whatsapp')
+    check('approval WhatsApp fallback uses a device without WhatsApp', lambda: not adb('shell', 'pm', 'list', 'packages', 'com.whatsapp').strip())
+    tap(test_id='share-whatsapp')
+    until = time.monotonic() + 15
+    chooser = False
+    while time.monotonic() < until:
+        if chooser_is_foreground(adb('shell', 'dumpsys', 'activity', 'activities').decode()):
+            chooser = True
+            break
+        time.sleep(.3)
+    check('native approval missing WhatsApp opens actual local share chooser', lambda: chooser)
+    screenshot('approval-chooser')
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for('Ещё', contains=True)
+    cases = [('ru', 'Русский', 'Заказы', 'Ещё', 'Светлая', 'Тёмная'), ('kk', 'Қазақша', 'Тапсырыстар', 'Тағы', 'Жарық', 'Қараңғы'), ('en', 'English', 'Orders', 'More', 'Light', 'Dark')]
+    more = 'Ещё'
+    for locale, language, orders, next_more, light, dark in cases:
+        for theme, label in [('light', light), ('dark', dark)]:
+            tab(more)
+            tap(test_id='more-settings')
+            tap(language)
+            tap(label)
+            adb('shell', 'input', 'keyevent', 4)
+            tab(orders)
+            scroll_to(test_id='share-copy')
+            check('native approval renders ' + locale + '/' + theme, lambda: find(test_id='share-copy') is not None and find(test_id='share-system') is not None)
+            screenshot('approval-' + locale + '-' + theme)
+            more = next_more
+    check('native approval share leaves one challenge without recording consent', lambda: len(control()['approvals']) == 1 and control()['approvals'][0]['decision'] is None)
+
+
 try:
     if args.suite == 'layouts':
         layouts()
@@ -774,6 +824,8 @@ try:
         global_search()
     elif args.suite == 'search-back':
         search_back()
+    elif args.suite == 'approval-links':
+        approval_links()
     else:
         main()
 except Exception as error:

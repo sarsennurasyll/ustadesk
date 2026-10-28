@@ -45,8 +45,9 @@ X-Content-Type-Options:nosniff. Исключить capability пути из acce
 не подключать сторонние скрипты. Vite dev/preview уже выставляют headers;
 production hosting не развёрнут. Approval UI относится к 07-04.
 
-07-04: выдаваемый approval URL `/approval/{id}#token` открывает отдельную страницу
-сметы. Добавьте доверенный origin портала к относительному URL из POST /approvals.
+07-04/CX-05: выдаваемый абсолютный approval URL `PORTAL_ORIGIN/approval/{id}#token`
+открывает отдельную страницу сметы. API использует проверенный origin конфигурации;
+mobile переиспользует ShareLink для copy/system chooser/WhatsApp, без внешней отправки.
 Mobile показывает этот URL; отправка клиенту выполняется вручную. Не помещайте
 approval token в tracking QR. Просмотр ничего не подтверждает; выбор действия и
 checkbox обязательны. Сетевой повтор того же payload использует прежний requestId.

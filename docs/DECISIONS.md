@@ -1166,3 +1166,13 @@ state-based search screen. Reuse ui/sections.jsx useBackAction for the owning
 search mode; it scopes the listener to the focused tab and keeps the latest
 callback without recreating navigation. Native4/component10 prove IME/close/repair
 return and inactive-tab isolation. No auth/Router/API/SQL changes for this fix.
+
+## ADR-068 — trusted absolute approval URL и общий ShareLink (CX-05)
+
+Причина: относительный URL нельзя отправить клиенту, а mobile показывал недоступный
+identity-verification toggle. Принято: передавать существующий validated PORTAL_ORIGIN
+из createApp в approval service, одинаково собирать issue/retry URL с fragment token,
+переиспользовать ShareLink с approval-specific safe message. Альтернатива — собирать
+origin из запроса/на клиенте — отвергнута из-за spoofing и расхождения конфигурации.
+Последствия: URL теперь absolute; HTTP paths/token/TTL/idempotency/RBAC не меняются,
+identity-verification=true остаётся fail-closed. Нет external send/legal signature claim.

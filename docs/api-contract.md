@@ -300,8 +300,9 @@ correction or full journal materialization in Node.js (ADR-043).
 Mobile admin dashboard: repairs/reports.jsx, ru/kk/en, exact tiyn display,
 retry and loading/error/empty/offline states.
 
-07-04: ApprovalIssued additionally returns relative `url=/approval/{id}#token`;
-prefix a trusted portal origin. Public approvals: PostgreSQL 120 requests/IP/minute
+07-04/CX-05: ApprovalIssued returns absolute `url=PORTAL_ORIGIN/approval/{id}#token`;
+origin is validated deployment config, never Host/forwarded headers. Exact issue retries
+reconstruct the same capability/TTL; the portal consumes only fragment → X-Approval-Token. Public approvals: PostgreSQL 120 requests/IP/minute
 including invalid requests, no-store/no-referrer. Identical network retries retain
 requestId. GET /documents/{id}: live admin tenant metadata lookup of opaque staff
 QR locator; foreign/absent 404, technician 403, unauthenticated 401.
@@ -348,7 +349,7 @@ contains one-time token/absolute configured PORTAL_ORIGIN URL; retries/list/deta
 omit it. Existing tracking issue URL is now absolute. New POST /repairs/{id}/tracking-links/rotate
 strict empty body, live admin/tenant + Repair lock, atomic replacement/TRACKING_ROTATED.
 Owner settings add trackingExpiresInDays1..30 (migration026). Full details:
-customer-links.md, ADR-066, openapi.json. Approval relative URLs remain CX-05 scope.
+customer-links.md, ADR-066, openapi.json. Approval absolute URLs/share are described in approval-links.md (CX-05).
 
 
 CX-07 (локально IN_PROGRESS): GET /search?q=&limit=1..10 — scoped bounded

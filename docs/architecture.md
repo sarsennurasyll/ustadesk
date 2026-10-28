@@ -53,7 +53,9 @@ CX-04/ADR-066: shared public/links helper создаёт tracking capability в�
 intake Organization transaction и явной Repair-locked rotation; configured
 PORTAL_ORIGIN формирует абсолютную ссылку. TTL — OrganizationSettings1..30дней.
 Raw URL только в одноразовом ответе и локальном state mobile card, без persistence
-или query/mutation cache. Согласование остаётся отдельной capability.
+или query/mutation cache. Согласование остаётся отдельной capability; CX-05 использует тот же trusted PORTAL_ORIGIN
+для absolute approval fragment URL. Mobile переиспользует ShareLink; просмотр
+не является согласием, identity verification остаётся unconfigured (ADR-068).
 
 Карта владельцев: [MODULE_MAP.md](MODULE_MAP.md). Принятые решения:
 [DECISIONS.md](DECISIONS.md). Стабильные API: [api-contract.md](api-contract.md).

@@ -9501,7 +9501,8 @@
           },
           "url": {
             "type": "string",
-            "description": "Relative /approval/{id}#capability link; prefix trusted portal origin. Fragment is sent only as X-Approval-Token."
+            "format": "uri",
+            "description": "Absolute trusted PORTAL_ORIGIN/approval/{id}#capability link. Host/forwarded headers never determine the origin. Fragment is sent only as X-Approval-Token. Viewing is not consent."
           }
         },
         "required": [

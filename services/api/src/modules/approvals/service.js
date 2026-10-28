@@ -1,10 +1,12 @@
 import { enqueueRepairEvent } from '../notifications/outbox.js';
 import { randomUUID, createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
+import { portalOrigin } from '../../portal-config.js';
 const fail = code => { throw new AuthError(409, code, 'Approval unavailable'); };
 const hash = value => createHash('sha256').update(value).digest('hex');
-export function createApprovalService(prisma, secret) {
+export function createApprovalService(prisma, secret, origin = portalOrigin()) {
  const tokenFor = id => createHmac('sha256', secret).update('customer-approval-v1:' + id).digest('hex');
+ const issued = row => ({ ...project(row), token: tokenFor(row.id), url: origin + '/approval/' + row.id + '#' + tokenFor(row.id) });
  async function principal(tx, header, write = false, expected) {
   const identity = await createAuthService(tx, secret).authenticate(header);
   const organizationId = identity.organization.id, { id: actorId, role } = identity.membership;
@@ -50,7 +52,7 @@ export function createApprovalService(prisma, secret) {
     const previous = await tx.customerApproval.findUnique({ where: { organizationId_requestId: { organizationId, requestId: input.requestId } } });
     if (previous) {
      if (previous.repairOrderId !== order.id || previous.estimateId !== input.estimateId || previous.version !== input.version || previous.actorId !== actorId) fail('IDEMPOTENCY_CONFLICT');
-     return { ...project(previous), token: tokenFor(previous.id), url: '/approval/' + previous.id + '#' + tokenFor(previous.id) };
+     return issued(previous);
     }
     const estimate = await tx.estimate.findFirst({ where: { id: input.estimateId, organizationId, repairOrderId: order.id } });
     if (!estimate) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
@@ -63,7 +65,7 @@ export function createApprovalService(prisma, secret) {
     const id = randomUUID(), token = tokenFor(id);
     const row = await tx.customerApproval.create({ data: { id, organizationId, repairOrderId: order.id, actorId, estimateId: estimate.id, version: estimate.version, requestId: input.requestId, tokenHash: hash(token), expiresAt: new Date(Math.min(estimate.expiresAt.getTime(), Date.now() + 86400000)) } });
     await audit(tx, row, 'APPROVAL_ISSUED');
-    return { ...project(row), token, url: '/approval/' + row.id + '#' + token };
+    return issued(row);
    }, { isolationLevel: 'ReadCommitted' });
   },
   async history(header, repairOrderId, { page, pageSize }) {

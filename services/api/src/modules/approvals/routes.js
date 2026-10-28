@@ -3,8 +3,8 @@ import { approvalCreateSchema, approvalDecisionSchema, approvalTokenSchema, orga
 import { AuthError } from '../auth/service.js';
 import { consumeAuthLimit } from '../auth/rate-limit.js';
 import { createApprovalService } from './service.js';
-export function approvalRoutes(prisma, secret) {
- const router = Router(), service = createApprovalService(prisma, secret);
+export function approvalRoutes(prisma, secret, portalOrigin) {
+ const router = Router(), service = createApprovalService(prisma, secret, portalOrigin);
  const parse = (schema, value) => { const result = schema.safeParse(value); if (!result.success) throw new AuthError(400, 'VALIDATION_ERROR', 'Invalid approval input'); return result.data; };
  router.post('/approvals', async (req, res) => res.status(201).set('Cache-Control', 'no-store').json({ data: await service.issue(req.headers.authorization, parse(approvalCreateSchema, req.body)) }));
  router.get('/repairs/:id/approvals', async (req, res) => res.json({ data: await service.history(req.headers.authorization, parse(organizationIdSchema, req.params.id), parse(sessionListSchema, req.query)) }));

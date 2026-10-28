@@ -6,6 +6,14 @@ the real Express API and a newly migrated PostgreSQL `test_run_*` schema. They a
 separate from Vitest and not automatically run by CI or the Goal Mode session.
 No DB reset/teardown, production URL, external mail or publication is used.
 
+For `--suite approval-links` start `mobile-fixture.js <evidence> --approval`.
+This opt-in creates one additional synthetic assigned repair in AWAITING_APPROVAL
+with a current estimate; other suites keep their original two-order fixture.
+The scenario issues the capability through the real screen/API, checks native
+Clipboard and WhatsApp fallback to the local system chooser, ru/kk/en × light/dark,
+and that sharing records no customer decision. Never run another UIAutomator
+reader concurrently: a second instrumentation session can terminate the first.
+
 From the repository root with Node 24 and Python 3.9+, use an evidence directory
 inside `.local/tmp`. Existing local runtime services must be healthy.
 Launch your separate AVD with `-read-only -no-snapshot -port 5580`; do not point
