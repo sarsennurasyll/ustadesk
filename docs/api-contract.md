@@ -47,7 +47,8 @@ tests/integration/openapi-contract.test.js. Health остаётся вне `/api
   повтор 204. OWNER/ADMINISTRATOR, live tenant. POST всегда новая ссылка.
   GET /public/tracking/{token} → data {orderNumber,status,device:{type,manufacturer,model}}.
   Guess/expired/revoked/wrong scope → 404; 120/IP/min → 429, no-store/no-referrer.
-  Относительный url /tracking/{token}; React/Vite UI реализован. ADR-026, OpenAPI.
+  Абсолютный url PORTAL_ORIGIN/tracking/{token} с CX-04 (доверенный origin из ENV);
+  React/Vite UI реализован. ADR-026/066, OpenAPI, customer-links.md.
   GET /public/tracking/{token}/portal: прежняя проекция + estimate/null (строки tiyn,
   version/expiresAt/approved/items), photos [{id}], documents [{id,type,locale}].
   GET /public/tracking/{token}/portal/{photos|documents}/{fileId}: private bytes,
