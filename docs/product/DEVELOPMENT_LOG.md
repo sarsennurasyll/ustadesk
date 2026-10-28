@@ -371,3 +371,17 @@ ru/kk/en × light/dark. Все screenshots reviewed. Предыдущая поп
 из-за неверной новой test label Ашық вместо существующей Жарық; исправлен только
 тест, failure retained (.local/tmp/cx05-native-final/label-failure/). Физический
 телефон/iOS/production не проверялись; публикация ещё pending.
+
+CX-05 feature `2aa7fac40c242b535445c6be0a9bcd7bf7305c0e` опубликован обычным push,
+exact remote SHA и GitHub author/committer sarsennurasyll подтверждены. Дополнительный
+OS probe подтвердил отрисованный resolver (foreground/XML/PNG); меню закрыто без
+отправки. Own fixture/Metro/read-only AVD остановлены exit0; dev PostgreSQL/test DB,
+MinIO и Mailpit check PASS, существующие volumes/data сохранены. Actions40672239631
+выполняется; CX-05 пока IN_PROGRESS. Source/index/history/Gitleaks PASS.
+
+CX-05 VERIFIED: Actions40672239631 SUCCESS на точном feature SHA2aa7fac4.
+Реальные log summaries141 unit +389 integration +293 acceptance =823 app;
+88 Python/Prisma/lint/critical audit/Expo/Vite PASS. Private remote evidence
+.local/quality/cx05-publication/{confirmation,ci-result}.json и полный CI log.
+Статусы/acceptance обновлены, история сохранена. Goal остаётся active; следующая
+Foundation работа CX-11 — сначала behavioral policy/transition regressions.

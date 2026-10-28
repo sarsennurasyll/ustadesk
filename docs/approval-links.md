@@ -1,4 +1,4 @@
-# Ссылки согласования — CX-05 IN_PROGRESS
+# Ссылки согласования — CX-05 VERIFIED
 
 POST /approvals возвращает абсолютный PORTAL_ORIGIN/approval/{uuid}#{64hex}.
 Origin уже проверяется createApp/portal-config и передаётся в owning service;
@@ -25,5 +25,9 @@ Prisma/lint/audit/builds/probe PASS. Native Go58/API36/read-only11/11 PASS:
 copy, actual chooser foreground, no consent, ru/kk/en × light/dark. Screenshots
 reviewed (.local/tmp/cx05-native-verified/). Первые startup/UI-reader/label failures
 сохранены; исправлены тестовая подпись Жарық и readiness после chooser.
-Physical phone/iOS/production не проверялись; ordinary publication pending. Ни миграции,
+Дополнительный OS probe подтвердил реально отрисованный intent resolver
+(XML/package +foreground +PNG), локальное меню закрыто без отправки. Physical
+phone/iOS/production не проверялись. Feature commit `2aa7fac40c242b535445c6be0a9bcd7bf7305c0e`
+опубликован/exact remote +GitHub identity подтверждены; Actions40672239631 SUCCESS:
+141 unit +389 integration +293 acceptance =823 app,88 Python/Prisma/lint/audit/Expo/Vite. Ни миграции,
 ни schema, ни auth/RBAC/decision semantics не менялись.

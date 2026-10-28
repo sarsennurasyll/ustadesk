@@ -7,7 +7,7 @@
 | Организационная фаза Goal | Задачи/объём | Состояние |
 |---|---|---|
 | 0 — миграция процесса | импорт, registry, backup, retirement runner, перенос checks/Docker/CI, инструкции | VERIFIED |
-| 1 — Foundation | CX-01 VERIFIED; CX-02 BLOCKED external (local prep tested); CX-04 VERIFIED; CX-07 VERIFIED; CX-05 IN_PROGRESS; остальные проверяются до изменения | IN_PROGRESS |
+| 1 — Foundation | CX-01 VERIFIED; CX-02 BLOCKED external (local prep tested); CX-04 VERIFIED; CX-07 VERIFIED; CX-05 VERIFIED; остальные проверяются до изменения | IN_PROGRESS |
 | 2 — Design System | CX-20, CX-21, CX-24, CX-26 | PENDING |
 | 3 — Core UX | CX-08–10, CX-12–19, CX-22–23, CX-27, CX-32 | PENDING |
 | 4 — Web/Desktop | CX-30 spike → CX-31 при положительном решении и готовых зависимостях | PENDING |

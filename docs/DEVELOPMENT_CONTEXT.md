@@ -25,10 +25,14 @@ SQL tenant/RBAC/phone masking, bounded union candidates и migration027 (5 GIN).
 Full814/814 app +88 Python/builds/probe PASS; actual10000-order indexed plans,
 native20 search +4 Back regressions, components10/10 PASS. CI fix e6ad532d:
 official signed PGDG client17; Actions40649697058 SUCCESS815 app/88 Python/builds.
-CX-05 IN_PROGRESS: absolute approval links/reused ShareLink, backend15/mobile14 PASS;
+CX-05 VERIFIED (`2aa7fac4`): absolute approval links/reused ShareLink, backend15/mobile14 PASS;
 final full823/823 +88 Python/builds/probe PASS после удаления raw capability
-из mutation data; native11/11 +screenshots PASS, ordinary publication pending
-(.local/quality/cx05-approval-links/, .local/tmp/cx05-native-verified/). Подробнее docs/global-search.md. CX-04 remote
+из mutation data; native11/11 +screenshots/actual resolver render PASS. Feature
+2aa7fac4 опубликован/exact remote/GitHub identity подтверждены; CI40672239631 SUCCESS823 app/88 Python/builds
+(.local/quality/cx05-approval-links/, .local/tmp/cx05-native-verified/).
+Ранний Go58 startup показал expo-core EventEmitter/globalThis.expo bootstrap error;
+после cold restart UI работал, первопричина не установлена. Native UIAutomator —
+только один reader; competing diagnostic instrumentation может завершить scenario137. Подробнее docs/global-search.md. CX-04 remote
 confirmation/docs tip3ca8760a, code62689133; search work не попал в эти commits.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
 (новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch

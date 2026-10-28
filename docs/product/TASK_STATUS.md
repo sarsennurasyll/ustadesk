@@ -82,9 +82,9 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: CX-04.
 - Модули: `services/api/src/modules/approvals/service.js`, `apps/mobile/src/repairs/*`, `approvals/service.js`, `apps/mobile/src/repairs/approvals.jsx`, `docs/openapi.json`.
-- Статус: **IN_PROGRESS**.
-- Результат проверки: Воспроизведены3/3 failures относительного URL. Реализованы trusted absolute fragment URLs в issue/retry и reuse ShareLink; недоступный identity toggle удалён, backend fail-closed сохранён. Backend15/15, components/sharing14/14 и final full823/823 app +88 Python/Prisma/lint/audit/builds/probe PASS (.local/quality/20261028-124600-1d768785/). Review regression подтвердил raw capability в mutation cache; исправлено хранение только в mounted card, cache test PASS. Final native11/11 Go58/API36/read-only PASS (copy/chooser/no-consent/6 locale-theme); screenshots reviewed, .local/tmp/cx05-native-verified/. Startup/UI reader/Kazakh label failures сохранены; приложение не менялось ради их обхода. Physical/iOS/production не проверялись. Ordinary publication pending; evidence .local/quality/cx05-approval-links/.
-- Commit SHA после выполнения: —.
+- Статус: **VERIFIED**.
+- Результат проверки: Воспроизведены3/3 failures относительного URL. Реализованы trusted absolute fragment URLs в issue/retry и reuse ShareLink; недоступный identity toggle удалён, backend fail-closed сохранён. Backend15/15, components/sharing14/14 и final full823/823 app +88 Python/Prisma/lint/audit/builds/probe PASS (.local/quality/20261028-124600-1d768785/). Review regression подтвердил raw capability в mutation cache; исправлено хранение только в mounted card, cache test PASS. Final native11/11 Go58/API36/read-only PASS (copy/chooser/no-consent/6 locale-theme); screenshots reviewed, .local/tmp/cx05-native-verified/. Startup/UI reader/Kazakh label failures сохранены; приложение не менялось ради их обхода. Physical/iOS/production не проверялись. Обычный feature commit 2aa7fac40c242b535445c6be0a9bcd7bf7305c0e опубликован: exact remote SHA/GitHub author+committer login sarsennurasyll подтверждены. Actions40672239631 SUCCESS:141 unit +389 integration +293 acceptance =823 app;88 Python/Prisma/lint/audit/Expo/Vite PASS. Evidence .local/quality/cx05-approval-links/.
+- Commit SHA после выполнения: `2aa7fac40c242b535445c6be0a9bcd7bf7305c0e` (feature; exact remote/GitHub identity и CI подтверждены).
 - Проверки: обновить существующие тесты согласования, которые проверяют формат `url`.
 
 **Критерии приёмки (полностью из источника):**
