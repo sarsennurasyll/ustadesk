@@ -8,7 +8,7 @@ import { Button, Label, State, useUI } from '../ui/kit.jsx';
 import { approvalState, estimateFlow } from './estimate-flow.js';
 
 export function EstimateWorkflow({ org, order }) {
- const { t, colors } = useUI();
+ const { t, colors, money, date } = useUI();
  const { control, handleSubmit, reset, watch, formState: { errors } } = useForm({ resolver: zodResolver(repairTransitionSchema.pick({ reason: true })), defaultValues: { reason: undefined } });
  const reason = watch('reason') ?? '';
  const snapshot = useQuery({
@@ -38,10 +38,10 @@ export function EstimateWorkflow({ org, order }) {
  {snapshot.isError && <State kind={snapshot.data ? 'cachedError' : 'error'} onRetry={() => snapshot.refetch()} />}
  {flow && <><Label>{t(flow.hint)}</Label>
  {snapshot.data.diagnostic && <Label>{t(snapshot.data.diagnostic.outcome)}</Label>}
- {snapshot.data.estimate && <Label>{t('version')} {snapshot.data.estimate.version} · {t('totalMinor')}: {snapshot.data.estimate.totalMinor}</Label>}
- {snapshot.data.approval && <Label>{t('version')} {snapshot.data.approval.version} · {t(approvalState(snapshot.data.approval, snapshot.data.estimate))} · {snapshot.data.approval.decidedAt}</Label>}
+ {snapshot.data.estimate && <Label>{t('version')} {snapshot.data.estimate.version} · {t('totalMinor')}: {money(snapshot.data.estimate.totalMinor)}</Label>}
+ {snapshot.data.approval && <Label>{t('version')} {snapshot.data.approval.version} · {t(approvalState(snapshot.data.approval, snapshot.data.estimate))} · {date(snapshot.data.approval.decidedAt)}</Label>}
  {order.status === 'AWAITING_APPROVAL' && flow.targets.includes('DIAGNOSIS') && <><Label>{t('reason')}</Label><Controller control={control} name="reason" render={({ field }) => <TextInput accessibilityLabel={t('reason')} value={field.value ?? ''} onChangeText={value => field.onChange(value || undefined)} onBlur={field.onBlur} editable={!change.isPending} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, padding: 12 }} />} /></>}
- {flow.targets.map(status => <Button key={status} disabled={blocked || (status === 'DIAGNOSIS' && order.status === 'AWAITING_APPROVAL' && !reason.trim())} onPress={handleSubmit(data => change.mutate({ status, ...data }))}>{t(status)}</Button>)}
+ {flow.targets.map(status => <Button key={status} testID={'workflow-transition-' + status} disabled={blocked || (status === 'DIAGNOSIS' && order.status === 'AWAITING_APPROVAL' && !reason.trim())} onPress={handleSubmit(data => change.mutate({ status, ...data }))}>{t(status)}</Button>)}
  </>}
  <Button disabled={snapshot.isFetching || change.isPending} onPress={() => queryClient.invalidateQueries({ queryKey: ['repairs', org] })}>{t('refreshDecision')}</Button>
  {errors.reason && <Label>{t('invalidInput')}</Label>}

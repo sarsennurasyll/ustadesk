@@ -79,6 +79,7 @@ model User {
  resets PasswordReset[]
 }
 model OrganizationMember {
+ manualApprovals ManualApproval[]
  notificationEvents NotificationEvent[]
  documents Document[]
  payments Payment[]
@@ -141,6 +142,7 @@ model AuthRateLimit {
 }
 
 model OrganizationSettings {
+ policies Json @default("{}")
  trackingExpiresInDays Int @default(30)
  notificationEmail Boolean @default(false)
  notificationPush Boolean @default(false)
@@ -201,6 +203,7 @@ model RepairCounter {
  @@id([organizationId, year])
 }
 model RepairOrder {
+ manualApprovals ManualApproval[]
  notificationEvents NotificationEvent[]
  documents Document[]
  trackingTokens PublicTrackingToken[]
@@ -358,6 +361,7 @@ model AuditLog {
 }
 
 model Estimate {
+ manualApprovals ManualApproval[]
  approvals CustomerApproval[]
  @@unique([id, repairOrderId, organizationId, version])
  id String @id @default(uuid()) @db.Uuid
@@ -393,7 +397,29 @@ model EstimateItem {
  @@unique([estimateId, position])
 }
 
+model ManualApproval {
+ customerDecisionId String? @db.Uuid
+ customerDecision CustomerApproval? @relation(fields: [customerDecisionId, repairOrderId, organizationId, version], references: [id, repairOrderId, organizationId, version], onDelete: Restrict, onUpdate: NoAction)
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ repairOrderId String @db.Uuid
+ estimateId String @db.Uuid
+ actorId String @db.Uuid
+ requestId String @db.Uuid
+ version Int
+ method String @default("VERBAL") @db.VarChar(10)
+ comment String @db.VarChar(2000)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ estimate Estimate @relation(fields: [estimateId, repairOrderId, organizationId, version], references: [id, repairOrderId, organizationId, version], onDelete: Restrict, onUpdate: NoAction)
+ repairOrder RepairOrder @relation(fields: [repairOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ actor OrganizationMember @relation(fields: [actorId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+ @@unique([organizationId, requestId])
+ @@index([organizationId, repairOrderId, createdAt, id])
+}
+
 model CustomerApproval {
+ manualFollowUps ManualApproval[]
+ @@unique([id, repairOrderId, organizationId, version])
  id String @id @default(uuid()) @db.Uuid
  organizationId String @db.Uuid
  repairOrderId String @db.Uuid

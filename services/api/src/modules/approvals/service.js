@@ -38,10 +38,42 @@ export function createApprovalService(prisma, secret, origin = portalOrigin()) {
   return row;
  }
  const project = row => ({ id: row.id, estimateId: row.estimateId, version: row.version, expiresAt: row.expiresAt, createdAt: row.createdAt, revokedAt: row.revokedAt, decision: row.decision, comment: row.comment, decidedAt: row.decidedAt });
+ const manualProject = row => ({ id: row.id, repairOrderId: row.repairOrderId, estimateId: row.estimateId, version: row.version, actorId: row.actorId, method: row.method, comment: row.comment, createdAt: row.createdAt, customerDecisionId: row.customerDecisionId });
  async function audit(tx, row, action, details = {}) {
   await tx.auditLog.create({ data: { organizationId: row.organizationId, repairOrderId: row.repairOrderId, actorId: row.actorId, action, details: { approvalId: row.id, estimateId: row.estimateId, version: row.version, ...details } } });
  }
  return {
+  async recordManual(header, input) {
+   return prisma.$transaction(async tx => {
+    const initial = await access(tx, header, input.repairOrderId, true);
+    await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${initial.organizationId}::uuid FOR UPDATE`;
+    await lock(tx, initial.organizationId, input.repairOrderId);
+    const { organizationId, actorId, order } = await access(tx, header, input.repairOrderId, true, initial);
+    const previous = await tx.manualApproval.findUnique({ where: { organizationId_requestId: { organizationId, requestId: input.requestId } } });
+    if (previous) {
+     if (previous.repairOrderId !== order.id || previous.estimateId !== input.estimateId || previous.version !== input.version || previous.actorId !== actorId || previous.comment !== input.comment || previous.customerDecisionId !== (input.customerDecisionId ?? null)) fail('IDEMPOTENCY_CONFLICT');
+     return manualProject(previous);
+    }
+    const estimate = await tx.estimate.findFirst({ where: { organizationId, repairOrderId: order.id, id: input.estimateId } });
+    if (!estimate) throw new AuthError(404, 'NOT_FOUND', 'Resource not found');
+    const latest = await tx.estimate.findFirst({ where: { organizationId, repairOrderId: order.id }, orderBy: { version: 'desc' } });
+    if (estimate.id !== latest.id || input.version !== estimate.version) fail('STALE_VERSION');
+    if (order.status !== 'AWAITING_APPROVAL') fail('INVALID_STATUS');
+    if (estimate.expiresAt <= new Date()) fail('APPROVAL_EXPIRED');
+    const customer = await tx.customerApproval.findFirst({ where: { organizationId, repairOrderId: order.id, estimateId: estimate.id, version: estimate.version, decision: { not: null } }, orderBy: [{ decidedAt: 'desc' }, { decision: 'desc' }, { id: 'desc' }] });
+    if ((input.customerDecisionId && input.customerDecisionId !== customer?.id) || (customer && customer.decision !== 'APPROVE' && input.customerDecisionId !== customer.id)) fail('CUSTOMER_DECISION_CONFLICT');
+    const row = await tx.manualApproval.create({ data: { ...input, customerDecisionId: input.customerDecisionId ?? null, organizationId, actorId } });
+    await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId, action: 'APPROVAL_MANUAL', details: { manualApprovalId: row.id, estimateId: row.estimateId, version: row.version, method: row.method, customerDecisionId: row.customerDecisionId } } });
+    return manualProject(row);
+   }, { isolationLevel: 'ReadCommitted' });
+  },
+  async manualHistory(header, repairOrderId, { page, pageSize }) {
+   return prisma.$transaction(async tx => {
+    const { organizationId } = await access(tx, header, repairOrderId);
+    const where = { organizationId, repairOrderId };
+    return { items: (await tx.manualApproval.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (page - 1) * pageSize, take: pageSize })).map(manualProject), pagination: { page, pageSize, total: await tx.manualApproval.count({ where }) } };
+   }, { isolationLevel: 'RepeatableRead' });
+  },
   async issue(header, input) {
    return prisma.$transaction(async tx => {
     const initial = await access(tx, header, input.repairOrderId, true);

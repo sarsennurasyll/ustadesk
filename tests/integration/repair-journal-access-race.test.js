@@ -66,11 +66,38 @@ async function blocked(name) {
  }
  throw new Error('Expected this journal connection to wait on its repair lock');
 }
+async function transitionMembershipRace(f, mode, before) {
+ // CX-11: TRANSITION owns Organization before Repair. An OWNER membership
+ // mutation cannot commit while that transition owns Organization. Queue the
+ // real HTTP membership mutation first, then the writer, at their shared lock.
+ const holder = await client({ connections: 1 }), owner = await client({ connections: 1 }), writer = await client({ connections: 1 });
+ const entered = gate(), resume = gate(); let change, pending;
+ const holding = holder.db.$transaction(async tx => {
+  await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${h.actor.organization.id}::uuid FOR UPDATE`;
+  entered.release(); await resume.promise;
+ }, { timeout: 15000 });
+ try {
+  await entered.promise;
+  change = h.call(h.actor, 'patch', `/organizations/${h.actor.organization.id}/members/${f.member.id}`, mode === 'inactive' ? { active: false } : { role: 'TECHNICIAN' }, h.restart(owner.db)).then(row => row);
+  await blocked(owner.name);
+  pending = send(f, writer.db).then(row => row); await blocked(writer.name);
+  resume.release(); await holding; expect((await change).status).toBe(200);
+  const response = await pending;
+  const expected = mode === 'inactive' ? 401 : mode === 'restricted' ? 403 : mode === 'unassigned' ? 404 : 200;
+  expect({ status: response.status, errors: writer.errors }).toEqual({ status: expected, errors: [] });
+  expect(await state(f)).toEqual({ ...before, ...(expected === 200 ? { status: 'DIAGNOSIS', history: 1, audit: 1 } : {}) });
+  if (expected !== 200) expect(response.body.error.code).toBe(expected === 401 ? 'UNAUTHORIZED' : expected === 403 ? 'FORBIDDEN' : 'NOT_FOUND');
+ } finally {
+  resume.release(); await Promise.allSettled([holding, change, pending].filter(Boolean)); await close(holder, owner, writer);
+ }
+}
 async function race(kind, mode) {
  const roleChange = ['downgrade', 'restricted', 'unassigned'].includes(mode);
  const f = await fixture(kind, { admin: roleChange || kind === 'ASSIGN', unassigned: mode === 'unassigned' });
  if (mode === 'restricted' && kind === 'TRANSITION') f.input = { status: 'CANCELLED', expectedStatus: 'ACCEPTED' };
- const before = await state(f), owner = await client(), writer = await client({ snapshot: ['remove', 'status'].includes(mode) });
+ const before = await state(f);
+ if (kind === 'TRANSITION' && (mode === 'inactive' || roleChange)) return transitionMembershipRace(f, mode, before);
+ const owner = await client(), writer = await client({ snapshot: ['remove', 'status'].includes(mode) });
  const entered = gate(), resume = gate(); let holder, pending;
  const changedOrder = ['remove', 'status'].includes(mode);
  const ownerDb = owner.db.$extends({ query: { async $allOperations({ model, operation, args, query }) {

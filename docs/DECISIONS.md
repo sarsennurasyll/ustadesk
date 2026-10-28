@@ -1176,3 +1176,47 @@ identity-verification toggle. Принято: передавать сущест�
 origin из запроса/на клиенте — отвергнута из-за spoofing и расхождения конфигурации.
 Последствия: URL теперь absolute; HTTP paths/token/TTL/idempotency/RBAC не меняются,
 identity-verification=true остаётся fail-closed. Нет external send/legal signature claim.
+
+## ADR-069 — политики переходов и отдельная устная аттестация (CX-11)
+
+Причина: transition проверял workflow/role/reservations, но не согласие и долг.
+Defaults PD-010: always при наличии сметы, ownerOnly+reason для долга, QC=true.
+OrganizationSettings.policies JSONB default{} расширяется additive028; GET разрешает
+пропущенные поля, PATCH сливает только переданные keys внутри ownerMutation.
+Переход берёт Organization→Repair и повторно аутентифицирует live actor/tenant;
+сметы, деньги и owner settings используют тот же Organization lock. READ COMMITTED
+нужен после ожидания; get делает RepeatableRead preview approvalRequirement/blockedBy.
+Расчёт баланса экспортирован из payments без изменения integer-tiyn арифметики.
+
+Устная отметка — отдельный ManualApproval с actor/version/comment/DB time и tenant
+composite FK, не CustomerApproval.decision: альтернатива смешивала бы аттестацию
+сотрудника с реальным действием клиента по capability. POST manual только OWNER/ADMINISTRATOR;
+GET history также assigned technician; публичный portal ничего о ней не раскрывает.
+Повтор оригинального actor/key/payload возвращает прежнюю запись без нового audit.
+
+PD-011 разрешает НОВУЮ устную отметку после REJECT/CLARIFICATION. Additive029
+связывает customerDecisionId с конкретными order/tenant/version через composite FK.
+API требует актуальный decision ID и comment; клиент не выбирает actor/tenant.
+Старый replay не меняет causal link; более позднее решение клиента требует нового
+подтверждения. Это причинная ссылка, а не сравнение JS/DB часов. CustomerApproval
+история не переписывается. Applied028 после первого deploy в test schema не менялась.
+
+Существующие проверки адаптированы осознанно: financial report fixture передаёт
+явную OWNER reason при выдаче с долгом. В journal races membership PATCH теперь
+ставится перед transition на общей Organization очереди: прежняя попытка завершить
+owner PATCH, пока transition держит Organization и ждёт test barrier Repair, была
+неосуществима. Реальные HTTP/DB authorization/state assertions сохранены; отдельный
+maintenance race проверяет fresh role также после Repair wait.
+
+technicianCanEstimate исполняется после lock/re-auth в estimates. Остальные JSON
+поля — валидируемая конфигурация будущих owning flows (diagnostic/warranty/storage/
+inventory UI), без автоматических fees/ledger effects. Compatibility defaults
+free diagnostic metadata, warranty/storage30, inventory=true сохраняют baseline.
+UI использует scoped preview, отличает staff verbal от customer-link решения,
+исключает blocked choices и проверяет required reason до HTTP. Server повторяет
+все проверки; preview никогда не является разрешением следующего запроса.
+
+Rollout CX-11: apply additive028/029 with migrate deploy before the API reads
+policies/manual records; no reset/shadow/baseline operation. Applied migration
+bytes remain immutable. EstimateWorkflow reuses existing exact money/date
+presentation helpers (ADR-041); wire values and ledger arithmetic are unchanged.

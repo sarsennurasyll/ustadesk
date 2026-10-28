@@ -22,6 +22,10 @@ erDiagram
   RepairOrder ||--o{ Estimate : versions
   Estimate ||--|{ EstimateItem : contains
   Estimate ||--o{ CustomerApproval : decisions
+  Estimate ||--o{ ManualApproval : staff_attestations
+  RepairOrder ||--o{ ManualApproval : verbal_history
+  OrganizationMember ||--o{ ManualApproval : records
+  CustomerApproval o|--o{ ManualApproval : acknowledged_decision
   RepairOrder ||--o{ RepairWork : performs
   Organization ||--o{ InventoryItem : stocks
   Organization ||--o{ Supplier : owns
@@ -113,3 +117,11 @@ hash/expiry/scope; intake создаёт capability атомарно с зака
 CX-07 локально/additive migration027: GIN pg_trgm indexes на Customer.name/phone
 и Device.serialNumber/model/manufacturer. Данные/relations не изменены; прежние
 SQL сохранены. Реальные test_run migrations/10000-order EXPLAIN и full814/814 gate прошли.
+
+CX-11/additive028–029: OrganizationSettings.policies JSONB NOT NULL default{};
+resolved/strict defaults PD-010. ManualApproval stores actor, exact estimate version,
+mandatory comment, VERBAL method, DB-createdAt and organization/requestId uniqueness.
+Composite FKs bind order/tenant/actor/estimate-version. Optional customerDecisionId
+references CustomerApproval(id,repairOrderId,organizationId,version), never another
+order or tenant; enables NEW verbal agreement under PD-011 without changing client
+decisions. ManualApproval has no update/delete route; CustomerApproval retains its existing explicit decide/revoke lifecycle.

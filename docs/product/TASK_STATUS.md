@@ -136,17 +136,17 @@
 - Приоритет: P1. Фаза источника: 1.
 - Зависимости A.1: —.
 - Модули: `services/api/src/modules/organizations/service.js`, `services/api/src/modules/repairs/{service,workflow}.js`, `services/api/src/modules/approvals/service.js`, `services/api/src/modules/payments/service.js`, `services/api/prisma/schema.prisma`, `migrations/*`, `packages/shared/src/{index,presentation,client}.js`, `services/api/src/modules/repairs/{workflow,service}.js`, `approvals/*`, `organizations/service.js`, `payments/service.js`, `packages/shared/src/index.js`, `docs/invariants.md`, `docs/DECISIONS.md`, `docs/openapi.json`.
-- Статус: **PENDING**.
-- Результат проверки: целиком не проверена; existing/partial implementation сверяется перед началом.
+- Статус: **IN_PROGRESS**.
+- Результат проверки: strict policies/defaults PD-010, Organization→Repair approval/debt/QC guards и отдельный ManualApproval с current customerDecisionId по PD-011 реализованы. Real policy matrix30/manual11/races5; final full880/880 (152unit/435integration/293baseline),88 Python/Prisma/lint/audit/builds/HTTPDB PASS. Final Android API36 Go58:16/16, ru/kk/en × both themes, staff follow-up after REJECT, required debt reason, immutable history/audit, exact KZT/Almaty time. ADR-069; .local/quality/20261028-200545-c362ffcc/ и .local/tmp/cx11-native-final/. Ordinary publication/CI pending; iOS/physical/production не проверены.
 - Commit SHA после выполнения: —.
 - Проверки: acceptance ниже, behavioral tests owning modules и cumulative gates из ROADMAP.
 
 **Критерии приёмки (полностью из источника):**
-- [ ] Матрица тестов «политика × переход × роль» (минимум 12 кейсов) на реальной БД.
-  - [ ] Устное согласие фиксирует автора, время, комментарий и версию сметы.
-  - [ ] Смена версии сметы после согласия снова блокирует `IN_REPAIR`.
-  - [ ] Существующие тесты переходов обновлены осознанно: изменение поведения описано в ADR.
-  - [ ] Конкурентный тест: смена политики и переход параллельно не нарушают инварианты (блокировка организации уже используется).
+- [x] Матрица тестов «политика × переход × роль» (минимум 12 кейсов) на реальной БД.
+  - [x] Устное согласие фиксирует автора, время, комментарий и версию сметы.
+  - [x] Смена версии сметы после согласия снова блокирует `IN_REPAIR`.
+  - [x] Существующие тесты переходов обновлены осознанно: изменение поведения описано в ADR.
+  - [x] Конкурентный тест: смена политики и переход параллельно не нарушают инварианты (блокировка организации уже используется).
 
 Полные требования, контекст и вне рамок: [исходное приложение A](UstaDesk_Product_Strategy_UX_UI_Master_Report.md#appendix-a), CX-11.
 

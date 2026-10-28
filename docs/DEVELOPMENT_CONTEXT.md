@@ -34,6 +34,21 @@ final full823/823 +88 Python/builds/probe PASS после удаления raw c
 после cold restart UI работал, первопричина не установлена. Native UIAutomator —
 только один reader; competing diagnostic instrumentation может завершить scenario137. Подробнее docs/global-search.md. CX-04 remote
 confirmation/docs tip3ca8760a, code62689133; search work не попал в эти commits.
+CX-11 IN_PROGRESS: local acceptance passed, publication/CI pending. PD-010 defaults
+and PD-011 NEW verbal after client decision confirmed. Additive028/029 add policies
+and separate ManualApproval/causal customerDecisionId; prior migrations unchanged.
+Organization→Repair transition locks/live reauth, exact shared payment balance,
+scoped preview/blocked choices/reason, owner PATCH merge and technician estimate flag.
+Final full880/880 (152unit/435integration/293baseline)+88Python/builds/probe PASS
+(.local/quality/20261028-200545-c362ffcc/). Native16/16 API36/Go58 includes consent,
+debt reason/audit, ru/kk/en × themes and corrected exact KZT/Almaty presentation
+(.local/tmp/cx11-native-final/). Owned fixture/Metro/AVD stopped exit0; no source push yet.
+Original test engine setup timeouts:3473 retained schemas/host swap observed, exact
+slowdown cause unproven; no data removed. Current QA uses private
+.local/tmp/cx11-validation/exec.py + owned loopback PostgreSQL/same local image,
+retained named volume/0600 config. Fresh engine is running; original4 services retained.
+Failed gates/native attempts preserved in .local/quality/cx11-policies/ and
+.local/tmp/cx11-native/. ADR-069 owns boundaries/rollout. No phone/iOS/prod proof.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
 (новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch
 с SQL NOW(), explicit retry times не изменены. PostgreSQL signal11 — отдельный риск.

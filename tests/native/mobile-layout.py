@@ -22,7 +22,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', required=True)
 parser.add_argument('--serial', default='emulator-5580')
 parser.add_argument('--phase', choices=['baseline', 'after'], default='after')
-parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing', 'search', 'search-back', 'approval-links'], default='core')
+parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing', 'search', 'search-back', 'approval-links', 'policies'], default='core')
 parser.add_argument('--adb', default=str(pathlib.Path(os.environ.get('ANDROID_HOME', pathlib.Path.home() / 'Library/Android/sdk')) / 'platform-tools/adb'))
 args = parser.parse_args()
 OUT = pathlib.Path(args.evidence).resolve()
@@ -113,12 +113,12 @@ def screenshot(name):
     (OUT / (name + '.png')).write_bytes(adb('exec-out', 'screencap', '-p'))
 
 
-def scroll_to(text=None, test_id=None, limit=7, editable=False):
+def scroll_to(text=None, test_id=None, limit=7, editable=False, contains=False):
     for _ in range(limit):
         # A preceding 24dp Label shares the input's name. Match the actual
         # EditText, not that shorter label, when locating an editable field.
         pool = [n for n in ui() if n.get('class') == 'android.widget.EditText'] if editable else None
-        node = find(text, test_id, nodes=pool)
+        node = find(text, test_id, contains=contains, nodes=pool)
         if node is not None and bounds(node)[3] - bounds(node)[1] >= 80:
             return node
         viewport = find(test_id='screen-scroll')
@@ -807,6 +807,88 @@ def approval_links():
     check('native approval share leaves one challenge without recording consent', lambda: len(control()['approvals']) == 1 and control()['approvals'][0]['decision'] is None)
 
 
+def policies():
+    if not FIXTURE.get('approvalOrder'):
+        raise AssertionError('Start the isolated fixture with --policies')
+    anonymous()
+    login_mode()
+    login()
+    tab('Заказы')
+    wait_for(test_id='repair-' + FIXTURE['approvalOrder']['id'])
+    tap(test_id='repair-' + FIXTURE['approvalOrder']['id'])
+    wait_for(test_id='repair-sections')
+    section('workflow')
+    scroll_to(test_id='blocked-transition-IN_REPAIR')
+    blocked = find(test_id='blocked-transition-IN_REPAIR')
+    check('native server-blocked repair action is disabled', lambda: blocked.get('enabled') == 'false')
+    tap(test_id='blocked-transition-IN_REPAIR')
+    check('tapping blocked action sends no transition and preserves awaiting status', lambda: not control()['transitionRequests'] and control()['policyStatus'] == 'AWAITING_APPROVAL')
+    screenshot('policy-blocked-owner')
+    cases = [('ru', 'Русский', 'Заказы', 'Ещё', 'Светлая', 'Тёмная'), ('kk', 'Қазақша', 'Тапсырыстар', 'Тағы', 'Жарық', 'Қараңғы'), ('en', 'English', 'Orders', 'More', 'Light', 'Dark')]
+    more = 'Ещё'
+    for locale, language, orders, next_more, light, dark in cases:
+        for theme, label in [('light', light), ('dark', dark)]:
+            tab(more)
+            tap(test_id='more-settings')
+            tap(language)
+            tap(label)
+            adb('shell', 'input', 'keyevent', 4)
+            tab(orders)
+            scroll_to(test_id='blocked-transition-IN_REPAIR')
+            check('native blocked policy renders ' + locale + '/' + theme, lambda: find(test_id='blocked-transition-IN_REPAIR').get('enabled') == 'false')
+            screenshot('policy-' + locale + '-' + theme)
+            more = next_more
+    tab('More')
+    tap(test_id='more-settings')
+    tap('Русский')
+    tap('Светлая')
+    adb('shell', 'input', 'keyevent', 4)
+    tab('Заказы')
+    state = control('POST', '/record-verbal')
+    check('new staff attestation acknowledges rejection without rewriting the customer decision', lambda: len(state['manualApprovals']) == 1 and state['manualApprovals'][0]['customerDecisionId'] == state['approvals'][0]['id'] and state['approvals'][0]['decision'] == 'REJECT')
+    scroll_to('Обновить решение и статус')
+    tap('Обновить решение и статус')
+    top()  # Refreshed hint is above the retained form scroll position.
+    wait_for('Сотрудник зафиксировал устное согласие', contains=True)
+    check('native workflow shows exact KZT instead of raw tiyn', lambda: find('123,45', contains=True) is not None and find('12345', contains=True) is None)
+    check('native workflow localizes the persisted customer decision time', lambda: any('Отказ' in n.get('text', '') and 'GMT+5' in n.get('text', '') and re.search(r'\d{4}-\d{2}-\d{2}T', n.get('text', '')) is None for n in ui()))
+    scroll_to(test_id='workflow-transition-IN_REPAIR')
+    check('refreshed scoped staff consent enables the actual repair action', lambda: find(test_id='workflow-transition-IN_REPAIR').get('enabled') == 'true')
+    screenshot('policy-verbal-allowed')
+    tap(test_id='workflow-transition-IN_REPAIR')
+    until = time.monotonic() + 20
+    while time.monotonic() < until and control()['policyStatus'] != 'IN_REPAIR':
+        time.sleep(.3)
+    state = control()
+    check('native repair action persists one transition through the real API', lambda: state['policyStatus'] == 'IN_REPAIR' and state['transitionRequests'] == [{'status': 200}] and sum(row['toStatus'] == 'IN_REPAIR' for row in state['policyHistory']) == 1)
+    control('POST', '/prepare-ready')
+    scroll_to('Обновить решение и статус')
+    tap('Обновить решение и статус')
+    wait_for('Готов к выдаче', contains=True)
+    scroll_to('Выдан')
+    tap('Выдан')
+    scroll_to('Сохранить')
+    tap('Сохранить')
+    wait_for('Проверьте поле')
+    check('delivery without reason stays local and does not submit or change the order', lambda: control()['policyStatus'] == 'READY' and len(control()['transitionRequests']) == 1)
+    screenshot('policy-reason-required')
+    scroll_to('Причина перехода или исключения', editable=True)
+    fill('Причина перехода или исключения', 'Synthetic owner debt exception')
+    adb('shell', 'input', 'keyevent', 4)
+    scroll_to('Сохранить')
+    tap('Сохранить')
+    until = time.monotonic() + 20
+    while time.monotonic() < until and control()['policyStatus'] != 'DELIVERED':
+        time.sleep(.3)
+    state = control()
+    check('authorized owner reason reaches immutable history with one delivery effect', lambda: state['policyStatus'] == 'DELIVERED' and state['transitionRequests'] == [{'status': 200}, {'status': 200}] and sum(row['toStatus'] == 'DELIVERED' and row['reason'] == 'Synthetic owner debt exception' for row in state['policyHistory']) == 1)
+    screenshot('policy-delivered-with-reason')
+    tab('Главная')
+    scroll_to('Устное согласие зафиксировано сотрудником', contains=True)
+    check('native dashboard translates the persisted staff-verbal audit event', lambda: find('Устное согласие зафиксировано сотрудником', contains=True) is not None)
+    screenshot('policy-manual-audit')
+
+
 try:
     if args.suite == 'layouts':
         layouts()
@@ -826,6 +908,8 @@ try:
         search_back()
     elif args.suite == 'approval-links':
         approval_links()
+    elif args.suite == 'policies':
+        policies()
     else:
         main()
 except Exception as error:

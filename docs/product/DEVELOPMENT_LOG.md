@@ -385,3 +385,74 @@ CX-05 VERIFIED: Actions40672239631 SUCCESS на точном feature SHA2aa7fac4
 .local/quality/cx05-publication/{confirmation,ci-result}.json и полный CI log.
 Статусы/acceptance обновлены, история сохранена. Goal остаётся active; следующая
 Foundation работа CX-11 — сначала behavioral policy/transition regressions.
+
+
+## 2026-10-28 — CX-11 IN_PROGRESS
+
+PD-010/011 defaults и NEW verbal follow-up после client decision подтверждены
+владельцем. Before29/29 red; initial policy matrix29/29 и core40/races3 PASS.
+Applied028 расширяет JSON/settings и отдельный ManualApproval; NEW causal link
+добавлен отдельной029,028 bytes сохранены. Current confirmed-rules52/52 PASS:
+30 policy/role cases,11 verbal cases,5 real lock races,6 schema/flow cases.
+Public decision history, original attestation/replay и applied migrations не меняются.
+
+Diagnostic all-suite run дал856/866 и10 failures:4 finance cases требуют новой OWNER
+reason;4 journal race cases использовали старую несовместимую barrier choreography;
+2 preview assertions загружали предыдущую версию get во время расширения DTO.
+Это diagnostic run, не frozen acceptance snapshot. После осознанной адаптации
+fixture/barriers legacy46/46 PASS; current private preview37/37 PASS. Политики не
+отключались ради baseline. Финальные full/static/contract/native gates ещё pending.
+
+Финальный full gate .local/quality/20261028-175500-7cd97880/ НЕ прошёл:
+real beforeAll setup timeouts на прежнем test engine, failed reports сохранены,
+Vitest остановлен SIGINT без изменения exit/report. Наблюдались3473 сохранённые
+test schemas, CPU~122% и host swap6.4GiB; точная причина каждой задержки не доказана.
+Создан отдельный owned loopback validation PostgreSQL на том же локальном image,
+новый volume/private0600 ENV в .local/tmp/cx11-validation/, старые данные не удалены.
+Реальное подключение/health PASS. Повтор full gate будет отдельным snapshot/evidence.
+Dashboard regression воспроизвёл raw APPROVAL_MANUAL (3pass/1fail); добавлены ru/kk/en
+переводы, actual component/flow7/7 PASS включая обе темы. Native scenario расширен
+проверкой persisted audit label; до запуска это не считается device proof.
+
+Повтор на изолированном engine: full quality PASS exit0, evidence
+.local/quality/20261028-193847-98e80eae/, frozen manifest
+.local/quality/cx11-policies/pre-fresh-manifest.json неизменен до окончания gates.
+151 unit +435 integration +293 baseline acceptance =879/879,0failed/0pending;
+88 Python, SQL verifier, Prisma validate/generate, lint, critical audit, Android
+export, portal build и независимый HTTP/DB probe PASS. Applied028 checksum совпал.
+После full gate native-only scroll helper получил optional contains для audit row;
+Python AST/diff check и отдельные88 Python PASS. Native proof ещё выполняется.
+Owned read-only API36 AVD показал systemui ANR до app scenario: screenshot/window
+evidence сохранены. Это failed environment setup, не app PASS и не исправление SDK.
+
+Первый policy native attempt:9 checks PASS, затем scenario FAIL при поиске staff
+hint выше сохранённой позиции scroll. Private failure screenshot показывает уже
+разблокированные controls; real API сообщает satisfied=true/source STAFF_VERBAL,
+0 transition requests. Исправлен только test scroll (top before hint lookup),
+failed .local/tmp/cx11-native/ сохранён. Own fixture завершён SIGTERM exit0,
+повтор — новая изолированная schema/.local/tmp/cx11-native-verified/, без удаления.
+
+Повтор policy native14/14 PASS exit0 (.local/tmp/cx11-native-verified/), включая
+реальные status/history и staff audit. Screenshot review выявил baseline defect
+в том же EstimateWorkflow: raw12345 tiyn отображались как12345 ₸, ISO decision time.
+Actual component regression воспроизвёл4pass/1fail; reuse существующих useUI.money/date
+исправил отображение без изменения API/ledger. Components/flow8/8 PASS. Native
+scenario дополнен2 реальными formatting checks; требуется новый final full/native
+snapshot после этого source change. Owned fixture/Metro/AVD завершены, data retained.
+
+После исправления presentation final frozen full PASS exit0:
+.local/quality/20261028-200545-c362ffcc/,152 unit+435 integration+293 baseline=880/880,
+0failed/0pending;88 Python/Prisma/lint/critical audit/Android export/Vite/HTTPDB PASS.
+Manifest .local/quality/cx11-policies/final-presentation-manifest.json совпал до
+конца gates. Последняя native-only ISO assertion уточнена до date-pattern
+(буква T внутри GMT не является ISO). AST/parser checks PASS; финальный scenario
+на новой fixture выполняется в .local/tmp/cx11-native-final/. Production/iOS/phone
+не проверялись. Baseline audit4High/0Critical остаётся открытым, зависимости не менялись.
+
+Финальный Android API36/Expo Go58 policy scenario16/16 PASS exit0:
+.local/tmp/cx11-native-final/after-policies-results.json + screenshots. Реальные
+REJECT→NEW verbal (с causal ID/comment), сохранённый REJECT, one transition,
+missing debt reason без HTTP, one DELIVERED/history и translated staff audit.
+Три языка/две темы и exact123,45 ₸/Almaty time проверены. Screenshots reviewed;
+own fixture/Metro/AVD shutdown exit0, volumes/test schemas/evidence retained.
+CX-11 local acceptance выполнены; ordinary commit/push/CI пока pending.

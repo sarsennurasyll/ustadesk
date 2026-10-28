@@ -357,3 +357,17 @@ repairs/customers/devices, active-first, literal wildcard escaping. TECHNICIAN
 assigned-only repairs с SQL phone mask, CRM arrays empty; tenant из live tx auth.
 Staff GET /documents/{id} дополнен repairOrderId только после прежнего admin/tenant
 ACL. Схемы OpenAPI и подробности global-search.md; full814/814/native20+4 PASS, публикация pending.
+
+CX-11 / ADR-069: Organization settings GET resolves strict policy defaults (PD-010);
+OWNER PATCH merges only supplied policy keys under the existing Organization lock.
+Repair GET exposes scoped `approvalRequirement {required,satisfied,source}`
+(CUSTOMER_LINK / STAFF_VERBAL / null) and optional availableTransitions.blockedBy.
+Transition independently enforces current policy/estimate/balance/role after
+Organization→Repair locks; debt ownerOnly requires OWNER and a nonempty reason.
+POST /approvals/manual is OWNER/ADMINISTRATOR only, requires order/estimate/version,
+requestId and comment; GET /repairs/{id}/manual-approvals also permits assigned TECHNICIAN.
+Separate attestation preserves public decisions. After REJECT/CLARIFICATION a NEW
+record must acknowledge the current customerDecisionId (PD-011); stale causal ID
+returns409 CUSTOMER_DECISION_CONFLICT. Same actor/key/payload replays the original
+receipt without renewing its authority. A new estimate needs a new agreement.
+These private fields are excluded from public portal responses; OpenAPI owns schemas.

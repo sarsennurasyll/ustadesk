@@ -950,7 +950,7 @@
       },
       "patch": {
         "summary": "Replace organization settings",
-        "description": "OWNER only; locale/timeZone, optional nullable requisites (max 2000) and explicit publicContact (max 500). publicContact is exposed to live tracking links; default null. After the Organization lock wait, revalidate the live session, active OWNER membership and pinned user/membership/tenant through the transaction before mutation. Root writes explicitly use ReadCommitted. Logout, organization switch or session expiry before this check returns 401 without business or invitation-email effects. A revoke after final admission does not cancel an admitted transaction.",
+        "description": "OWNER only; locale/timeZone, optional nullable requisites (max 2000) and explicit publicContact (max 500). publicContact is exposed to live tracking links; default null. After the Organization lock wait, revalidate the live session, active OWNER membership and pinned user/membership/tenant through the transaction before mutation. Root writes explicitly use ReadCommitted. Logout, organization switch or session expiry before this check returns 401 without business or invitation-email effects. A revoke after final admission does not cancel an admitted transaction. Optional policies are merged inside the same owner transaction; unresolved fields use confirmed defaults. Owner-only debt delivery requires a reason; exact integer-tiyn threshold. No automatic fees or ledger changes.",
         "security": [
           {
             "bearerAuth": []
@@ -1022,7 +1022,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OrganizationSettings"
+                "$ref": "#/components/schemas/OrganizationSettingsUpdate"
               }
             }
           }
@@ -2791,7 +2791,7 @@
         ],
         "responses": {
           "400": {
-            "description": "Invalid input or missing return reason"
+            "description": "Invalid input or missing return reason or debt exception reason"
           },
           "401": {
             "description": "Authentication required"
@@ -2803,7 +2803,7 @@
             "description": "Scoped resource not found"
           },
           "409": {
-            "description": "Invalid transition or stale expectedStatus"
+            "description": "Invalid transition or stale expectedStatus; APPROVAL_REQUIRED, DEBT_OUTSTANDING or ACTIVE_RESERVATIONS"
           },
           "200": {
             "description": "Success data envelope",
@@ -2834,7 +2834,7 @@
             }
           }
         },
-        "description": " Live session, active membership and pinned tenant/actor are rechecked on the transaction connection after the repair lock wait, before mutation. Root writes explicitly use ReadCommitted so current assignment, role and status govern the result even with a snapshot connection default. A revoke after the final authorization check does not cancel an admitted transaction."
+        "description": " Live session, active membership and pinned tenant/actor are rechecked on the transaction connection after the repair lock wait, before mutation. Root writes explicitly use ReadCommitted so current assignment, role and status govern the result even with a snapshot connection default. A revoke after the final authorization check does not cancel an admitted transaction. CX-11 locks Organization then Repair. Latest-estimate public APPROVE or separate VERBAL staff receipt is required by always/aboveAmount. DELIVERED computes persisted exact balance under that lock: forbid409, ownerOnly OWNER+reason, withReason reason, allow unrestricted by debt. Role restrictions and active-reservation closure guard remain. qualityCheckEnabled=false allows administrative IN_REPAIR to READY."
       }
     },
     "/api/v1/repairs/{id}/works": {
@@ -7336,6 +7336,138 @@
           }
         }
       }
+    },
+    "/api/v1/approvals/manual": {
+      "post": {
+        "summary": "Record staff attestation of verbal consent; OWNER/ADMINISTRATOR",
+        "description": "Separate ManualApproval, never a public customer capability or legal signature. Mandatory comment, latest unexpired estimate and AWAITING_APPROVAL. Organization then Repair locks and live pinned admission; same actor/key/normalized input returns original receipt without another audit, including after workflow advances. No external delivery or automatic status/ledger effect. PD-011 permits a new staff attestation after a negative customer decision, with explicit current customerDecisionId and a comment. Original public decision is unchanged. Retry preserves the original causal link and cannot acknowledge a later decision. A later client rejection/clarification blocks until a NEW attestation acknowledges it, a new explicit customer APPROVE, or a new estimate consent.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualApprovalCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManualApproval"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "409": {
+            "description": "INVALID_STATUS, STALE_VERSION, APPROVAL_EXPIRED or IDEMPOTENCY_CONFLICT, CUSTOMER_DECISION_CONFLICT"
+          }
+        }
+      }
+    },
+    "/api/v1/repairs/{id}/manual-approvals": {
+      "get": {
+        "summary": "Private verbal attestation history; admin or assigned technician",
+        "description": "Tenant-scoped RepeatableRead. No public view or capability is generated.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManualApprovalHistory"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7733,6 +7865,9 @@
             "maximum": 30,
             "default": 30,
             "description": "Owner-configured lifetime for intake/rotated tracking capabilities; additive DB default and CHECK constraint."
+          },
+          "policies": {
+            "$ref": "#/components/schemas/OrganizationPolicies"
           }
         },
         "required": [
@@ -8906,6 +9041,14 @@
                     },
                     "requiresReason": {
                       "type": "boolean"
+                    },
+                    "blockedBy": {
+                      "type": "string",
+                      "enum": [
+                        "APPROVAL_REQUIRED",
+                        "DEBT_OUTSTANDING"
+                      ],
+                      "description": "Present when current policy blocks this transition. UI must show the reason and disable the action. Preview is not an authorization receipt."
                     }
                   },
                   "required": [
@@ -8913,13 +9056,41 @@
                     "requiresReason"
                   ]
                 }
+              },
+              "approvalRequirement": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "satisfied": {
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "CUSTOMER_LINK",
+                      "STAFF_VERBAL",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "required",
+                  "satisfied",
+                  "source"
+                ],
+                "description": "Private RepeatableRead preview of current estimate/policy consent. STAFF_VERBAL is a staff attestation, never a customer-link decision. Re-evaluated under locks for each transition."
               }
             },
             "required": [
               "customer",
               "device",
               "assignedMember",
-              "availableTransitions"
+              "availableTransitions",
+              "approvalRequirement"
             ]
           }
         ]
@@ -10896,6 +11067,513 @@
             "description": "Staff-only tenant-scoped repair locator; never a capability."
           }
         }
+      },
+      "OrganizationPolicies": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requireApproval": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "always"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "never"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "aboveAmount"
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "mode",
+                  "amountMinor"
+                ]
+              }
+            ]
+          },
+          "deliveryWithDebt": {
+            "type": "string",
+            "enum": [
+              "forbid",
+              "ownerOnly",
+              "withReason",
+              "allow"
+            ]
+          },
+          "diagnosticFee": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "free"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "fixed"
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "mode",
+                  "amountMinor"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "freeIfApproved"
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "mode",
+                  "amountMinor"
+                ]
+              }
+            ]
+          },
+          "warrantyDaysDefault": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "storageDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "qualityCheckEnabled": {
+            "type": "boolean"
+          },
+          "technicianCanEstimate": {
+            "type": "boolean"
+          },
+          "inventoryEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requireApproval",
+          "deliveryWithDebt",
+          "diagnosticFee",
+          "warrantyDaysDefault",
+          "storageDays",
+          "qualityCheckEnabled",
+          "technicianCanEstimate",
+          "inventoryEnabled"
+        ],
+        "description": "Resolved defaults PD-010: requireApproval always, debt ownerOnly with mandatory reason, quality check true. Other compatibility defaults: free diagnostic metadata, warranty/storage30, technician estimates/inventory true. Diagnostic fees/warranty/storage/inventory layout are configuration for their owning CX flows, not automatic ledger effects."
+      },
+      "OrganizationPoliciesPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requireApproval": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "always"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "never"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "aboveAmount"
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "mode",
+                  "amountMinor"
+                ]
+              }
+            ]
+          },
+          "deliveryWithDebt": {
+            "type": "string",
+            "enum": [
+              "forbid",
+              "ownerOnly",
+              "withReason",
+              "allow"
+            ]
+          },
+          "diagnosticFee": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "free"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "fixed"
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "mode",
+                  "amountMinor"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "freeIfApproved"
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "mode",
+                  "amountMinor"
+                ]
+              }
+            ]
+          },
+          "warrantyDaysDefault": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "storageDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "qualityCheckEnabled": {
+            "type": "boolean"
+          },
+          "technicianCanEstimate": {
+            "type": "boolean"
+          },
+          "inventoryEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "description": "Only supplied keys are merged under the Organization lock. A supplied mode object must be complete. Missing PATCH keys never reset other policies."
+      },
+      "OrganizationSettingsUpdate": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "timeZone": {
+            "type": "string",
+            "enum": [
+              "Asia/Almaty",
+              "Asia/Aqtau",
+              "Asia/Aqtobe",
+              "Asia/Atyrau",
+              "Asia/Oral",
+              "Asia/Qostanay",
+              "Asia/Qyzylorda"
+            ]
+          },
+          "requisites": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "publicContact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Explicit public workshop contact text. Null by default; never derived from staff/customer PII."
+          },
+          "notificationEmail": {
+            "type": "boolean",
+            "default": false,
+            "description": "Owner-managed local notification channel; applies to future inbox deliveries and disables pending sends."
+          },
+          "notificationPush": {
+            "type": "boolean",
+            "default": false,
+            "description": "Owner-managed local notification channel; applies to future inbox deliveries and disables pending sends."
+          },
+          "trackingExpiresInDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 30,
+            "description": "Owner-configured lifetime for intake/rotated tracking capabilities; additive DB default and CHECK constraint."
+          },
+          "policies": {
+            "$ref": "#/components/schemas/OrganizationPoliciesPatch"
+          }
+        },
+        "required": [
+          "locale",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "ManualApproval": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "VERBAL"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerDecisionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "repairOrderId",
+          "estimateId",
+          "version",
+          "actorId",
+          "method",
+          "comment",
+          "createdAt",
+          "customerDecisionId"
+        ]
+      },
+      "ManualApprovalCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "customerDecisionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Required to explicitly acknowledge current REJECT/CLARIFICATION when recording a NEW verbal agreement. Must identify the current decision for this order/version; stale/missing acknowledgement409."
+          }
+        },
+        "required": [
+          "repairOrderId",
+          "estimateId",
+          "version",
+          "requestId",
+          "comment"
+        ]
+      },
+      "ManualApprovalHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManualApproval"
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
       }
     },
     "securitySchemes": {

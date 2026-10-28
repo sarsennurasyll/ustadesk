@@ -18,3 +18,11 @@
 
 UI скрывает недоступные действия, но не заменяет policy. Тесты будущих модулей
 проверяют IDOR на двух tenant, rollback, concurrency и повторные запросы на PostgreSQL.
+
+CX-11 (ADR-069, IN_PROGRESS): Organization policies gate actual transitions under
+Organization→Repair / ReadCommitted, with live post-lock scope. Current estimate
+requires public APPROVE or a distinct ManualApproval, by always/aboveAmount; latest
+negative client decision requires explicit new verbal acknowledgment of that decision
+(PD-011), never an old replay. Delivery debt is exact persisted ledger balance;
+ownerOnly requires OWNER+reason, withReason a reason, forbid denies. Policy changes
+and transitions serialize on Organization. Preview is RepeatableRead and not authority.

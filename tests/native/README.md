@@ -159,3 +159,20 @@ dismiss an UstaDesk/Expo Go ANR as success. SDK introductory Continue/Close cont
 are environment setup, not application assertions. Preserve failed results/screens
 before another run. Camera preview and event/HTTP tests do not certify a physical
 camera QR scan; actual imaging on a phone remains a separate manual check.
+
+## Organization policies (CX-11)
+
+Start a fresh synthetic fixture with `mobile-fixture.js <evidence> --policies`,
+then run `mobile-layout.py --serial emulator-5580 --evidence <evidence> --suite policies`.
+It checks disabled approval actions and no HTTP effect, ru/kk/en × both themes,
+a NEW staff verbal attestation acknowledging the actual rejected decision,
+one persisted repair transition, owner debt delivery with a required reason,
+the translated persisted audit event, exact KZT instead of raw tiyn, and localized
+Almaty decision time. The control server uses real APIs.
+
+The fixture honors a supplied TEST_DATABASE_URL only when the existing isolated
+loopback ustadesk_test validator accepts it. A separately owned local test PostgreSQL
+may be used when retained schemas/resource pressure make the shared test engine
+unreliable; keep its credentials/config in ignored .local, retain existing data,
+and do not increase test timeouts or skip gates to hide the failure. Run heavy
+full gates and the emulator serially on memory-constrained Macs.

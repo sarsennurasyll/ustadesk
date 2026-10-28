@@ -8,6 +8,13 @@ export function financialBalance(price, discounts, payments, refunds) {
 }
 const project = ({ fingerprint, ...row }) => { void fingerprint; return { ...row, amountMinor: row.amountMinor.toFixed(0) }; };
 const models = { PAYMENT: 'payment', REFUND: 'refund', DISCOUNT: 'repairDiscount' };
+export async function repairFinancialBalance(tx, organizationId, repairOrderId, repair) {
+ const where = { organizationId, repairOrderId };
+ const estimate = await tx.estimate.findFirst({ where, orderBy: { version: 'desc' } });
+ const sums = [];
+ for (const model of ['repairDiscount', 'payment', 'refund']) sums.push((await tx[model].aggregate({ where, _sum: { amountMinor: true } }))._sum.amountMinor);
+ return financialBalance(estimate?.totalMinor ?? repair.preliminaryPriceMinor, ...sums);
+}
 export function createPaymentService(prisma, secret) {
  const auth = createAuthService(prisma, secret);
  async function access(header, authenticator = auth) {
@@ -20,13 +27,7 @@ export function createPaymentService(prisma, secret) {
   if (!row) throw missing();
   return row;
  }
- async function balance(tx, organizationId, repairOrderId, repair) {
-  const where = { organizationId, repairOrderId };
-  const estimate = await tx.estimate.findFirst({ where, orderBy: { version: 'desc' } });
-  const sums = [];
-  for (const model of ['repairDiscount', 'payment', 'refund']) sums.push((await tx[model].aggregate({ where, _sum: { amountMinor: true } }))._sum.amountMinor);
-  return financialBalance(estimate?.totalMinor ?? repair.preliminaryPriceMinor, ...sums);
- }
+ const balance = repairFinancialBalance;
  return {
   async summary(header, id) {
    const { organizationId } = await access(header);

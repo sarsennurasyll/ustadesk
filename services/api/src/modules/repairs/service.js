@@ -5,6 +5,7 @@ import { withActorNames } from '../members/service.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
 import { validateTransition, forwardTransitions } from './workflow.js';
+import { repairPolicyState, transitionPolicyBlock, transitionPolicyRequiresReason, assertTransitionPolicy } from './policies.js';
 const missing = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 export function repairView(record) {
  const item = { ...record };
@@ -29,9 +30,10 @@ export function createRepairService(prisma, secret, origin = portalOrigin()) {
   if (!order) throw missing();
   return { organizationId, actorId, role, order };
  }
- async function locked(header, id, operation) {
+ async function locked(header, id, operation, { policyLock = false } = {}) {
   return prisma.$transaction(async tx => {
    const access = await journalScope(header, id, tx);
+   if (policyLock) await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${access.organizationId}::uuid FOR UPDATE`;
    await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE id = ${id}::uuid AND "organizationId" = ${access.organizationId}::uuid FOR UPDATE`;
    const current = await journalScope(header, id, tx, access);
    return operation(tx, current);
@@ -87,13 +89,15 @@ export function createRepairService(prisma, secret, origin = portalOrigin()) {
   },
   async transition(header, id, input) {
    return locked(header, id, async (tx, { organizationId, actorId, role, order }) => {
-    const rollback = validateTransition(order.status, input, role);
+    const policyState = await repairPolicyState(tx, order);
+    const rollback = validateTransition(order.status, input, role, policyState.policies);
+    assertTransitionPolicy(policyState, input, role);
     if (closed.includes(input.status) && await tx.stockReservation.count({ where: { organizationId, repairOrderId: id, status: 'RESERVED' } })) throw new AuthError(409, 'ACTIVE_RESERVATIONS', 'Release or consume parts before closing');
     const history = await tx.repairStatusHistory.create({ data: { organizationId, repairOrderId: id, actorId, fromStatus: order.status, toStatus: input.status, comment: input.comment, reason: input.reason } });
     await tx.auditLog.create({ data: { organizationId, repairOrderId: id, actorId, action: 'STATUS_CHANGED', details: { historyId: history.id, from: order.status, to: input.status, rollback, reason: input.reason ?? null } } });
     await enqueueRepairEvent(tx, { organizationId, repairOrderId: id, kind: 'STATUS', dedupKey: 'status:' + history.id });
     return repairView(await tx.repairOrder.update({ where: { id }, data: { status: input.status } }));
-   });
+   }, { policyLock: true });
   },
   async addWork(header, id, input) {
    return locked(header, id, async (tx, { organizationId, actorId }) => {
@@ -138,15 +142,22 @@ export function createRepairService(prisma, secret, origin = portalOrigin()) {
    return { items: items.map(repairView), pagination: { page, pageSize, total } };
   },
   async get(header, id) {
-   const { order, role } = await journalScope(header, id);
-   const customer = await prisma.customer.findFirst({ where: { id: order.customerId, organizationId: order.organizationId }, select: { id: true, name: true, phone: true } });
-   const device = await prisma.device.findFirst({ where: { id: order.deviceId, organizationId: order.organizationId }, select: { id: true, type: true, manufacturer: true, model: true, serialNumber: true } });
-   const assignedMember = order.assignedMemberId ? await prisma.organizationMember.findFirst({ where: { id: order.assignedMemberId, organizationId: order.organizationId }, select: { id: true, user: { select: { name: true } } } }) : null;
+   return prisma.$transaction(async tx => {
+   const { order, role } = await journalScope(header, id, tx);
+   const customer = await tx.customer.findFirst({ where: { id: order.customerId, organizationId: order.organizationId }, select: { id: true, name: true, phone: true } });
+   const device = await tx.device.findFirst({ where: { id: order.deviceId, organizationId: order.organizationId }, select: { id: true, type: true, manufacturer: true, model: true, serialNumber: true } });
+   const assignedMember = order.assignedMemberId ? await tx.organizationMember.findFirst({ where: { id: order.assignedMemberId, organizationId: order.organizationId }, select: { id: true, user: { select: { name: true } } } }) : null;
+   const policyState = await repairPolicyState(tx, order);
    const availableTransitions = Object.keys(forwardTransitions).flatMap(status => {
-    try { return [{ status, requiresReason: validateTransition(order.status, { status, reason: 'permission check' }, role) }]; }
+    try {
+     const requiresReason = validateTransition(order.status, { status, reason: 'permission check' }, role, policyState.policies) || transitionPolicyRequiresReason(policyState, status);
+     const blockedBy = transitionPolicyBlock(policyState, status, role);
+     return [{ status, requiresReason, ...(blockedBy ? { blockedBy } : {}) }];
+    }
     catch { return []; }
    });
-   return { ...repairView(order), customer, device, assignedMember, availableTransitions };
+   return { ...repairView(order), customer, device, assignedMember, availableTransitions, approvalRequirement: { required: policyState.approvalRequired, satisfied: policyState.approved, source: policyState.approvalSource } };
+   }, { isolationLevel: 'RepeatableRead' });
   },
   async intake(header, input) {
    const organizationId = await scope(header);

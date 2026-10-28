@@ -245,3 +245,11 @@ repairs with SQL-masked phone, CRM remains admin-only. Shared owns query detecti
 validation and unchanged phone normalization; mobile SearchField/GlobalSearch reuse
 Query, Orders detail, CRM history and protected staff QR locator. ADR-067;
 docs/global-search.md. Index migration027 is additive, no data/relations changed.
+
+CX-11 / ADR-069: organizations/policies owns strict policy resolution; repairs/policies
+composes current estimate/decision with the existing exact payments balance.
+Transition serializes Organization→Repair and reauthenticates after both waits.
+ManualApproval is separate from CustomerApproval, tied to tenant/estimate version
+and optionally the acknowledged customer decision by composite FKs (additive028–029).
+New verbal follow-up under PD-011 never rewrites a client's decision. Mobile uses
+scoped preview for disabled controls/reason validation; server remains authoritative.

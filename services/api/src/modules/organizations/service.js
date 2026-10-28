@@ -1,12 +1,13 @@
 import { randomBytes, createHash } from 'node:crypto';
 import argon2 from 'argon2';
 import { createMemberService } from '../members/service.js';
+import { resolveOrganizationPolicies } from './policies.js';
 import { AuthError, createAuthService } from '../auth/service.js';
 const notFound = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 const conflict = () => new AuthError(409, 'INVITATION_CONFLICT', 'Invitation unavailable or membership exists');
 const digest = token => createHash('sha256').update(token).digest('hex');
-const settingsSelect = { trackingExpiresInDays: true, locale: true, timeZone: true, requisites: true, publicContact: true, notificationEmail: true, notificationPush: true };
-const settingsView = ({ requisites, publicContact, ...settings }) => ({ ...settings, ...(requisites == null ? {} : { requisites }), ...(publicContact == null ? {} : { publicContact }) });
+const settingsSelect = { policies: true, trackingExpiresInDays: true, locale: true, timeZone: true, requisites: true, publicContact: true, notificationEmail: true, notificationPush: true };
+const settingsView = ({ policies, requisites, publicContact, ...settings }) => ({ ...settings, policies: resolveOrganizationPolicies(policies), ...(requisites == null ? {} : { requisites }), ...(publicContact == null ? {} : { publicContact }) });
 const memberSelect = { id: true, role: true, active: true, user: { select: { id: true, name: true, email: true } } };
 const invitationSelect = { id: true, email: true, role: true, expiresAt: true, consumedAt: true, revokedAt: true, createdAt: true };
 export function createOrganizationService(prisma, secret, mailer) {
@@ -47,7 +48,14 @@ export function createOrganizationService(prisma, secret, mailer) {
    return settingsView(await prisma.organizationSettings.findUniqueOrThrow({ where: { organizationId }, select: settingsSelect }));
   },
   updateSettings(authorization, organizationId, input) {
-   return ownerMutation(authorization, organizationId, async tx => settingsView(await tx.organizationSettings.update({ where: { organizationId }, data: input, select: settingsSelect })));
+   return ownerMutation(authorization, organizationId, async tx => {
+    const data = { ...input };
+    if (input.policies) {
+     const current = await tx.organizationSettings.findUniqueOrThrow({ where: { organizationId }, select: { policies: true } });
+     data.policies = resolveOrganizationPolicies({ ...resolveOrganizationPolicies(current.policies), ...input.policies });
+    }
+    return settingsView(await tx.organizationSettings.update({ where: { organizationId }, data, select: settingsSelect }));
+   });
   },
   async invite(authorization, organizationId, input) {
    // Authenticate before disclosing adapter configuration.

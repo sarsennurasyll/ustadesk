@@ -14,7 +14,7 @@ export function reportScenario(h) {
  }
  async function deliver(order) {
   for (const status of ['DIAGNOSIS', 'AWAITING_APPROVAL', 'IN_REPAIR', 'QUALITY_CHECK', 'READY', 'DELIVERED']) {
-   const response = await h.call(h.actor, 'post', '/repairs/' + order.id + '/transitions', { status });
+   const response = await h.call(h.actor, 'post', '/repairs/' + order.id + '/transitions', { status, ...(status === 'DELIVERED' ? { reason: 'Synthetic owner-authorized delivery with remaining debt' } : {}) });
    if (response.status !== 200) throw new Error('Delivery transition failed: ' + response.body.error?.code);
   }
  }

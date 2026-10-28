@@ -35,6 +35,25 @@ export const memberRoleSchema = z.enum(['OWNER', 'ADMINISTRATOR', 'TECHNICIAN'])
 export const localeSchema = z.enum(['ru', 'kk', 'en']);
 // KZT minor units, without coercion or rounding.
 export const moneyMinorSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const organizationPolicyFields = {
+ requireApproval: z.discriminatedUnion('mode', [z.object({ mode: z.literal('always') }).strict(), z.object({ mode: z.literal('never') }).strict(), z.object({ mode: z.literal('aboveAmount'), amountMinor: moneyMinorSchema }).strict()]),
+ deliveryWithDebt: z.enum(['forbid', 'ownerOnly', 'withReason', 'allow']),
+ diagnosticFee: z.discriminatedUnion('mode', [z.object({ mode: z.literal('free') }).strict(), z.object({ mode: z.literal('fixed'), amountMinor: moneyMinorSchema.positive() }).strict(), z.object({ mode: z.literal('freeIfApproved'), amountMinor: moneyMinorSchema.positive() }).strict()]),
+ warrantyDaysDefault: z.number().int().min(0).max(3650),
+ storageDays: z.number().int().min(1).max(3650),
+ qualityCheckEnabled: z.boolean(), technicianCanEstimate: z.boolean(), inventoryEnabled: z.boolean(),
+};
+export const organizationPoliciesPatchSchema = z.object(organizationPolicyFields).partial().strict();
+export const organizationPoliciesSchema = z.object({
+ requireApproval: organizationPolicyFields.requireApproval.default(() => ({ mode: 'always' })),
+ deliveryWithDebt: organizationPolicyFields.deliveryWithDebt.default('ownerOnly'),
+ diagnosticFee: organizationPolicyFields.diagnosticFee.default(() => ({ mode: 'free' })),
+ warrantyDaysDefault: organizationPolicyFields.warrantyDaysDefault.default(30),
+ storageDays: organizationPolicyFields.storageDays.default(30),
+ qualityCheckEnabled: organizationPolicyFields.qualityCheckEnabled.default(true),
+ technicianCanEstimate: organizationPolicyFields.technicianCanEstimate.default(true),
+ inventoryEnabled: organizationPolicyFields.inventoryEnabled.default(true),
+}).strict();
 export const paginationSchema = z.object({
   page: z.number().int().min(1).default(1),
   pageSize: z.number().int().min(1).max(100).default(20),
@@ -59,6 +78,7 @@ export const sessionListSchema = z.object({
 }).strict();
 
 export const organizationSettingsSchema = z.object({
+ policies: organizationPoliciesPatchSchema.optional(),
  trackingExpiresInDays: z.number().int().min(1).max(30).optional(),
  notificationEmail: z.boolean().optional(),
  notificationPush: z.boolean().optional(),
@@ -131,6 +151,7 @@ export const repairAssignmentSchema = z.object({ assignedMemberId: z.uuid().null
 export const repairDashboardSchema = z.object({ days: z.coerce.number().int().refine(n => n === 7 || n === 30).default(7) }).strict();
 
 export const approvalCreateSchema = z.object({ repairOrderId: z.uuid(), estimateId: z.uuid(), version: z.number().int().positive(), requestId: z.uuid(), requiresIdentityVerification: z.boolean().default(false) }).strict();
+export const manualApprovalCreateSchema = z.object({ repairOrderId: z.uuid(), estimateId: z.uuid(), version: z.number().int().positive(), requestId: z.uuid(), customerDecisionId: z.uuid().optional(), comment: z.string().trim().min(1).max(2000) }).strict();
 export const approvalDecisionSchema = z.object({ version: z.number().int().positive(), requestId: z.uuid(), decision: z.enum(['APPROVE', 'REJECT', 'CLARIFICATION']), comment: z.string().trim().max(2000).default(''), confirmed: z.literal(true) }).strict();
 export const approvalTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 export const trackingRotateSchema = z.object({}).strict();
