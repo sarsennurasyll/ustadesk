@@ -95,7 +95,7 @@ bundle прошёл все9 checks, включая обычные logout/login/o
 новых REMOVE_ROUTES warnings (счётчик3 сохранился). Начальный dev warning остаётся
 открытым: cold/HMR root cause не доказан и не объявлен исправленным. Это не
 сертификация production/navigation, физического телефона, iOS или установленного
-WhatsApp. Полный cumulative gate завершён; публикация CX-04 пока pending.
+WhatsApp. Полный cumulative gate завершён; CX-04 VERIFIED, публикация подтверждена.
 
 Container runtime: `container-smoke.json`36/36 TLS/HTTP/isolation/health checks,
 включая новый intake URL с реальным HTTPS origin/портом, retry без raw capability,
@@ -114,3 +114,15 @@ capability. Rollback/dedup/claim assertions сохранены, worker unchanged
 generate, lint, critical dependency audit, Android export, portal build и
 независимый HTTP/DB probe PASS;0 skipped. Audit:4 High/0 Critical, прежние открытые
 риски описаны в SECURITY.md. Private runtime/ENV/evidence не публикуются.
+
+## Публикация CX-04 — 2026-10-28
+
+Feature commit `62689133a0c73a890a7a134a82088c9c33c027c5` опубликован обычным push в
+`codex/ustadesk-development`. Точный SHA подтверждён через remote и GitHub API;
+оба GitHub login author/committer — `sarsennurasyll`, обе Git identities совпадают
+с заданными владельцем. Только57 reviewed CX-04 files, без CX-07 и private runtime.
+Точный staged snapshot повторно прошёл37/37 focused checks. Первая подготовка
+этого private test root остановилась из-за отсутствующего локального Prisma CLI;
+добавлены только dependency links внутри .local, исходники/проверки не менялись.
+Full790/790,88 Python,36 TLS/container и9 Android evidence сохранены.
+Открытые dev navigation warning/High findings и device limitations остаются.

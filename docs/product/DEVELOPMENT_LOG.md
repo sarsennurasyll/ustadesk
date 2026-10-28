@@ -263,3 +263,22 @@ Android export, portal build и independent HTTP/DB probe.4 High/0 Critical —
 остатки сохранены, не заявляется zero-vulnerability release. Полный набор прежних
 36 task/9 stage suites сохранён. Native9/9 и TLS/container36/36 дополняют gate.
 CX-04 локально прошла acceptance; статус до commit/remote confirmation IN_PROGRESS.
+
+
+## 2026-10-28 — CX-04 VERIFIED и GitHub publication
+
+Feature `62689133a0c73a890a7a134a82088c9c33c027c5` опубликован обычным push только в
+`codex/ustadesk-development`. До commit проверены project identity, отсутствие ENV
+overrides, origin и exact remote parent. Author/committer совпадают с указанными
+владельцем; GitHub API для обоих подтверждает login `sarsennurasyll`. Старые66
+commits не изменялись; нет amend/force/main/merge или дополнительных trailers.
+
+В index добавлены только57 файлов из ранее проверенного CX-04 snapshot; более
+поздние CX-07 changes в общих файлах и новые search files сохранены локально,
+в feature commit не попали. Full790/790 app +88 Python/builds/probe,36 TLS/container,
+9 native checks и source/history/Gitleaks PASS. Повторный exact staged run37/37
+PASS (.local/quality/cx04-publication/staged-vitest-after.json); первая попытка
+не запустила suites из-за отсутствия Prisma CLI в private root, сохранена отдельно.
+Исправлена только подготовка локальных dependency links, не тесты или приложение.
+Status/acceptance CX-04 обновлены по evidence и фактическому remote SHA.
+Это не объявляет весь Goal, cloud CI, iOS/physical device или production готовыми.

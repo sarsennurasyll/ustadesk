@@ -12,12 +12,12 @@ CX-02 BLOCKED external; local preparation опубликована (83d35d01): i
 separate API/portal Dockerfile, CMS backup/drill (ADR-065); local smoke/full gates
 прошли769 app/84 Python +28 TLS/container (включая staged recheck) и10 backup/restore
 cases, exact remote SHA подтверждён. VPS/external copies/schedules/alerts BLOCKED до разрешения.
-CX-04 IN_PROGRESS: gap относительных tracking URL, отсутствующих intake token/rotate/
+CX-04 VERIFIED (`62689133`, exact remote SHA/GitHub identity): gap относительных tracking URL, отсутствующих intake token/rotate/
 mobile share подтверждён и реализован (ADR-066/customer-links.md): backend18/18,
 sharing/components9/9, native config2/2. Additive migration026, raw URL только в
 card state. Native sharing9/9 с Clip/chooser/intake/TECHNICIAN PASS; +4 Python
 foreground parser cases. Full790/790 app +88 Python/builds/probe и36 TLS/container
-checks PASS; publication pending. Initial/HMR REMOVE_ROUTES dev
+checks PASS; staged snapshot37/37 и ordinary push подтверждены. Initial/HMR REMOVE_ROUTES dev
 warning в API36 Go58 не объявлен исправленным; stable auth roundtrip новых не дал.
 Redirect experiment отменён, route protection unchanged; evidence .local/tmp/cx-04-20261027/.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP

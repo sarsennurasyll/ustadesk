@@ -63,17 +63,17 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: CX-01.
 - Модули: `services/api/src/modules/repairs/{service,workflow}.js`, `services/api/src/modules/public/service.js`, `public/routes.js`, `repairs/service.js`, `config.js`, `packages/shared/src/index.js`, `apps/mobile/src/ui/ShareLink.jsx`, `apps/mobile/src/repairs/workplace.jsx`, `docs/openapi.json`.
-- Статус: **IN_PROGRESS**.
-- Результат проверки: backend intake/absolute origin/rotate/TTL migration026 и mobile ShareLink/card memory flow реализованы. backend-isolated18/18, sharing-components9/9, native-config-tests2/2 PASS; реальные PostgreSQL rollback/post-lock RBAC/idempotency и native-boundary/UI state assertions. Native Go58/API36 sharing9/9 PASS с реальными Clipboard/chooser/HTTP/DB, intake memory seed и TECHNICIAN UI; screenshots reviewed. Full `.local/quality/20261027-211509-9f4dff61/`:790/790 app,88 Python, Prisma/lint/audit/builds/probe PASS;36 real TLS/container checks PASS. Failed runs сохранены, limiter/claim/security assertions не ослаблены. Initial/HMR REMOVE_ROUTES warning остаётся open, redirect candidate отменён/Stack.Protected unchanged; стабильный auth roundtrip не добавил новых warnings. Private evidence `.local/tmp/cx-04-20261027/`; подробности/ограничения docs/customer-links.md. VERIFIED ожидает commit/remote confirmation.
-- Commit SHA после выполнения: —.
+- Статус: **VERIFIED**.
+- Результат проверки: backend intake/absolute origin/rotate/TTL migration026 и mobile ShareLink/card memory flow реализованы. backend-isolated18/18, sharing-components9/9, native-config-tests2/2 PASS; реальные PostgreSQL rollback/post-lock RBAC/idempotency и native-boundary/UI state assertions. Native Go58/API36 sharing9/9 PASS с реальными Clipboard/chooser/HTTP/DB, intake memory seed и TECHNICIAN UI; screenshots reviewed. Full `.local/quality/20261027-211509-9f4dff61/`:790/790 app,88 Python, Prisma/lint/audit/builds/probe PASS;36 real TLS/container checks PASS. Failed runs сохранены, limiter/claim/security assertions не ослаблены. Initial/HMR REMOVE_ROUTES warning остаётся open, redirect candidate отменён/Stack.Protected unchanged; стабильный auth roundtrip не добавил новых warnings. Private evidence `.local/tmp/cx-04-20261027/`; подробности/ограничения docs/customer-links.md. Обычный push и exact remote SHA подтверждены; GitHub author/committer login=sarsennurasyll. Повторная проверка точного staged snapshot37/37 PASS.
+- Commit SHA после выполнения: `62689133a0c73a890a7a134a82088c9c33c027c5`.
 - Проверки: интеграционные для `intake` + `rotate` (RBAC, tenant, отзыв); unit для генерации текста и wa.me-URL.
 
 **Критерии приёмки (полностью из источника):**
-- [ ] Создание заказа возвращает `tracking.url`, начинающийся с `PORTAL_ORIGIN`.
-  - [ ] `rotate` отзывает предыдущие токены (GET старого → 404) и выдаёт рабочий новый.
-  - [ ] TECHNICIAN получает 403 на `rotate`; чужая организация — 404.
-  - [ ] Текст WhatsApp не содержит внутренних заметок; телефон нормализован в цифры без `+`.
-  - [ ] При отсутствии WhatsApp на устройстве показывается «Поделиться» (fallback).
+- [x] Создание заказа возвращает `tracking.url`, начинающийся с `PORTAL_ORIGIN`.
+  - [x] `rotate` отзывает предыдущие токены (GET старого → 404) и выдаёт рабочий новый.
+  - [x] TECHNICIAN получает 403 на `rotate`; чужая организация — 404.
+  - [x] Текст WhatsApp не содержит внутренних заметок; телефон нормализован в цифры без `+`.
+  - [x] При отсутствии WhatsApp на устройстве показывается «Поделиться» (fallback).
 
 Полные требования, контекст и вне рамок: [исходное приложение A](UstaDesk_Product_Strategy_UX_UI_Master_Report.md#appendix-a), CX-04.
 
