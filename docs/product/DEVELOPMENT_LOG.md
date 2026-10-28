@@ -336,3 +336,12 @@ non-CI guard1/1, bash-n, focused ESLint и YAML parse PASS. Mac packages/DB/data
 не изменялись; restore drill, client-major check и все downstream gates сохранены.
 CX-07 остаётся IN_PROGRESS до подтверждения исправленного CI; cloud tests первого
 запуска были skipped, локальные814/814 не подменяют результат GitHub Actions.
+
+
+CX-07 VERIFIED: feature a473cb76 и CI fix e6ad532d обычным push подтверждены
+exact remote SHA и GitHub author/committer sarsennurasyll. Actions40649697058
+SUCCESS: client17.11,88 Python,136 unit +386 integration +293 acceptance =815 app,
+Prisma/lint/critical audit/Android export/portal build. Первоначальный run40648239161
+failed на APT bootstrap до тестов, evidence сохранено. Все local814/native20+4
+proof остаются действительными. CX-05 идёт отдельно, full/native ещё pending;
+незавершённый CX-05 source не включён в эту документационную публикацию CX-07.

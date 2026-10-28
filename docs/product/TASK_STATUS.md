@@ -82,8 +82,8 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: CX-04.
 - Модули: `services/api/src/modules/approvals/service.js`, `apps/mobile/src/repairs/*`, `approvals/service.js`, `apps/mobile/src/repairs/approvals.jsx`, `docs/openapi.json`.
-- Статус: **PENDING**.
-- Результат проверки: целиком не проверена; existing/partial implementation сверяется перед началом.
+- Статус: **IN_PROGRESS**.
+- Результат проверки: Воспроизведены3/3 failures относительного URL. Реализованы trusted absolute fragment URLs в issue/retry и reuse ShareLink; недоступный identity toggle удалён, backend fail-closed сохранён. Backend15/15 PASS; component/full/native проверки выполняются. Evidence .local/quality/cx05-approval-links/.
 - Commit SHA после выполнения: —.
 - Проверки: обновить существующие тесты согласования, которые проверяют формат `url`.
 
@@ -117,9 +117,9 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: —.
 - Модули: `services/api/src/config.js`, `app.js`, `server.js`, `services/api/prisma/schema.prisma`, `migrations/*`, `packages/shared/src/{index,presentation,client}.js`, `services/api/src/modules/search/{routes,service}.js`, `packages/shared/src/index.js`, `apps/mobile/src/search/*`, `apps/mobile/src/ui/SearchField.jsx`, `docs/openapi.json`.
-- Статус: **IN_PROGRESS**.
-- Результат проверки: реализованы scoped SQL search, phone/order ambiguity, SQL masking TECHNICIAN, additive migration027 (5 GIN), mobile debounce/abort/results/history и staff QR→repair с прежней ACL. Full `.local/quality/20261028-114931-7ed40855/`:814/814 app,88 Python, Prisma/lint/audit/builds/probe PASS. Реальный10000-order EXPLAIN использует phone/serial indexes без forced planner. Native Go58/API36/read-only:20/20 search/6 locale-theme/tenant cases, затем Back defect воспроизведён и исправлен через прежний useBackAction, focused native4/4 и component10/10 PASS. Все screenshots просмотрены. System-app ANR startup attempts сохранены; app ANR/ошибки не скрывались, REMOVE_ROUTES0 в этом сеансе не считается окончательным исправлением старого warning. Physical phone/iOS/camera QR imaging/production не сертифицированы. Evidence `.local/tmp/cx-07-20261028/`, global-search.md. Ожидается только обычная публикация и exact remote SHA.
-- Commit SHA после выполнения: —.
+- Статус: **VERIFIED**.
+- Результат проверки: реализованы scoped SQL search, phone/order ambiguity, SQL masking TECHNICIAN, additive migration027 (5 GIN), mobile debounce/abort/results/history и staff QR→repair с прежней ACL. Full `.local/quality/20261028-114931-7ed40855/`:814/814 app,88 Python, Prisma/lint/audit/builds/probe PASS. Реальный10000-order EXPLAIN использует phone/serial indexes без forced planner. Native Go58/API36/read-only:20/20 search/6 locale-theme/tenant cases, затем Back defect воспроизведён и исправлен через прежний useBackAction, focused native4/4 и component10/10 PASS. Все screenshots просмотрены. System-app ANR startup attempts сохранены; app ANR/ошибки не скрывались, REMOVE_ROUTES0 в этом сеансе не считается окончательным исправлением старого warning. Physical phone/iOS/camera QR imaging/production не сертифицированы. Evidence `.local/tmp/cx-07-20261028/`, global-search.md. Обычная публикация/exact remote SHA и GitHub author/committer login sarsennurasyll подтверждены. CI bootstrap исправлен отдельным commit e6ad532d4897cda3693f7a91e1934967064bec1f; Actions40649697058 SUCCESS:136 unit +386 integration +293 acceptance=815 app,88 Python, audit/Expo/Vite PASS.
+- Commit SHA после выполнения: `a473cb76d65d54106c0feee69406cdb8000ff5fd` (feature); `e6ad532d4897cda3693f7a91e1934967064bec1f` (CI).
 - Проверки: acceptance ниже, behavioral tests owning modules и cumulative gates из ROADMAP.
 
 **Критерии приёмки (полностью из источника):**

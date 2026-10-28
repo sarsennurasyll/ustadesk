@@ -1,9 +1,12 @@
-# Глобальный поиск — CX-07 IN_PROGRESS
+# Глобальный поиск — CX-07 VERIFIED
 
-Локальная реализация прошла финальный full814/814 и native20+4 checks;
-публикация и exact remote SHA пока pending.
-Код не входит в опубликованный CX-04. Следующий шаг — проверить текущую цельную
-рабочую версию, затем реальный mobile workflow; не объявлять VERIFIED по export.
+Feature commit `a473cb76d65d54106c0feee69406cdb8000ff5fd`, CI fix `e6ad532d4897cda3693f7a91e1934967064bec1f`
+опубликованы; exact remote SHA и GitHub identity sarsennurasyll подтверждены.
+Local full814/814 +88 Python и native20+4 PASS. После исправления PGDG bootstrap
+Actions40649697058 SUCCESS:815 app (136 unit/386 integration/293 acceptance),
+88 Python, audit и Expo/Vite builds. Private evidence .local/quality/cx07-ci-pgdg/.
+Первый Actions40648239161 failed до тестов; ошибочный запуск сохранён.
+Код поиска не входил в отдельную публикацию CX-04.
 
 GET `/api/v1/search?q=&limit=` возвращает `{data:{repairs,customers,devices}}`.
 Shared schema ограничивает q200 символами, limit1..10/default10 и запрещает
