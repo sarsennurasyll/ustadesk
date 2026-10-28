@@ -456,3 +456,19 @@ missing debt reason без HTTP, one DELIVERED/history и translated staff audit
 Три языка/две темы и exact123,45 ₸/Almaty time проверены. Screenshots reviewed;
 own fixture/Metro/AVD shutdown exit0, volumes/test schemas/evidence retained.
 CX-11 local acceptance выполнены; ordinary commit/push/CI пока pending.
+
+CX-11 feature e8cbac28cc6095febacb8e77b8db34a7e08b22af опубликован ordinary push
+в codex/ustadesk-development. Exact remote SHA, GitHub author/committer
+sarsennurasyll и required name/email подтверждены; source/index/history/Gitleaks PASS.
+Private confirmation .local/quality/cx11-publication/. Actions40715732750 выполняется;
+до фактического результата CX-11 остаётся IN_PROGRESS. Main/history unchanged.
+
+CX-11 VERIFIED: Actions40715732750 SUCCESS на exact feature SHAe8cbac28.
+Фактические CI summaries152 unit+435 integration+293 acceptance=880 app;
+static quality/Prisma/lint/critical audit/Expo/Vite PASS. Python88 непосредственно
+подтверждены локальным отчётом; CI check.py сохраняет их stdout отдельно.
+Private ci-result.json/ci-full.log — .local/quality/cx11-publication/. Локальные
+full880/88 и native16/16 подтверждены. Статусы/acceptance/roadmap обновлены.
+Physical Android/iOS/production не проверялись; baseline4High зависимости
+не устранены этим изменением. Goal active; следующий допустимый этап Design System
+начинается с CX-20, без старого runner.
