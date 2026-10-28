@@ -1,3 +1,5 @@
+import { portalOrigin } from '../../portal-config.js';
+import { createTrackingLink } from '../public/links.js';
 import { enqueueRepairEvent } from '../notifications/outbox.js';
 import { withActorNames } from '../members/service.js';
 import { createHash, randomUUID } from 'node:crypto';
@@ -10,7 +12,7 @@ export function repairView(record) {
  delete item.requestId;
  return { ...item, preliminaryPriceMinor: item.preliminaryPriceMinor === null ? null : Number(item.preliminaryPriceMinor) };
 }
-export function createRepairService(prisma, secret) {
+export function createRepairService(prisma, secret, origin = portalOrigin()) {
  const auth = createAuthService(prisma, secret);
  async function scope(header, authenticator = auth, expected) {
   const identity = await authenticator.authenticate(header);
@@ -169,9 +171,10 @@ export function createRepairService(prisma, secret) {
     if (counter.value > 999999) throw new AuthError(409, 'NUMBER_EXHAUSTED', 'Yearly order limit reached');
     const order = await tx.repairOrder.create({ data: { ...input, organizationId, fingerprint, number: `UST-${year}-${String(counter.value).padStart(6, '0')}` } });
     await tx.repairStatusHistory.create({ data: { organizationId, repairOrderId: order.id, actorId: membership.id, toStatus: 'ACCEPTED', comment: '' } });
-    await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId: membership.id, action: 'REPAIR_CREATED', details: {} } });
+    const tracking = await createTrackingLink(tx, { organizationId, repairOrderId: order.id, origin });
+    await tx.auditLog.create({ data: { organizationId, repairOrderId: order.id, actorId: membership.id, action: 'REPAIR_CREATED', details: { trackingId: tracking.trackingId } } });
     if (order.assignedMemberId) await enqueueRepairEvent(tx, { organizationId, repairOrderId: order.id, recipientId: order.assignedMemberId, kind: 'ASSIGNMENT', dedupKey: 'intake:' + order.id });
-    return repairView(order);
+    return { ...repairView(order), tracking: tracking.link };
    }, { isolationLevel: 'ReadCommitted' });
   },
  };

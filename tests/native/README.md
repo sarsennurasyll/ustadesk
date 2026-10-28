@@ -111,3 +111,16 @@ explicit Almaty day boundaries, document labels, approval expiry/decision times
 and one explicit persisted decision. Only date-section screenshots are saved;
 URLs, QR and capabilities are not copied into public evidence. A failed test
 returns nonzero; results/logs remain private in the evidence directory.
+
+
+`--suite sharing` checks CX-04 with real HTTP/DB, Clipboard and the Android system
+chooser (no recipient selected): explicit rotation, scoped emulator-only offline
+failure/retry, first intake URL without rotation, URL discarded on close, technician
+UI. It can reuse the current synthetic owner session; ordinary auth is covered by
+core plus the final logout/login/org switch. Prior synthetic rows are retained,
+audit increments and unique intake markers isolate retries. Fixture portal origin
+is loopback4174. Raw URLs/screenshots/credentials remain in private evidence.
+Android36 chooser detection uses actual foreground activity, never stale history.
+`python3 -B -m unittest discover -s scripts/quality -p test_native_ui_state.py`
+runs its parser regressions. The initial/HMR REMOVE_ROUTES dev warning is recorded
+in CX-04 evidence; it was not silenced or declared fixed. Existing guards remain.

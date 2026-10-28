@@ -1116,3 +1116,28 @@ owner authorization. Local checks are evidence of preparation, not production QA
 Sources: [Docker multi-stage](https://docs.docker.com/build/building/multi-stage/),
 [Caddy TLS](https://caddyserver.com/docs/caddyfile/directives/tls),
 [OpenSSL CMS AEAD](https://docs.openssl.org/3.5/man1/openssl-cms/).
+
+
+## ADR-066 — transactional one-time customer link and explicit replacement (CX-04)
+
+Trusted PORTAL_ORIGIN owns absolute URLs; never infer the origin from request
+headers. Production requires HTTPS, local default stays a configurable portal.
+Intake creates the hash-at-rest capability in its existing Organization lock/tx;
+REPAIR_CREATED records only trackingId. An identical request replays the order
+without another token. Recovering plaintext or persisting it to replay a lost
+response is rejected: staff explicitly rotates when it is no longer in memory.
+
+Rotation reuses existing Repair lock + post-lock pinned tenant/member auth and
+ReadCommitted. Revoke/insert/audit are one transaction, settings-bound1..30d.
+Additive migration026 supplies default/CHECK. Parent/row/counter/history rollback
+on token failure is proven against real PostgreSQL, not a mocked transaction.
+
+Mobile owns only the URL in card state; mutation returns no raw-capability data to
+cache. Closing/tenant switch/role loss drops that state. Explicit replacement
+warns about previous links; opening a card never silently revokes customer access.
+Ref guard, retry false and networkMode always avoid duplicate/delayed offline
+rotation. Existing server financial/idempotency/auth invariants are unchanged.
+Share/Copy is local user action/composer, never a server delivery receipt; text
+allowlist excludes internal fields. SDK58 clipboard uses sensitive/local-only flags.
+Native-query declarations do not introduce incoming intents. Details/evidence and
+remaining native/full gates: docs/customer-links.md. No real external sends.

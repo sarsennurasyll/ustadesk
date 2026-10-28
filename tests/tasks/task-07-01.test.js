@@ -12,7 +12,10 @@ it('issues random hash-at-rest bounded read-only capabilities and an exact publi
  expect(response.status).toBe(201);
  link = response.body.data;
  expect(link.token).toMatch(/^[a-f0-9]{64}$/);
- expect(link.url).toBe('/tracking/' + link.token);
+ expect(new URL(link.url).origin).toBe(process.env.PORTAL_ORIGIN || 'http://127.0.0.1:5173');
+ expect(new URL(link.url).pathname === '/tracking/' + link.token).toBe(true);
+ expect(new URL(link.url).search).toBe('');
+ expect(new URL(link.url).hash).toBe('');
  const second = await h.call(h.actor, 'post', path(), {});
  expect(second.body.data.token).not.toBe(link.token);
  const stored = await h.prisma.publicTrackingToken.findUnique({ where: { tokenHash: digest(link.token) } });

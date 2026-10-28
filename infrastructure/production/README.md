@@ -27,6 +27,9 @@ POSTGRES_PASSWORD; существующий volume не меняет парол�
 JWT secrets — независимые случайные значения. S3/SMTP без конфигурации честно
 недоступны; до настоящего запуска нужны private KZ S3 и approved TLS SMTP
 (см. ../../docs/integrations.md). Health API не подтверждает эти адаптеры.
+PORTAL_ORIGIN обязателен: HTTPS origin клиентского портала, без path/credentials;
+он используется для абсолютных tracking URL и не выводится из Host запроса.
+CX-04 требует additive migration026 до API (обычный one-shot migrate deploy).
 
 На этой машине проверка использует private `.local/tmp/cx-02-20261027/smoke.env`,
 project `ustadesk-cx02-20261027`; создаётся отдельная synthetic DB. Команды из корня:

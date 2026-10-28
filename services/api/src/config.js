@@ -1,3 +1,4 @@
+import { portalOrigin } from './portal-config.js';
 import { validateIntegrationEnv } from './integration-config.js';
 import { z } from 'zod';
 const schema = z.object({
@@ -15,5 +16,5 @@ export function parseEnv(env) {
   const result = schema.safeParse(env);
   if (!result.success) throw new Error(`Invalid environment: ${result.error.issues.map(i => i.path.join('.')).join(', ')}`);
   validateIntegrationEnv(env);
-  return result.data;
+  return { ...result.data, PORTAL_ORIGIN: portalOrigin(env) };
 }

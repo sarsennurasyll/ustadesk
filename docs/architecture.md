@@ -49,6 +49,11 @@ transaction auth/ReadCommitted after the wait. Portal data rechecks capability
 after assembly; file release uses one fresh capability+visibility query after S3
 and before integrity reporting/bytes. Expiry is also checked after DB awaits.
 No transaction spans storage, no change to public projection, consent or limiter.
+CX-04/ADR-066: shared public/links helper создаёт tracking capability внутри
+intake Organization transaction и явной Repair-locked rotation; configured
+PORTAL_ORIGIN формирует абсолютную ссылку. TTL — OrganizationSettings1..30дней.
+Raw URL только в одноразовом ответе и локальном state mobile card, без persistence
+или query/mutation cache. Согласование остаётся отдельной capability.
 
 Карта владельцев: [MODULE_MAP.md](MODULE_MAP.md). Принятые решения:
 [DECISIONS.md](DECISIONS.md). Стабильные API: [api-contract.md](api-contract.md).

@@ -104,3 +104,7 @@ lifecycle/alternatives: ADR-034.
 Immediate NotificationEvent/NotificationDelivery.availableAt defaults are explicitly
 DB-generated CURRENT_TIMESTAMP (additive migration202610260025, ADR-064), matching
 PostgreSQL claim time. Existing explicit future/retry values are preserved.
+
+CX-04/additive migration202610270026: OrganizationSettings.trackingExpiresInDays
+NOT NULL DEFAULT30, CHECK1..30. Существующая PublicTrackingToken сохраняет только
+hash/expiry/scope; intake создаёт capability атомарно с заказом. Новых таблиц нет.

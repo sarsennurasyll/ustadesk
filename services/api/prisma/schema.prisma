@@ -139,6 +139,7 @@ model AuthRateLimit {
 }
 
 model OrganizationSettings {
+ trackingExpiresInDays Int @default(30)
  notificationEmail Boolean @default(false)
  notificationPush Boolean @default(false)
  publicContact String? @db.VarChar(500)

@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { repairWorkspaceSchema, repairAssignmentSchema, repairDashboardSchema, repairCreateSchema, repairListSchema, organizationIdSchema, repairTransitionSchema, repairWorkSchema, repairJournalSchema, sessionListSchema } from '@ustadesk/shared';
 import { AuthError } from '../auth/service.js';
 import { createRepairService } from './service.js';
-export function repairRoutes(prisma, secret) {
- const router = Router(), service = createRepairService(prisma, secret);
+export function repairRoutes(prisma, secret, portalOrigin) {
+ const router = Router(), service = createRepairService(prisma, secret, portalOrigin);
  const parse = (schema, value) => { const result = schema.safeParse(value); if (!result.success) throw new AuthError(400, 'VALIDATION_ERROR', 'Invalid repair input'); return result.data; };
  router.post('/repairs/:id/transitions', async (req, res) => res.json({ data: await service.transition(req.headers.authorization, parse(organizationIdSchema, req.params.id), parse(repairTransitionSchema, req.body)) }));
  router.post('/repairs/:id/works', async (req, res) => res.status(201).json({ data: await service.addWork(req.headers.authorization, parse(organizationIdSchema, req.params.id), parse(repairWorkSchema, req.body)) }));

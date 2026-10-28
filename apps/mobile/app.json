@@ -23,10 +23,18 @@
           "cameraPermission": "UstaDesk: сканируйте QR документа",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "./plugins/with-whatsapp-query.cjs"
     ],
     "android": {
       "package": "kz.ustadesk.mobile"
+    },
+    "ios": {
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "whatsapp"
+        ]
+      }
     }
   }
 }

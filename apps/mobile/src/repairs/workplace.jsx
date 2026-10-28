@@ -1,3 +1,4 @@
+import { CustomerLink } from './customer-link.jsx';
 import { Payments } from './payments.jsx';
 import { EstimateWorkflow } from './estimate-workflow.jsx';
 import { Parts } from './parts.jsx';
@@ -30,7 +31,7 @@ function EntryForm({ schema, defaults, fields, choices, url, org, onSaved }) {
  {mutation.isError && <Label>{t('crmSaveError')}</Label>}
  <Button disabled={mutation.isPending} onPress={handleSubmit(data => mutation.mutate(data))}>{t('save')}</Button></View>;
 }
-export function RepairDetail({ org, id, identity, Picker, onClose }) {
+export function RepairDetail({ org, id, identity, Picker, onClose, initialTracking }) {
  const { t, date, money } = useUI(), [page, setPage] = useState(1);
  const navigation = useSections('overview');
  const [assignmentOpen, setAssignmentOpen] = useState(false);
@@ -57,6 +58,7 @@ export function RepairDetail({ org, id, identity, Picker, onClose }) {
  {order && <>
  <Panel id="overview" state={navigation}>
  <Label>{order.customer?.name} · {order.customer?.phone}</Label><Label>{order.device?.manufacturer} · {order.device?.model} · {order.device?.serialNumber}</Label>
+ {admin && <CustomerLink key={org + id} order={order} organizationName={identity.organization.name} initialTracking={initialTracking} />}
  {['reportedIssue', 'accessories', 'condition', 'expectedAt', 'preliminaryPriceMinor'].map(key => <Label key={key}>{t(key)}: {key === 'expectedAt' ? date(order[key]) : key === 'preliminaryPriceMinor' ? money(order[key]) : String(order[key] ?? '—')}</Label>)}
  <Label>{t('assignment')}: {order.assignedMember?.user.name ?? t('unassigned')}</Label>
  {admin && <><Button onPress={() => setAssignmentOpen(true)}>{t('changeAssignment')}</Button><Sheet visible={assignmentOpen} title={t('assignment')} onClose={() => setAssignmentOpen(false)}><View pointerEvents={assignment.isPending ? 'none' : 'auto'}><Picker resource="members" org={org} selected={order.assignedMemberId} onSelect={id => assignment.mutate(id)} /><Button disabled={assignment.isPending} onPress={() => assignment.mutate(null)}>{t('unassigned')}</Button></View>{assignment.isError && <Label>{t('crmSaveError')}</Label>}</Sheet></>}

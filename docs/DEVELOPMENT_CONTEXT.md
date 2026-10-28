@@ -13,7 +13,13 @@ separate API/portal Dockerfile, CMS backup/drill (ADR-065); local smoke/full gat
 прошли769 app/84 Python +28 TLS/container (включая staged recheck) и10 backup/restore
 cases, exact remote SHA подтверждён. VPS/external copies/schedules/alerts BLOCKED до разрешения.
 CX-04 IN_PROGRESS: gap относительных tracking URL, отсутствующих intake token/rotate/
-mobile share подтверждён; код ещё не реализован, reusable policy — modules/public.
+mobile share подтверждён и реализован (ADR-066/customer-links.md): backend18/18,
+sharing/components9/9, native config2/2. Additive migration026, raw URL только в
+card state. Native sharing9/9 с Clip/chooser/intake/TECHNICIAN PASS; +4 Python
+foreground parser cases. Full790/790 app +88 Python/builds/probe и36 TLS/container
+checks PASS; publication pending. Initial/HMR REMOVE_ROUTES dev
+warning в API36 Go58 не объявлен исправленным; stable auth roundtrip новых не дал.
+Redirect experiment отменён, route protection unchanged; evidence .local/tmp/cx-04-20261027/.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
 (новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch
 с SQL NOW(), explicit retry times не изменены. PostgreSQL signal11 — отдельный риск.
@@ -172,7 +178,8 @@ Signed drift remains read-only; Node no longer loads either report’s journals.
 Tracking: modules/public, PublicTrackingToken migration 202610230015_tracking;
 admin tenant issue/revoke, random 32-byte hash-at-rest capability, 1–30d scope,
 PostgreSQL IP limiter. Public allowlist only number/status/device; ADR-026.
-Portal UI/customer QR implemented in apps/customer-web; relative /tracking/{token}.
+Portal UI/customer QR implemented in apps/customer-web; configured absolute
+PORTAL_ORIGIN/tracking/{token} с CX-04, одноразовый intake response и явная rotation.
 Separate /public/tracking/{token}/portal adds latest estimate and opt-in files;
 Attachment/Document customerVisible defaults false, admin tenant publication/audit,
 live capability byte proxy (no S3 URLs), migration 202610230017; ADR-028.

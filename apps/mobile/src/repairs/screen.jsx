@@ -37,7 +37,7 @@ function Intake({ org, onSaved, onCancel }) {
  {['LOW', 'NORMAL', 'URGENT'].map(priority => <Button key={priority} selected={watch('priority') === priority} onPress={() => setValue('priority', priority)}>{t(priority)}</Button>)}
  <Label>{t('advanceInOrder')}</Label>
  {Object.keys(errors).length > 0 && <Label>{t('crmSaveError')}</Label>}
- <Button disabled={isSubmitting} onPress={handleSubmit(async data => { try { await session.request({ method: 'post', url: '/api/v1/repairs', data }); await Promise.all([queryClient.invalidateQueries({ queryKey: ['repairs', org] }), queryClient.invalidateQueries({ queryKey: ['crm', org, 'customers', 'card', data.customerId] }), queryClient.invalidateQueries({ queryKey: ['crm', org, 'devices', 'card', data.deviceId] })]); onSaved(); } catch { setError('root', { message: 'failed' }); } })}>{t(isSubmitting ? 'loading' : 'save')}</Button>
+ <Button disabled={isSubmitting} onPress={handleSubmit(async data => { try { const response = await session.request({ method: 'post', url: '/api/v1/repairs', data }); await Promise.all([queryClient.invalidateQueries({ queryKey: ['repairs', org] }), queryClient.invalidateQueries({ queryKey: ['crm', org, 'customers', 'card', data.customerId] }), queryClient.invalidateQueries({ queryKey: ['crm', org, 'devices', 'card', data.deviceId] })]); onSaved(response.data.data); } catch { setError('root', { message: 'failed' }); } })}>{t(isSubmitting ? 'loading' : 'save')}</Button>
  <Button disabled={isSubmitting} onPress={onCancel}>{t('cancel')}</Button>
  </View>;
 }
@@ -51,8 +51,8 @@ function Orders({ identity }) {
  const options = repairListOptions(org, page, filters.search ?? '', filters);
  const query = useQuery({ queryKey: options.queryKey, staleTime: options.staleTime, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
  const filter = (key, value) => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1); };
- if (selected) return <RepairDetail key={selected} org={org} id={selected} identity={identity} Picker={Picker} onClose={() => setSelected(null)} />;
- if (editor) return <Screen header={<Label accessibilityRole="header">{t('create')}</Label>} scrollKey="intake"><Intake org={org} onSaved={() => setEditor(false)} onCancel={() => setEditor(false)} /></Screen>;
+ if (selected) return <RepairDetail key={selected.id} org={org} id={selected.id} initialTracking={selected.tracking} identity={identity} Picker={Picker} onClose={() => setSelected(null)} />;
+ if (editor) return <Screen header={<Label accessibilityRole="header">{t('create')}</Label>} scrollKey="intake"><Intake org={org} onSaved={order => { setEditor(false); setSelected({ id: order.id, tracking: order.tracking ? { url: order.tracking.url } : undefined }); }} onCancel={() => setEditor(false)} /></Screen>;
  const filterCount = Object.entries(filters).filter(([key, value]) => key !== 'search' && value !== undefined).length;
  return <Screen scrollKey={options.url} refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} tintColor={colors.primary} />} header={<>
  <TextInput accessibilityLabel={t('search')} placeholder={t('search')} placeholderTextColor={colors.muted} value={search} onChangeText={setSearch} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: 10, minHeight: 48, padding: 12, fontSize: 16 }} />
@@ -70,7 +70,7 @@ function Orders({ identity }) {
  </Sheet>
  <QueryFeedback query={query} />
  {query.data?.items.length === 0 && <State kind="empty" />}
- {query.data?.items.map(item => <View key={item.id}><Button testID={'repair-' + item.id} onPress={() => { Keyboard.dismiss(); setSelected(item.id); }}>{item.number} · {t(item.priority)} · {t(item.status)}</Button><Label>{item.reportedIssue}</Label></View>)}
+ {query.data?.items.map(item => <View key={item.id}><Button testID={'repair-' + item.id} onPress={() => { Keyboard.dismiss(); setSelected({ id: item.id }); }}>{item.number} · {t(item.priority)} · {t(item.status)}</Button><Label>{item.reportedIssue}</Label></View>)}
  <Button disabled={page === 1} onPress={() => setPage(page - 1)}>{t('previous')}</Button>
  <Button disabled={!query.data || page * 20 >= query.data.pagination.total} onPress={() => setPage(page + 1)}>{t('next')}</Button>
  </Screen>;

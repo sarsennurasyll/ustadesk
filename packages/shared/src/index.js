@@ -51,6 +51,7 @@ export const sessionListSchema = z.object({
 }).strict();
 
 export const organizationSettingsSchema = z.object({
+ trackingExpiresInDays: z.number().int().min(1).max(30).optional(),
  notificationEmail: z.boolean().optional(),
  notificationPush: z.boolean().optional(),
  requisites: z.string().trim().max(2000).nullable().optional(),
@@ -128,6 +129,7 @@ export const repairDashboardSchema = z.object({ days: z.coerce.number().int().re
 export const approvalCreateSchema = z.object({ repairOrderId: z.uuid(), estimateId: z.uuid(), version: z.number().int().positive(), requestId: z.uuid(), requiresIdentityVerification: z.boolean().default(false) }).strict();
 export const approvalDecisionSchema = z.object({ version: z.number().int().positive(), requestId: z.uuid(), decision: z.enum(['APPROVE', 'REJECT', 'CLARIFICATION']), comment: z.string().trim().max(2000).default(''), confirmed: z.literal(true) }).strict();
 export const approvalTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
+export const trackingRotateSchema = z.object({}).strict();
 export const trackingCreateSchema = z.object({ expiresInDays: z.number().int().min(1).max(30).default(30) }).strict();
 export const trackingTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 

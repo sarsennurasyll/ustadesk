@@ -1,9 +1,11 @@
-import { randomBytes, createHash } from 'node:crypto';
+import { createTrackingLink } from './links.js';
+import { portalOrigin } from '../../portal-config.js';
+import { createHash } from 'node:crypto';
 import { AuthError, createAuthService } from '../auth/service.js';
 import { createStorage } from '../attachments/storage.js';
 const hash = token => createHash('sha256').update(token).digest('hex');
 const missing = () => { throw new AuthError(404, 'NOT_FOUND', 'Resource not found'); };
-export function createTrackingService(prisma, secret, storage) {
+export function createTrackingService(prisma, secret, storage, origin = portalOrigin()) {
  const auth = createAuthService(prisma, secret);
  async function access(header, repairOrderId, db = prisma, expected) {
   const identity = await (db === prisma ? auth : createAuthService(db, secret)).authenticate(header);
@@ -34,12 +36,19 @@ export function createTrackingService(prisma, secret, storage) {
  }
  return {
   async issue(header, repairOrderId, input) {
-   const token = randomBytes(32).toString('hex');
-   await locked(header, repairOrderId, async (tx, { organizationId, actorId }) => {
-    const row = await tx.publicTrackingToken.create({ data: { organizationId, repairOrderId, tokenHash: hash(token), expiresAt: new Date(Date.now() + input.expiresInDays * 86400000) } });
-    await tx.auditLog.create({ data: { organizationId, repairOrderId, actorId, action: 'TRACKING_ISSUED', details: { trackingId: row.id } } });
+   return locked(header, repairOrderId, async (tx, { organizationId, actorId }) => {
+    const tracking = await createTrackingLink(tx, { organizationId, repairOrderId, origin, expiresInDays: input.expiresInDays });
+    await tx.auditLog.create({ data: { organizationId, repairOrderId, actorId, action: 'TRACKING_ISSUED', details: { trackingId: tracking.trackingId } } });
+    return tracking.link;
    });
-   return { token, url: '/tracking/' + token };
+  },
+  async rotate(header, repairOrderId) {
+   return locked(header, repairOrderId, async (tx, { organizationId, actorId }) => {
+    const revoked = await tx.publicTrackingToken.updateMany({ where: { organizationId, repairOrderId, scope: 'TRACKING_READ', revokedAt: null }, data: { revokedAt: new Date() } });
+    const tracking = await createTrackingLink(tx, { organizationId, repairOrderId, origin });
+    await tx.auditLog.create({ data: { organizationId, repairOrderId, actorId, action: 'TRACKING_ROTATED', details: { trackingId: tracking.trackingId, revokedCount: revoked.count } } });
+    return tracking.link;
+   });
   },
   async revoke(header, repairOrderId, token) {
    await locked(header, repairOrderId, async (tx, { organizationId, actorId }) => {

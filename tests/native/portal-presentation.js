@@ -43,7 +43,8 @@ try {
   await page.setViewportSize({ width, height: 844 });
   for (const theme of ['light', 'dark']) {
    await page.emulateMedia({ colorScheme: theme });
-   await page.goto('http://127.0.0.1:4174' + tracking.url);
+   assert.equal(new URL(tracking.url).origin, 'http://127.0.0.1:4174');
+   await page.goto(tracking.url);
    await page.locator('section h2').first().waitFor();
    for (const locale of ['ru', 'kk', 'en']) {
     await page.locator('header select').selectOption(locale);

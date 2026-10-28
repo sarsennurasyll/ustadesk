@@ -21,7 +21,13 @@ it('commits domain events atomically, deduplicates producers, and rolls back bot
  const input = { assignedMemberId: h.member.id, requestId: randomUUID() };
  const first = await h.create(input), retry = await h.create(input);
  expect(first.status).toBe(201);
- expect(retry.body).toEqual(first.body);
+ expect(retry.status).toBe(201);
+ // The raw tracking capability is returned once; domain retry and outbox remain idempotent.
+ const { tracking, ...persistedOrder } = first.body.data;
+ expect(tracking.url).toBe(new URL('/tracking/' + tracking.token, 'http://127.0.0.1:5173').href);
+ expect(retry.body).toEqual({ data: persistedOrder });
+ expect(retry.body.data).not.toHaveProperty('tracking');
+ expect(await h.prisma.publicTrackingToken.count({ where: { repairOrderId: persistedOrder.id } })).toBe(1);
  const order = first.body.data;
  expect(await h.prisma.notificationEvent.count({ where: { repairOrderId: order.id } })).toBe(1);
  expect(await h.prisma.notification.count()).toBe(0);

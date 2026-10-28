@@ -6207,7 +6207,7 @@
     "/api/v1/repairs/{id}/tracking-links": {
       "post": {
         "summary": "Issue read-only tracking capability (tenant OWNER/ADMINISTRATOR)",
-        "description": "Random 32 bytes; SHA-256 at rest. TTL default/max 30 days. Each POST issues a new link; raw token cannot be recovered. Relative URL /tracking/{token}; portal UI deferred. 120 requests/IP/min across tracking routes; no forwarded-IP trust. Transaction-bound live OWNER/ADMINISTRATOR authentication pins membership/tenant and is repeated after the scoped Repair lock before lookup, receipt, mutation or audit. Explicit ReadCommitted supports snapshot defaults and one-connection pools. Lost session/inactive membership returns 401; downgrade returns 403 with no effects. Revocation after final admission cannot cancel an admitted write.",
+        "description": "Random 32 bytes; SHA-256 at rest. TTL default/max 30 days. Each POST issues a new link; raw token cannot be recovered. Absolute URL from trusted PORTAL_ORIGIN; never derived from request Host. Intake creates one link in its transaction; retry/get never reveal it again. Staff may explicitly rotate when the one-time URL is no longer in memory. 120 requests/IP/min across tracking routes; no forwarded-IP trust. Transaction-bound live OWNER/ADMINISTRATOR authentication pins membership/tenant and is repeated after the scoped Repair lock before lookup, receipt, mutation or audit. Explicit ReadCommitted supports snapshot defaults and one-connection pools. Lost session/inactive membership returns 401; downgrade returns 403 with no effects. Revocation after final admission cannot cancel an admitted write.",
         "security": [
           {
             "bearerAuth": []
@@ -6267,7 +6267,8 @@
                           "pattern": "^[a-f0-9]{64}$"
                         },
                         "url": {
-                          "type": "string"
+                          "type": "string",
+                          "format": "uri"
                         }
                       }
                     }
@@ -7029,6 +7030,90 @@
           }
         }
       }
+    },
+    "/api/v1/repairs/{id}/tracking-links/rotate": {
+      "post": {
+        "summary": "Revoke previous tracking links and issue one replacement (live tenant OWNER/ADMINISTRATOR)",
+        "description": "Uses the same scoped Repair lock and post-lock authentication as issue. Revokes all unrevoked TRACKING_READ links and inserts one hash-at-rest replacement atomically; expiry uses organization trackingExpiresInDays (default/max30). TRACKING_ROTATED audit stores only identifiers/count, never the raw capability. Competing rotations serialize; only the latest link remains valid. Each explicit rotation issues a new token; no raw-token recovery. Invalid or foreign scopes do not change existing links.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success; Cache-Control: no-store, Referrer-Policy: no-referrer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "token",
+                        "url"
+                      ],
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          },
+          "429": {
+            "description": "RATE_LIMITED"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7419,6 +7504,13 @@
             "type": "boolean",
             "default": false,
             "description": "Owner-managed local notification channel; applies to future inbox deliveries and disables pending sends."
+          },
+          "trackingExpiresInDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 30,
+            "description": "Owner-configured lifetime for intake/rotated tracking capabilities; additive DB default and CHECK constraint."
           }
         },
         "required": [
@@ -8178,6 +8270,25 @@
           "acceptedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "tracking": {
+            "type": "object",
+            "description": "Only the first successful intake response. Omitted from retries, lists and detail reads; token is not recoverable. Use staff rotation for a replacement.",
+            "additionalProperties": false,
+            "required": [
+              "token",
+              "url"
+            ],
+            "properties": {
+              "token": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
           }
         }
       },

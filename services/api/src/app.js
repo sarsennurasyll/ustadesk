@@ -1,3 +1,4 @@
+import { portalOrigin as resolvePortalOrigin } from './portal-config.js';
 import { notificationRoutes } from './modules/notifications/routes.js';
 import { trackingRoutes } from './modules/public/routes.js';
 import { documentRoutes } from './modules/documents/routes.js';
@@ -16,7 +17,8 @@ import { organizationRoutes } from './modules/organizations/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { AuthError } from './modules/auth/service.js';
 import { healthResponseSchema } from '@ustadesk/shared';
-export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer, invitationMailer, storage }) {
+export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_ACCESS_SECRET, recoveryMailer, invitationMailer, storage, portalOrigin = resolvePortalOrigin() }) {
+  portalOrigin = resolvePortalOrigin({ ...process.env, PORTAL_ORIGIN: portalOrigin });
   const app = express();
   app.disable('x-powered-by');
   // The portal uses a same-origin /api proxy; no cross-origin grants.
@@ -43,7 +45,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
       res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } });
     }
   });
-  app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret, storage));
+  app.use('/api/v1', trackingRoutes(prisma, jwtAccessSecret, storage, portalOrigin));
   app.use('/api/v1', documentRoutes(prisma, jwtAccessSecret, storage));
   const authentication = authRoutes(prisma, jwtAccessSecret, recoveryMailer, logger);
   app.locals.waitForRecovery = authentication.waitForRecovery;
@@ -51,7 +53,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret, invitationMailer));
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', deviceRoutes(prisma, jwtAccessSecret));
-  app.use('/api/v1', repairRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', repairRoutes(prisma, jwtAccessSecret, portalOrigin));
   app.use('/api/v1', approvalRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', estimateRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', diagnosticRoutes(prisma, jwtAccessSecret));

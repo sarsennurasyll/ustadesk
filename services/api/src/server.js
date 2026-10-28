@@ -14,7 +14,7 @@ export async function startServer(env = process.env) {
   const logger = createLogger(config.LOG_LEVEL);
   const prisma = new PrismaClient({ datasources: { db: { url: config.DATABASE_URL } } });
   const storage = createStorage(env), mailer = createRecoveryMailer(env);
-  const app = createApp({ prisma, logger, jwtAccessSecret: config.JWT_ACCESS_SECRET, recoveryMailer: mailer, invitationMailer: mailer, storage });
+  const app = createApp({ prisma, logger, jwtAccessSecret: config.JWT_ACCESS_SECRET, recoveryMailer: mailer, invitationMailer: mailer, storage, portalOrigin: config.PORTAL_ORIGIN });
   const server = app.listen(config.PORT, config.HOST);
   try {
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });

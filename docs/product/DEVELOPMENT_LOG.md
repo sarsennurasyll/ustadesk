@@ -198,3 +198,68 @@ portal origin, transactional one-time capability/rotation, native share/copy б�
 additive migration; старые SQL не изменять. Expo bundled clipboard compatibility
 ~58.0.4 подтверждена локально, dependency пока не установлен. Функция не объявляется
 реализованной по одному аудиту.
+
+
+## 2026-10-27 — CX-04 реализация, верификация продолжается
+
+Начальный real HTTP/DB reproducer5/5 failed (before.json). После реализации:
+backend-first27/28 (только прежний relative URL expectation), backend-expanded12/18
+из-за suite-shared IP exhaustion после intentional limiter test. Новая customer-links
+suite получила отдельную additive test schema; limiter и старый rate test сохранены.
+backend-isolated18/18: live capability/hash/audit, concurrency/idempotency, tenant/
+RBAC/post-lock downgrade, TTL CHECK и real trigger rollback order/counter/history.
+Новая schema→schema migration026, без URL/shadow/reset; прежние SQL не изменены.
+
+Sharing pure/native-boundary/component checks: initial5/9 (Vitest classic JSX runtime
+не соответствовал Expo automatic), после matching test compiler9/9. Renderer exact
+React19.3.0, deprecation warning сохранён, native host/I/O isolated. Clipboard58.0.4
+SDK-matched; real Expo native config2/2. Parent card seed opens after intake, drops
+on close; rotation ref guard/no offline queue и no raw mutation-cache data.
+
+Native environment: existing official Go58.0.5 verified by apkanalyzer, owned Pixel_6
+API36/read-only, private fixture/loopback Metro. Initial native attempt stopped before
+sharing on navigation; REMOVE_ROUTES dev warning and screenshots retained. Explicit
+redirectTo candidate did not fix it and was removed; Stack.Protected intact. Reason
+not yet proven. Current-session sharing scenario underway, not full auth/UX proof.
+CX-04 remains IN_PROGRESS; no commit/push of this unverified feature yet.
+
+
+Native CX-04 продолжение: attempt4 real Copy/chooser показал ошибку verifier,
+который ожидал mResumedActivity вместо actual Android36 topResumedActivity.
+Foreground parser исправлен,4 strict Python regressions включены в mandatory suite;
+background history не принимается. Attempts5/6:6 native checks passed, остановка
+на Label-vs-EditText scrolling oracle в intake. Editable selector исправлен без
+изменения form/app behavior. Данные retained; каждый run проверяет delta audit и
+уникальный intake marker. Все прежние failed evidence сохранены в native/attempt*/.
+
+Native attempt7:9/9 PASS, реальный APK58.0.5/API36 read-only, own HTTP/PG fixture.
+Проверены rotation offline error/server unchanged/retry, native sensitive Clipboard,
+отсутствующий WhatsApp→foreground system chooser, no extra rotate for copy/share,
+intake one-time URL in state, close/reopen discard, TECHNICIAN hidden controls.
+Screenshots reviewed; после старого dev toast стабильный bundle также прошёл
+logout/login/org switch без новых REMOVE_ROUTES warnings (count3 unchanged).
+Initial/HMR warning не объявлен исправленным, Stack.Protected unchanged. Только
+собственные fixture/Metro/AVD остановлены; source data/volumes не удалялись.
+Full cumulative gate запускается; никакого real delivery/deployment/Git push этой
+feature ещё не было. Непроверенные физический телефон/iOS/installed WhatsApp остаются.
+
+CX-04 current container runtime:36/36 real TLS/HTTP/isolation checks, absolute URL
+через HTTPS gateway, first/retry intake, public view и atomic rotation/revocation.
+Own synthetic DB backup120818 bytes, pg_restore --list PASS; migration026 applied
+once. Только свои контейнеры остановлены, volumes retained. Pre-existing24 SQL
+migrations byte-identical; Master SHA256 unchanged. Source working content/PII57files
+PASS, staging/publication ещё не выполнялись.
+
+Первый cumulative run20261027-210827:788/790, два failures в task-08-01. Прежняя
+полная equality первого/retry intake противоречила one-time raw capability contract.
+Первое падение пропустило drain, оставив event для следующего claim assertion.
+Task обновлён: равенство persistent order, retry201/no tracking и одна capability;
+rollback/dedup/claim/lease assertions unchanged. Focused outbox-contract16/16 PASS.
+Notification worker не изменён; полный gate повторяется без ослабления критериев.
+
+Повторный cumulative `.local/quality/20261027-211509-9f4dff61/` PASS:790/790 app,
+113 suites,0 skipped;88 Python, Prisma validate/generate, lint, critical audit,
+Android export, portal build и independent HTTP/DB probe.4 High/0 Critical —
+остатки сохранены, не заявляется zero-vulnerability release. Полный набор прежних
+36 task/9 stage suites сохранён. Native9/9 и TLS/container36/36 дополняют gate.
+CX-04 локально прошла acceptance; статус до commit/remote confirmation IN_PROGRESS.

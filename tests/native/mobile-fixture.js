@@ -15,7 +15,7 @@ fs.mkdirSync(evidence, { recursive: true, mode: 0o700 });
 const runtime = Object.fromEntries(fs.readFileSync(path.join(root, '.local/runtime.env'), 'utf8').trim().split('\n').map(row => [row.slice(0, row.indexOf('=')), row.slice(row.indexOf('=') + 1)]));
 const testUrl = isolatedTestUrl(runtime.TEST_DATABASE_URL);
 await prepareTestSchema(testUrl);
-Object.assign(process.env, runtime, { DATABASE_URL: testUrl, TEST_DATABASE_URL: testUrl, NODE_ENV: 'test', NOTIFICATIONS_EXTERNAL_ENABLED: 'false', S3_BUCKET: 'ustadesk-native-' + randomUUID() });
+Object.assign(process.env, runtime, { DATABASE_URL: testUrl, TEST_DATABASE_URL: testUrl, NODE_ENV: 'test', PORTAL_ORIGIN: 'http://127.0.0.1:4174', NOTIFICATIONS_EXTERNAL_ENABLED: 'false', S3_BUCKET: 'ustadesk-native-' + randomUUID() });
 const api = await startServer({ ...process.env, HOST: '127.0.0.1', PORT: 3105, LOG_LEVEL: 'silent' });
 const origin = 'http://127.0.0.1:3105';
 async function call(method, url, body, actor) {

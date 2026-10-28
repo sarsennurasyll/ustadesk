@@ -340,3 +340,11 @@ Private journal statusHistory/works, diagnostic history items и dashboard lates
 сохранён; create/transition responses могут не содержать actorName. Public journal
 и tracking/details не включают member names/IDs. Presentation не меняет контракты
 integer tiyn и ISO/UTC; локализация выполняется клиентами (ADR-041).
+
+
+CX-04 contract addition (verification ongoing): initial POST /repairs data.tracking
+contains one-time token/absolute configured PORTAL_ORIGIN URL; retries/list/detail
+omit it. Existing tracking issue URL is now absolute. New POST /repairs/{id}/tracking-links/rotate
+strict empty body, live admin/tenant + Repair lock, atomic replacement/TRACKING_ROTATED.
+Owner settings add trackingExpiresInDays1..30 (migration026). Full details:
+customer-links.md, ADR-066, openapi.json. Approval relative URLs remain CX-05 scope.

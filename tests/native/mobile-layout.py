@@ -11,6 +11,9 @@ import re
 import shlex
 import subprocess
 import time
+import uuid
+import urllib.parse
+from android_state import chooser_is_foreground
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -19,7 +22,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', required=True)
 parser.add_argument('--serial', default='emulator-5580')
 parser.add_argument('--phase', choices=['baseline', 'after'], default='after')
-parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links'], default='core')
+parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing'], default='core')
 parser.add_argument('--adb', default=str(pathlib.Path(os.environ.get('ANDROID_HOME', pathlib.Path.home() / 'Library/Android/sdk')) / 'platform-tools/adb'))
 args = parser.parse_args()
 OUT = pathlib.Path(args.evidence).resolve()
@@ -110,9 +113,12 @@ def screenshot(name):
     (OUT / (name + '.png')).write_bytes(adb('exec-out', 'screencap', '-p'))
 
 
-def scroll_to(text=None, test_id=None, limit=7):
+def scroll_to(text=None, test_id=None, limit=7, editable=False):
     for _ in range(limit):
-        node = find(text, test_id)
+        # A preceding 24dp Label shares the input's name. Match the actual
+        # EditText, not that shorter label, when locating an editable field.
+        pool = [n for n in ui() if n.get('class') == 'android.widget.EditText'] if editable else None
+        node = find(text, test_id, nodes=pool)
         if node is not None and bounds(node)[3] - bounds(node)[1] >= 80:
             return node
         viewport = find(test_id='screen-scroll')
@@ -491,6 +497,114 @@ def linking():
         screenshot('links-' + name + '-responsive')
 
 
+
+def sharing():
+    # Real app + real HTTP/DB. Only this owned emulator's loopback reverse is
+    # temporarily removed; shared Docker services and source data stay intact.
+    # Authentication is covered by the core suite; this run may reuse its current
+    # synthetic owner session. A mismatched session cannot access the fixture order.
+    if find('Email') is not None:
+        login_mode()
+        login()
+    credentials = {key: FIXTURE['owner'][key] for key in ['email', 'password']}
+    def api(method, path, body=None, token=None):
+        payload = json.dumps(body).encode() if body is not None else None
+        request = urllib.request.Request('http://127.0.0.1:3104/api/v1' + path,
+            data=payload, method=method, headers={'Content-Type': 'application/json', **({'Authorization': 'Bearer ' + token} if token else {})})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return json.load(response)['data']
+    actor = api('POST', '/auth/login', credentials)
+    token = actor['accessToken']
+    def rotations(order_id):
+        return [row for row in api('GET', '/repairs/' + order_id + '/audit', token=token)['items'] if row['action'] == 'TRACKING_ROTATED']
+    baseline_rotations = len(rotations(FIXTURE['order']['id']))
+    tab('Заказы')
+    if any(n.get('class') == 'android.widget.EditText' and n.get('content-desc') == 'Заявленная неисправность' for n in ui()):
+        # This suite's previous incomplete intake draft, not shared source data.
+        scroll_to('Отмена')
+        tap('Отмена')
+    if find(test_id='repair-sections') is not None:
+        top()
+        tap('Назад')
+    wait_for(test_id='repair-' + FIXTURE['order']['id'])
+    tap(test_id='repair-' + FIXTURE['order']['id'])
+    wait_for('Ссылка клиенту')
+    scroll_to(test_id='customer-link-rotate')
+    check('reopening an order does not silently rotate its existing link', lambda: len(rotations(FIXTURE['order']['id'])) == baseline_rotations and find(test_id='share-copy') is None)
+    adb('reverse', '--remove', 'tcp:3104')
+    try:
+        tap(test_id='customer-link-rotate')
+        wait_for('Не удалось получить ссылку', contains=True, seconds=35)
+        check('failed offline rotation is visible and leaves the server unchanged', lambda: len(rotations(FIXTURE['order']['id'])) == baseline_rotations)
+        screenshot('sharing-offline-error')
+    finally:
+        adb('reverse', 'tcp:3104', 'tcp:3104')
+    tap(test_id='customer-link-rotate')
+    wait_for(test_id='share-whatsapp')
+    scroll_to(test_id='share-copy')
+    tap(test_id='share-copy')
+    wait_for('Ссылка скопирована')
+    check('real native Clipboard acknowledges an explicitly generated link', lambda: len(rotations(FIXTURE['order']['id'])) == baseline_rotations + 1)
+    screenshot('sharing-owner-copy')
+    top()
+    scroll_to(test_id='share-whatsapp')
+    check('WhatsApp is absent on the disposable fixture', lambda: not adb('shell', 'pm', 'list', 'packages', 'com.whatsapp').strip())
+    tap(test_id='share-whatsapp')
+    until = time.monotonic() + 15
+    chooser = False
+    while time.monotonic() < until:
+        current = adb('shell', 'dumpsys', 'activity', 'activities').decode()
+        if chooser_is_foreground(current):
+            chooser = True
+            break
+        time.sleep(.3)
+    check('missing WhatsApp opens the real system Share chooser', lambda: chooser)
+    screenshot('sharing-system-chooser')
+    adb('shell', 'input', 'keyevent', 4)
+    time.sleep(.4)
+    check('Copy and Share did not rotate the link again', lambda: len(rotations(FIXTURE['order']['id'])) == baseline_rotations + 1)
+    top()
+    tap('Назад')
+    wait_for(test_id='orders-create')
+    tap(test_id='orders-create')
+    wait_for('Synthetic Native Customer')
+    tap('Synthetic Native Customer')
+    wait_for('Native')
+    tap('Native')
+    top()
+    scroll_to('Заявленная неисправность', editable=True)
+    case_issue = 'Synthetic native share intake ' + uuid.uuid4().hex
+    fill('Заявленная неисправность', case_issue)
+    adb('shell', 'input', 'keyevent', 4)
+    scroll_to('Сохранить')
+    tap('Сохранить')
+    wait_for('Ссылка клиенту')
+    scroll_to(test_id='share-copy')
+    orders = api('GET', '/repairs?search=' + urllib.parse.quote(case_issue) + '&pageSize=20', token=token)['items']
+    check('intake opens the created order with its one-time link already in memory', lambda: len(orders) == 1 and find(test_id='share-copy') is not None and not rotations(orders[0]['id']))
+    tap(test_id='share-copy')
+    wait_for('Ссылка скопирована')
+    screenshot('sharing-new-intake-copy')
+    top()
+    tap('Назад')
+    wait_for(test_id='repair-' + orders[0]['id'])
+    tap(test_id='repair-' + orders[0]['id'])
+    wait_for('Ссылка клиенту')
+    check('leaving the card discards the raw capability without revoking it automatically', lambda: find(test_id='share-copy') is None and not rotations(orders[0]['id']))
+    anonymous()
+    login('technician')
+    tab('Ещё')
+    tap(test_id='more-account')
+    wait_for(FIXTURE['technician']['organization'])
+    tap(FIXTURE['technician']['organization'])
+    tab('Заказы')
+    wait_for(test_id='repair-' + FIXTURE['assigned']['id'])
+    tap(test_id='repair-' + FIXTURE['assigned']['id'])
+    wait_for(test_id='repair-sections')
+    check('technician card does not expose customer-link generation or sharing controls', lambda: find(test_id='customer-link-rotate') is None and find(test_id='share-copy') is None)
+    screenshot('sharing-technician-card')
+
+
 try:
     if args.suite == 'layouts':
         layouts()
@@ -502,6 +616,8 @@ try:
         preference_restart()
     elif args.suite == 'links':
         linking()
+    elif args.suite == 'sharing':
+        sharing()
     else:
         main()
 except Exception as error:

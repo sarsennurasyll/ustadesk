@@ -5,7 +5,7 @@ import { AuthError, createAuthService } from '../auth/service.js';
 const notFound = () => new AuthError(404, 'NOT_FOUND', 'Resource not found');
 const conflict = () => new AuthError(409, 'INVITATION_CONFLICT', 'Invitation unavailable or membership exists');
 const digest = token => createHash('sha256').update(token).digest('hex');
-const settingsSelect = { locale: true, timeZone: true, requisites: true, publicContact: true, notificationEmail: true, notificationPush: true };
+const settingsSelect = { trackingExpiresInDays: true, locale: true, timeZone: true, requisites: true, publicContact: true, notificationEmail: true, notificationPush: true };
 const settingsView = ({ requisites, publicContact, ...settings }) => ({ ...settings, ...(requisites == null ? {} : { requisites }), ...(publicContact == null ? {} : { publicContact }) });
 const memberSelect = { id: true, role: true, active: true, user: { select: { id: true, name: true, email: true } } };
 const invitationSelect = { id: true, email: true, role: true, expiresAt: true, consumedAt: true, revokedAt: true, createdAt: true };

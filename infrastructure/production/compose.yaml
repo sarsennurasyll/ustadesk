@@ -8,6 +8,7 @@ x-api-env: &api-env
   HOST: 0.0.0.0
   PORT: "3000"
   LOG_LEVEL: ${LOG_LEVEL:-info}
+  PORTAL_ORIGIN: ${PORTAL_ORIGIN:?trusted HTTPS portal origin required}
   DATABASE_URL: ${DATABASE_URL:?external private ENV required}
   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?external private ENV required}
   JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?external private ENV required}

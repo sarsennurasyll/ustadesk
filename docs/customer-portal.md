@@ -6,6 +6,11 @@ Dev/preview проксируют `/api` на localhost:3000. Build не импо
 capability читается из URL и не сохраняется в storage. QR содержит только origin
 и random tracking token, без номера заказа/PII.
 
+С CX-04 API возвращает абсолютные tracking URL из доверенного `PORTAL_ORIGIN`.
+Intake выдаёт raw capability один раз, а повторный запрос возвращает заказ без неё.
+Явная ротация отзывает прежние ссылки; TTL задаётся настройкой организации1..30дней.
+Mobile sharing и границы хранения/отзыва: [customer-links.md](customer-links.md).
+
 GET `/api/v1/public/tracking/{token}/portal` добавляет latest estimate (строки tiyn,
 approved отдельно от proposed), photos `{id}`, documents `{id,type,locale}`.
 Старый tracking endpoint сохранён. GET ничего не согласует. Invalid/expired/

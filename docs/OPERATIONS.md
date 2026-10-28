@@ -121,3 +121,16 @@ Dockerfile, one-shot migrate и TLS gateway отделены от dev Compose. �
 добавляет authenticated CMS backup и restore в новую test DB; прежний restore-drill
 по умолчанию сохранён. Private recipient key вне Git и отдельно от backup source.
 Внешние backup copies, расписание, alerts и deployment требуют согласования.
+
+## CX-04 — origin портала и срок клиентской ссылки
+
+До запуска нового API после защищённого backup применить additive migration
+`202610270026_customer_tracking_links` обычным `prisma migrate deploy`.
+Она добавляет `OrganizationSettings.trackingExpiresInDays` с default30 и CHECK1..30;
+прежние миграции не редактируются. Production требует явный `PORTAL_ORIGIN` —
+HTTPS origin портала без path/query/fragment/credentials, доступный клиенту.
+Не подставлять API origin или недоверенные Host/X-Forwarded-* запросов.
+Compose требует ENV до запуска; ошибка отсутствия/формата останавливает API.
+Для локального телефона указать реально доступный ему портал; default loopback
+годится только на том же устройстве. Копирование/Share открывает composer и не
+доказывает доставку. Детали одноразового ответа и отзыва: customer-links.md.
