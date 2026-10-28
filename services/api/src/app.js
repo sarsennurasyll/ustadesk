@@ -1,4 +1,5 @@
 import { portalOrigin as resolvePortalOrigin } from './portal-config.js';
+import { searchRoutes } from './modules/search/routes.js';
 import { notificationRoutes } from './modules/notifications/routes.js';
 import { trackingRoutes } from './modules/public/routes.js';
 import { documentRoutes } from './modules/documents/routes.js';
@@ -52,6 +53,7 @@ export function createApp({ prisma, logger, jwtAccessSecret = process.env.JWT_AC
   app.use('/api/v1', authentication);
   app.use('/api/v1', organizationRoutes(prisma, jwtAccessSecret, invitationMailer));
   app.use('/api/v1', customerRoutes(prisma, jwtAccessSecret));
+  app.use('/api/v1', searchRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', deviceRoutes(prisma, jwtAccessSecret));
   app.use('/api/v1', repairRoutes(prisma, jwtAccessSecret, portalOrigin));
   app.use('/api/v1', approvalRoutes(prisma, jwtAccessSecret));

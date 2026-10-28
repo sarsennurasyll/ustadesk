@@ -65,3 +65,12 @@ Android export: `npm run export:android -w apps/mobile -- --output-dir ../../.lo
 В sandbox задать TMPDIR в `.local/tmp`, `__UNSAFE_EXPO_HOME_DIRECTORY`
 в `.local/cache/expo`, `EXPO_NO_TELEMETRY=1`. Это только каталоги кеша CLI,
 без изменения пользовательских настроек. Export не является проверкой на устройстве.
+
+
+CX-07: «Поиск по мастерской» из Orders открывает отдельный экран с300ms debounce,
+отменой старого Axios запроса и tenant/member/role cache scope. Results открывают
+прежнюю карточку ремонта; CRM items раскрывают существующую history. Query хранится
+в локальном Orders state при открытии/возврате из repair detail. Системный Back
+использует прежний focus-aware useBackAction: закрывает search, а не переключает
+вкладку на Home; в другой вкладке listener снят. Native proof и ограничения —
+global-search.md/tests/native/README.md. Это не новая постоянная очередь или Router.

@@ -20,6 +20,11 @@ foreground parser cases. Full790/790 app +88 Python/builds/probe и36 TLS/contai
 checks PASS; staged snapshot37/37 и ordinary push подтверждены. Initial/HMR REMOVE_ROUTES dev
 warning в API36 Go58 не объявлен исправленным; stable auth roundtrip новых не дал.
 Redirect experiment отменён, route protection unchanged; evidence .local/tmp/cx-04-20261027/.
+CX-07 IN_PROGRESS локально: modules/search и mobile search/Screen/SearchField;
+SQL tenant/RBAC/phone masking, bounded union candidates и migration027 (5 GIN).
+Full814/814 app +88 Python/builds/probe PASS; actual10000-order indexed plans,
+native20 search +4 Back regressions, components10/10 PASS; publication pending. Подробнее docs/global-search.md. CX-04 remote
+confirmation/docs tip3ca8760a, code62689133; search work не попал в эти commits.
 Notification Event/Delivery.availableAt теперь DB-generated CURRENT_TIMESTAMP
 (новая additive migration025, ADR-064): исправляется подтверждённый clock mismatch
 с SQL NOW(), explicit retry times не изменены. PostgreSQL signal11 — отдельный риск.

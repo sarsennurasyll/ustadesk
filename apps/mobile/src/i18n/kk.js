@@ -1,4 +1,8 @@
 export default {
+ globalSearch: "Шеберханада іздеу",
+ globalSearchHint: "Телефон, тапсырыс нөмірі, аты, модель немесе IMEI. Мәтін үшін кемінде 2 таңба.",
+ clearSearch: "Іздеуді тазарту",
+ noSearchMatches: "Сәйкестік табылмады",
  clientLink: "Клиентке сілтеме",
  createClientLink: "Клиентке сілтеме жасау",
  replaceClientLink: "Сілтемені ауыстыру",

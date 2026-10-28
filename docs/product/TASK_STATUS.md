@@ -117,17 +117,17 @@
 - Приоритет: P0. Фаза источника: 1.
 - Зависимости A.1: —.
 - Модули: `services/api/src/config.js`, `app.js`, `server.js`, `services/api/prisma/schema.prisma`, `migrations/*`, `packages/shared/src/{index,presentation,client}.js`, `services/api/src/modules/search/{routes,service}.js`, `packages/shared/src/index.js`, `apps/mobile/src/search/*`, `apps/mobile/src/ui/SearchField.jsx`, `docs/openapi.json`.
-- Статус: **PENDING**.
-- Результат проверки: целиком не проверена; existing/partial implementation сверяется перед началом.
+- Статус: **IN_PROGRESS**.
+- Результат проверки: реализованы scoped SQL search, phone/order ambiguity, SQL masking TECHNICIAN, additive migration027 (5 GIN), mobile debounce/abort/results/history и staff QR→repair с прежней ACL. Full `.local/quality/20261028-114931-7ed40855/`:814/814 app,88 Python, Prisma/lint/audit/builds/probe PASS. Реальный10000-order EXPLAIN использует phone/serial indexes без forced planner. Native Go58/API36/read-only:20/20 search/6 locale-theme/tenant cases, затем Back defect воспроизведён и исправлен через прежний useBackAction, focused native4/4 и component10/10 PASS. Все screenshots просмотрены. System-app ANR startup attempts сохранены; app ANR/ошибки не скрывались, REMOVE_ROUTES0 в этом сеансе не считается окончательным исправлением старого warning. Physical phone/iOS/camera QR imaging/production не сертифицированы. Evidence `.local/tmp/cx-07-20261028/`, global-search.md. Ожидается только обычная публикация и exact remote SHA.
 - Commit SHA после выполнения: —.
 - Проверки: acceptance ниже, behavioral tests owning modules и cumulative gates из ROADMAP.
 
 **Критерии приёмки (полностью из источника):**
-- [ ] Ввод последних 4 цифр телефона находит заказы клиента (интеграционный тест).
-  - [ ] `UST-2026-000142` и `142` находят заказ.
-  - [ ] TECHNICIAN не получает чужие заказы и клиентов; чужая организация — пусто.
-  - [ ] `EXPLAIN` поиска по телефону и серийному номеру использует индекс на данных 10 000 заказов (тест в `tests/performance`).
-  - [ ] Пустой и односимвольный текстовый запрос возвращает 400 или пустой результат без полного сканирования.
+- [x] Ввод последних 4 цифр телефона находит заказы клиента (интеграционный тест).
+  - [x] `UST-2026-000142` и `142` находят заказ.
+  - [x] TECHNICIAN не получает чужие заказы и клиентов; чужая организация — пусто.
+  - [x] `EXPLAIN` поиска по телефону и серийному номеру использует индекс на данных 10 000 заказов (тест в `tests/performance`).
+  - [x] Пустой и односимвольный текстовый запрос возвращает 400 или пустой результат без полного сканирования.
 
 Полные требования, контекст и вне рамок: [исходное приложение A](UstaDesk_Product_Strategy_UX_UI_Master_Report.md#appendix-a), CX-07.
 

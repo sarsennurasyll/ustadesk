@@ -10,6 +10,7 @@ import { MoneyInput } from '../ui/money-input.jsx';
 import { canIntake, repairFormSchema, repairListOptions } from './model.js';
 import { RepairDetail, QueryFeedback } from './workplace.jsx';
 import { repairStatusSchema } from '@ustadesk/shared';
+import { GlobalSearch } from '../search/screen.jsx';
 function Picker({ resource, org, customerId, onSelect, selected }) {
  const { t } = useUI();
  const [page, setPage] = useState(1);
@@ -46,16 +47,19 @@ function Orders({ identity }) {
  const [search, setSearch] = useState('');
  const [page, setPage] = useState(1), [editor, setEditor] = useState(false), [selected, setSelected] = useState(null), [filters, setFilters] = useState({});
  const [filtersOpen, setFiltersOpen] = useState(false);
+ const [globalSearch, setGlobalSearch] = useState(null);
  const org = identity.organization.id;
  useEffect(() => { const timer = setTimeout(() => { setFilters(previous => ({ ...previous, search })); setPage(1); }, 350); return () => clearTimeout(timer); }, [search]);
  const options = repairListOptions(org, page, filters.search ?? '', filters);
  const query = useQuery({ queryKey: options.queryKey, staleTime: options.staleTime, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
  const filter = (key, value) => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1); };
  if (selected) return <RepairDetail key={selected.id} org={org} id={selected.id} initialTracking={selected.tracking} identity={identity} Picker={Picker} onClose={() => setSelected(null)} />;
+ if (globalSearch !== null) return <GlobalSearch identity={identity} value={globalSearch} onChange={setGlobalSearch} onClose={() => setGlobalSearch(null)} onOpenRepair={id => setSelected({ id })} />;
  if (editor) return <Screen header={<Label accessibilityRole="header">{t('create')}</Label>} scrollKey="intake"><Intake org={org} onSaved={order => { setEditor(false); setSelected({ id: order.id, tracking: order.tracking ? { url: order.tracking.url } : undefined }); }} onCancel={() => setEditor(false)} /></Screen>;
  const filterCount = Object.entries(filters).filter(([key, value]) => key !== 'search' && value !== undefined).length;
  return <Screen scrollKey={options.url} refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} tintColor={colors.primary} />} header={<>
  <TextInput accessibilityLabel={t('search')} placeholder={t('search')} placeholderTextColor={colors.muted} value={search} onChangeText={setSearch} style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: 10, minHeight: 48, padding: 12, fontSize: 16 }} />
+ <Button testID="orders-global-search" onPress={() => { Keyboard.dismiss(); setGlobalSearch(''); }}>{t('globalSearch')}</Button>
  <View style={{ flexDirection: 'row', gap: 8 }}>
  {canIntake(identity) && <Button testID="orders-create" variant="primary" style={{ flex: 1 }} onPress={() => { Keyboard.dismiss(); setEditor(true); }}>{t('create')}</Button>}
  <Button testID="orders-filters" expanded={filtersOpen} style={{ flex: 1 }} onPress={() => { Keyboard.dismiss(); setFiltersOpen(true); }}>{t('filters')}{filterCount ? ` (${filterCount})` : ''}</Button>

@@ -1,4 +1,8 @@
 export default {
+ globalSearch: "Поиск по мастерской",
+ globalSearchHint: "Телефон, номер заказа, имя, модель или IMEI. Для текста — минимум 2 символа.",
+ clearSearch: "Очистить поиск",
+ noSearchMatches: "Совпадений не найдено",
  clientLink: "Ссылка клиенту",
  createClientLink: "Создать ссылку клиенту",
  replaceClientLink: "Заменить ссылку",

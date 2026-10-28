@@ -6728,7 +6728,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/Document"
+                      "$ref": "#/components/schemas/DocumentLocator"
                     }
                   }
                 }
@@ -7111,6 +7111,228 @@
           },
           "429": {
             "description": "RATE_LIMITED"
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "summary": "Tenant-scoped global repair/customer/device search",
+        "description": "Live authenticated membership, RepeatableRead. TECHNICIAN receives assigned repairs only, phone masked to last4 in SQL; CRM arrays are empty. Owner/administrator see bounded minimal CRM projections, including archive markers. Literal matching (SQL wildcards escaped). Numeric1..6 matches order suffix;4..6 also phone suffix. Formatted phone normalized,15digits IMEI, otherwise text >=2 characters. Active repairs before closed, newest then stable id. No totals or private notes/tokens.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Nonempty; one-character text rejected; one-digit order suffix allowed."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded search results; no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "repairs": {
+                          "type": "array",
+                          "maxItems": 10,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "priority": {
+                                "type": "string"
+                              },
+                              "acceptedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "customer": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "phone": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "phone"
+                                ]
+                              },
+                              "device": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "manufacturer": {
+                                    "type": "string"
+                                  },
+                                  "model": {
+                                    "type": "string"
+                                  },
+                                  "serialNumber": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "manufacturer",
+                                  "model",
+                                  "serialNumber"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "status",
+                              "priority",
+                              "acceptedAt",
+                              "customer",
+                              "device"
+                            ]
+                          }
+                        },
+                        "customers": {
+                          "type": "array",
+                          "maxItems": 10,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "phone": {
+                                "type": "string"
+                              },
+                              "archivedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "phone",
+                              "archivedAt"
+                            ]
+                          }
+                        },
+                        "devices": {
+                          "type": "array",
+                          "maxItems": 10,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "customerId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "manufacturer": {
+                                "type": "string"
+                              },
+                              "model": {
+                                "type": "string"
+                              },
+                              "serialNumber": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "archivedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "customerId",
+                              "manufacturer",
+                              "model",
+                              "serialNumber",
+                              "archivedAt"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "repairs",
+                        "customers",
+                        "devices"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "UNAUTHORIZED"
           }
         }
       }
@@ -10625,6 +10847,52 @@
                 }
               }
             }
+          }
+        }
+      },
+      "DocumentLocator": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "locale",
+          "createdAt",
+          "repairOrderId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INTAKE",
+              "DIAGNOSTIC",
+              "ESTIMATE",
+              "WORK_COMPLETION",
+              "DELIVERY",
+              "WARRANTY"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ],
+            "default": "ru"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "repairOrderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Staff-only tenant-scoped repair locator; never a capability."
           }
         }
       }

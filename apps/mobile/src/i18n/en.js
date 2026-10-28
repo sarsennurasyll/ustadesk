@@ -1,4 +1,8 @@
 export default {
+ globalSearch: "Search workshop",
+ globalSearchHint: "Phone, order number, name, model or IMEI. Text needs at least 2 characters.",
+ clearSearch: "Clear search",
+ noSearchMatches: "No matches found",
  clientLink: "Customer link",
  createClientLink: "Create customer link",
  replaceClientLink: "Replace link",

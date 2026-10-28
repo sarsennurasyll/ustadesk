@@ -22,7 +22,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', required=True)
 parser.add_argument('--serial', default='emulator-5580')
 parser.add_argument('--phase', choices=['baseline', 'after'], default='after')
-parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing'], default='core')
+parser.add_argument('--suite', choices=['core', 'layouts', 'compact', 'cutout', 'preferences', 'links', 'sharing', 'search', 'search-back'], default='core')
 parser.add_argument('--adb', default=str(pathlib.Path(os.environ.get('ANDROID_HOME', pathlib.Path.home() / 'Library/Android/sdk')) / 'platform-tools/adb'))
 args = parser.parse_args()
 OUT = pathlib.Path(args.evidence).resolve()
@@ -605,6 +605,158 @@ def sharing():
     screenshot('sharing-technician-card')
 
 
+def global_search():
+    anonymous()
+    login_mode()
+    login()
+    tab('Заказы')
+    wait_for(test_id='orders-global-search')
+    tap(test_id='orders-global-search')
+    wait_for(test_id='global-search-field')
+    def enter(value, label='Поиск по мастерской'):
+        fill(label, value)
+        adb('shell', 'input', 'keyevent', 4)
+    def owner_results():
+        wait_for(test_id='search-repair-' + FIXTURE['assigned']['id'])
+        scroll_to(test_id='search-repair-' + FIXTURE['assigned']['id'])
+        scroll_to(test_id='search-repair-' + FIXTURE['order']['id'])
+        return True
+    enter('0199')
+    check('native phone suffix search renders both real owner orders', owner_results)
+    screenshot('search-owner-phone')
+    tap(test_id='search-repair-' + FIXTURE['order']['id'])
+    wait_for(test_id='repair-sections')
+    check('native search opens the selected persisted repair', lambda: find(FIXTURE['order']['number'], contains=True) is not None)
+    top()
+    tap('Назад')
+    wait_for(test_id='global-search-field')
+    check('returning from repair preserves the search query', lambda: input_value('Поиск по мастерской') == '0199')
+    for name, value in [('full-order', FIXTURE['order']['number']), ('short-order', FIXTURE['order']['number'].split('-')[-1].lstrip('0') or '0'), ('imei', '490154203237518')]:
+        enter(value)
+        wait_for(test_id='search-repair-' + FIXTURE['order']['id'])
+        check('native ' + name + ' query finds the real repair', lambda: find(test_id='search-repair-' + FIXTURE['order']['id']) is not None)
+    enter('no-native-match-' + uuid.uuid4().hex)
+    wait_for(test_id='global-search-empty')
+    check('native empty results are explicit', lambda: find(test_id='global-search-empty') is not None)
+    adb('reverse', '--remove', 'tcp:3104')
+    try:
+        enter('0199')
+        until = time.monotonic() + 40
+        failed = False
+        while time.monotonic() < until:
+            if find('Не удалось подключиться') is not None or find('Не удалось обновить данные') is not None:
+                failed = True
+                break
+            time.sleep(.5)
+        check('native network failure has visible retry feedback', lambda: failed and find('Повторить') is not None)
+        screenshot('search-network-error')
+    finally:
+        adb('reverse', 'tcp:3104', 'tcp:3104')
+    tap('Повторить')
+    check('native retry recovers real HTTP results', owner_results)
+    tap(test_id='document-scan-open')
+    until = time.monotonic() + 10
+    while time.monotonic() < until:
+        nodes = ui()
+        if find(test_id='document-camera', nodes=nodes) is not None:
+            break
+        if find('While using the app', nodes=nodes) is not None:
+            tap('While using the app')
+        time.sleep(.3)
+    wait_for(test_id='document-camera')
+    check('search exposes the real staff QR camera', lambda: find(test_id='document-camera') is not None)
+    tab('Ещё')
+    tab('Заказы')
+    check('leaving search closes its camera while retaining the query', lambda: find(test_id='document-camera') is None and input_value('Поиск по мастерской') == '0199')
+    cases = [
+        ('ru', 'Русский', 'Заказы', 'Ещё', 'Поиск по мастерской', 'Светлая', 'Тёмная'),
+        ('kk', 'Қазақша', 'Тапсырыстар', 'Тағы', 'Шеберханада іздеу', 'Жарық', 'Қараңғы'),
+        ('en', 'English', 'Orders', 'More', 'Search workshop', 'Light', 'Dark'),
+    ]
+    more = 'Ещё'
+    for language, choice, orders, next_more, title, light, dark in cases:
+        for theme, label in [('light', light), ('dark', dark)]:
+            tab(more)
+            tap(test_id='more-settings')
+            tap(choice)
+            tap(label)
+            adb('shell', 'input', 'keyevent', 4)
+            tab(orders)
+            wait_for(title)
+            scroll_to(test_id='search-repair-' + FIXTURE['order']['id'])
+            check('native search renders ' + language + '/' + theme, lambda: find(title) is not None and find(test_id='search-repair-' + FIXTURE['order']['id']) is not None)
+            screenshot('search-' + language + '-' + theme)
+            more = next_more
+    tab('More')
+    tap(test_id='more-settings')
+    tap('Русский')
+    tap('Светлая')
+    adb('shell', 'input', 'keyevent', 4)
+    anonymous()
+    login_mode()
+    login('technician')
+    tab('Ещё')
+    tap(test_id='more-account')
+    wait_for(FIXTURE['technician']['organization'])
+    tap(FIXTURE['technician']['organization'])
+    tab('Заказы')
+    tap(test_id='orders-global-search')
+    wait_for(test_id='global-search-field')
+    enter('0199')
+    wait_for(test_id='search-repair-' + FIXTURE['assigned']['id'])
+    check('native technician search excludes unassigned orders and masks the phone', lambda: find(test_id='search-repair-' + FIXTURE['order']['id']) is None and find('••••0199', contains=True) is not None and find('+12025550199', contains=True) is None)
+    check('native technician search has no staff scanner or CRM result controls', lambda: find(test_id='document-scan-open') is None and not any('search-customers-' in node.get('resource-id', '') or 'search-devices-' in node.get('resource-id', '') for node in ui()))
+    screenshot('search-technician')
+    tab('Ещё')
+    tap(test_id='more-account')
+    wait_for(FIXTURE['technician']['ownOrganization'])
+    tap(FIXTURE['technician']['ownOrganization'])
+    tab('Заказы')
+    tap(test_id='orders-global-search')
+    wait_for(test_id='global-search-field')
+    enter('0199')
+    wait_for(test_id='global-search-empty')
+    check('native organization switch clears previous tenant search results', lambda: find(test_id='search-repair-' + FIXTURE['assigned']['id']) is None and find(test_id='global-search-empty') is not None)
+    screenshot('search-foreign-organization')
+
+
+def search_back():
+    anonymous()
+    login_mode()
+    login()
+    tab('Заказы')
+    tap(test_id='orders-global-search')
+    wait_for(test_id='global-search-field')
+    fill('Поиск по мастерской', '0199')
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for(test_id='search-repair-' + FIXTURE['assigned']['id'])
+    check('first native Back hides the IME without closing search', lambda: find(test_id='global-search-field') is not None)
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for(test_id='orders-global-search')
+    check('native Back closes search to the orders list', lambda: find(test_id='global-search-field') is None and find(test_id='orders-global-search') is not None)
+    screenshot('search-back-orders')
+    tap(test_id='orders-global-search')
+    wait_for(test_id='global-search-field')
+    fill('Поиск по мастерской', '0199')
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for(test_id='search-repair-' + FIXTURE['assigned']['id'])
+    tap(test_id='search-repair-' + FIXTURE['assigned']['id'])
+    wait_for(test_id='repair-sections')
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for(test_id='global-search-field')
+    check('native Back from the repair restores search and query', lambda: input_value('Поиск по мастерской') == '0199')
+    tab('Ещё')
+    tap(test_id='more-settings')
+    wait_for('Настройки')
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for(test_id='more-settings')
+    tab('Заказы')
+    check('inactive search does not consume another tab Back action', lambda: find(test_id='global-search-field') is not None and input_value('Поиск по мастерской') == '0199')
+    screenshot('search-back-restored')
+    adb('shell', 'input', 'keyevent', 4)
+    wait_for(test_id='orders-global-search')
+
+
 try:
     if args.suite == 'layouts':
         layouts()
@@ -618,6 +770,10 @@ try:
         linking()
     elif args.suite == 'sharing':
         sharing()
+    elif args.suite == 'search':
+        global_search()
+    elif args.suite == 'search-back':
+        search_back()
     else:
         main()
 except Exception as error:

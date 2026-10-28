@@ -19,7 +19,7 @@ export function createDocumentService(prisma, secret, storage = createStorage())
    const { organizationId } = await access(header);
    const row = await prisma.document.findFirst({ where: { id, organizationId } });
    if (!row) throw missing();
-   return project(row);
+   return { ...project(row), repairOrderId: row.repairOrderId };
   },
   async create(header, input) {
    const { organizationId, actorId } = await access(header);

@@ -282,3 +282,46 @@ PASS (.local/quality/cx04-publication/staged-vitest-after.json); первая п
 Исправлена только подготовка локальных dependency links, не тесты или приложение.
 Status/acceptance CX-04 обновлены по evidence и фактическому remote SHA.
 Это не объявляет весь Goal, cloud CI, iOS/physical device или production готовыми.
+
+
+## 2026-10-28 — CX-07 IN_PROGRESS, только локальная работа
+
+Независимая P0 начата пока ожидалось уточнение публикации CX-04. Новый global
+search воспроизведён8/8 failed404; реализованы parameterized SQL/RBAC/tenant mask,
+phone/order ambiguity, bounded groups, migration027, mobile debounce/abort/history
+и protected staff QR→repair. Backend-performance13/13 PASS с10000 persisted orders;
+phone/serial plans используют свои GIN indexes при enable_seqscan=on.
+Mobile-backend18/19 (слишком ранний component notify assertion), затем components9/9
+PASS, включая cancellation/offline/retry/QR duplicate/stale rejection и6 locale/theme
+contexts. Backend9/OpenAPI3 passed. Failed runs сохранены. Full/native ещё pending,
+CX-07 не VERIFIED и не опубликован. Все CX-07 bytes сохранены при index-only
+публикации точного ранее проверенного CX-04 snapshot. Продолжение — global-search.md.
+
+
+CX-07 cumulative `.local/quality/20261028-111757-e82925d4/` PASS:813/813 app,
+118 suites,0 skipped;88 Python, Prisma validate/generate, lint, critical audit,
+Android export, portal build, independent HTTP/DB probe. Source content/PII/full
+working source/history Gitleaks PASS (.local/quality/cx07-working-review-20261028/).
+25 pre-existing SQL files unchanged and Master SHA256 verified. Native fixture
+дополнен только synthetic IMEI и собственной org name для проверки isolation;
+новый search suite проверяет owner/technician/foreign switch и6 locale/theme contexts.
+Native startup: first adb streamed install timed out on host120s, но Android
+завершил ту же установку58.0.5; версия подтверждена, reinstall не выполнялся.
+Ранний launch до установки неуспешен и сохранён; после version confirmation cold
+launch successful. App assertions пока не объявлены PASS, scenario выполняется.
+
+
+CX-07 native baseline20/20 PASS: real phone/order/IMEI/empty/offline/retry, camera
+lifecycle, ru/kk/en × light/dark, assigned technician/SQL phone mask и foreign-org
+cache clearing. Все screenshots reviewed. Отдельный Back probe воспроизвёл Home
+navigation вместо close-search; переиспользован существующий useBackAction.
+Native focused4/4 и component10/10 PASS, без Router/auth/SQL изменений.
+Failed startup attempts (Digital Wellbeing/System UI ANR) сохранены; подтверждены
+системные packages, восстановлен только own read-only VM. App errors/REMOVE_ROUTES0
+в этом сеансе не объявляют старый warning окончательно устранённым. Все свои
+fixture/Metro/VM процессы остановлены exit0, DB/volumes retained.
+
+Финальный full `.local/quality/20261028-114931-7ed40855/`814/814 app,118 suites,
+0 skipped +88 Python/Prisma/lint/audit/builds/HTTP-DB probe PASS после Back fix.
+4 High/0 Critical; physical/iOS/camera QR imaging/production остаются вне proof.
+CX-07 IN_PROGRESS до ordinary commit/push и exact remote confirmation.

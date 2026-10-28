@@ -34,7 +34,7 @@ export function createSynchronization({ queryClient, organizationId }) {
    sequence = event.sequence;
    const allowed = Array.isArray(event.topics) ? event.topics.filter(topic => ['repairs', 'notifications', 'inventory'].includes(topic)) : [];
    if (!allowed.length) return;
-   return resync(allowed.includes('repairs') ? [...allowed, 'crm', 'finances'] : allowed);
+   return resync(allowed.includes('repairs') ? [...allowed, 'crm', 'finances', 'search'] : allowed);
   },
   offline() { connected = false; if (!stopped) store.setState({ state: 'offline' }); },
   stop() { stopped = true; },

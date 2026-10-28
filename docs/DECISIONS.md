@@ -1141,3 +1141,28 @@ Share/Copy is local user action/composer, never a server delivery receipt; text
 allowlist excludes internal fields. SDK58 clipboard uses sensitive/local-only flags.
 Native-query declarations do not introduce incoming intents. Details/evidence and
 remaining native/full gates: docs/customer-links.md. No real external sends.
+
+
+## ADR-067 — tenant-scoped глобальный поиск (CX-07, локально IN_PROGRESS)
+
+Для поиска по связанным CRM полям выбран owning modules/search и параметризованные
+UNION candidate queries, затем scoped projection/order/limit. Одиночный OR поверх
+всех joined tables плохо даёт независимые selective index paths; подтверждение
+выбранной формы — реальный EXPLAIN того же query factory на10000 orders.
+Новые5 GIN indexes — additive migration027. Телефон и номер пересекаются в4–6
+цифрах: проверяются обе интерпретации, IMEI15digit имеет отдельную ветку.
+normalizePhone перенесён без изменения поведения в shared/phone.js и используется
+обоими callers, прежний public export сохранён. TECHNICIAN CRM-доступ не расширен;
+assigned repairs возвращают phone mask прямо из SQL. Full/native acceptance pending.
+Mobile использует прежний Query/kit/Orders detail и CRM history; новый input
+обрывает старый запрос, cache scope включает role/member/tenant. Staff QR locator
+только admin, дополнительный repairOrderId не превращает QR в capability.
+Альтернатива публичного tracking QR для staff отклонена: другая trust boundary.
+Подробности, тесты и ограничения — global-search.md; это не VERIFIED claim.
+
+
+ADR-067 verification addition: Android Back probe showed Home navigation from the
+state-based search screen. Reuse ui/sections.jsx useBackAction for the owning
+search mode; it scopes the listener to the focused tab and keeps the latest
+callback without recreating navigation. Native4/component10 prove IME/close/repair
+return and inactive-tab isolation. No auth/Router/API/SQL changes for this fix.

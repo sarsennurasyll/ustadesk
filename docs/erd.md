@@ -108,3 +108,8 @@ PostgreSQL claim time. Existing explicit future/retry values are preserved.
 CX-04/additive migration202610270026: OrganizationSettings.trackingExpiresInDays
 NOT NULL DEFAULT30, CHECK1..30. Существующая PublicTrackingToken сохраняет только
 hash/expiry/scope; intake создаёт capability атомарно с заказом. Новых таблиц нет.
+
+
+CX-07 локально/additive migration027: GIN pg_trgm indexes на Customer.name/phone
+и Device.serialNumber/model/manufacturer. Данные/relations не изменены; прежние
+SQL сохранены. Реальные test_run migrations/10000-order EXPLAIN и full814/814 gate прошли.

@@ -124,3 +124,30 @@ Android36 chooser detection uses actual foreground activity, never stale history
 `python3 -B -m unittest discover -s scripts/quality -p test_native_ui_state.py`
 runs its parser regressions. The initial/HMR REMOVE_ROUTES dev warning is recorded
 in CX-04 evidence; it was not silenced or declared fixed. Existing guards remain.
+
+
+## Global search (CX-07)
+
+Use the same owned read-only fixture/Metro setup and synthetic schema. Run:
+
+```bash
+python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
+  --evidence .local/tmp/mobile-native --suite search
+python3 -B tests/native/mobile-layout.py --serial emulator-5580 \
+  --evidence .local/tmp/mobile-native --suite search-back
+```
+
+`search` checks20 real owner/technician/foreign-org cases: phone/order/IMEI queries,
+repair navigation/query retention, empty results, actual loopback network failure
+and retry, camera lifecycle, ru/kk/en × light/dark, SQL-masked technician phone and
+tenant switch cache clearing. The test fixture supplies a synthetic IMEI. It
+removes/restores only the owned emulator reverse; shared services keep running.
+`search-back` checks4 focused Back cases: IME, closing search, repair return and
+inactive-tab scope. The app reuses the existing focus-aware useBackAction.
+
+A system-app ANR is a failed environment attempt; record its exact observed title
+and confirm its package before recovering only this temporary emulator. Never
+dismiss an UstaDesk/Expo Go ANR as success. SDK introductory Continue/Close controls
+are environment setup, not application assertions. Preserve failed results/screens
+before another run. Camera preview and event/HTTP tests do not certify a physical
+camera QR scan; actual imaging on a phone remains a separate manual check.

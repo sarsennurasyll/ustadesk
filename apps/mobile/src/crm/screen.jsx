@@ -22,7 +22,7 @@ function Form({ resource, item, customerId, onSaved, onCancel }) {
   <Button disabled={isSubmitting} onPress={onCancel}>{t('cancel')}</Button>
  </View>;
 }
-function History({ org, resource, id }) {
+export function History({ org, resource, id, onOpenRepair }) {
  const { t } = useUI();
  const options = crmCardOptions(org, resource, id);
  const query = useQuery({ queryKey: options.queryKey, queryFn: async ({ signal }) => (await session.request({ url: options.url, signal })).data.data });
@@ -32,7 +32,7 @@ function History({ org, resource, id }) {
   {!query.isPending && query.fetchStatus === 'paused' && <State kind="offline" />}
   {query.isError && <State kind={query.data ? 'cachedError' : 'error'} onRetry={() => query.refetch()} />}
   {query.data?.items.length === 0 && <Label>{t('noVisits')}</Label>}
-  {query.data?.items.map(item => <View key={item.id}><Label>{item.number} · {t(item.status)}</Label><Label>{item.reportedIssue} · {item.acceptedAt}</Label></View>)}
+  {query.data?.items.map(item => <View key={item.id}>{onOpenRepair ? <Button onPress={() => onOpenRepair(item.id)}>{item.number} · {t(item.status)}</Button> : <Label>{item.number} · {t(item.status)}</Label>}<Label>{item.reportedIssue} · {item.acceptedAt}</Label></View>)}
  </View>;
 }
 function Collection({ org, resource, customerId, onSelect, writable = true }) {

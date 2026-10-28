@@ -31,7 +31,7 @@ const register = async label => {
 const owner = await register('Owner'), foreign = await register('Technician');
 const membership = await api.prisma.organizationMember.create({ data: { userId: foreign.data.user.id, organizationId: owner.data.organization.id, role: 'TECHNICIAN' } });
 const customer = await call('POST', '/customers', { name: 'Synthetic Native Customer', phone: '+12025550199' }, owner.data);
-const device = await call('POST', '/devices', { customerId: customer.id, type: 'Phone', manufacturer: 'Synthetic', model: 'Native' }, owner.data);
+const device = await call('POST', '/devices', { customerId: customer.id, type: 'Phone', manufacturer: 'Synthetic', model: 'Native', serialNumber: '490154203237518' }, owner.data);
 const order = await call('POST', '/repairs', { customerId: customer.id, deviceId: device.id, reportedIssue: 'Synthetic native repair', preliminaryPriceMinor: 10000, requestId: randomUUID() }, owner.data);
 const assigned = await call('POST', '/repairs', { customerId: customer.id, deviceId: device.id, reportedIssue: 'Synthetic assigned native repair', assignedMemberId: membership.id, requestId: randomUUID() }, owner.data);
 
@@ -65,7 +65,7 @@ const control = http.createServer(async (req, res) => {
  res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ payments, paymentRequests }));
 });
 await new Promise(resolve => control.listen(3106, '127.0.0.1', resolve));
-fs.writeFileSync(path.join(evidence, 'fixture.json'), JSON.stringify({ pid: process.pid, schema: new URL(testUrl).searchParams.get('schema'), owner: { email: owner.email, password }, technician: { email: foreign.email, password, organization: owner.data.organization.name }, order: { id: order.id, number: order.number }, assigned: { id: assigned.id, number: assigned.number } }), { mode: 0o600 });
+fs.writeFileSync(path.join(evidence, 'fixture.json'), JSON.stringify({ pid: process.pid, schema: new URL(testUrl).searchParams.get('schema'), owner: { email: owner.email, password }, technician: { email: foreign.email, password, organization: owner.data.organization.name, ownOrganization: foreign.data.organization.name }, order: { id: order.id, number: order.number }, assigned: { id: assigned.id, number: assigned.number } }), { mode: 0o600 });
 let closing;
 const close = () => closing ??= (async () => { tunnels.forEach(socket => socket.destroy()); proxy.closeAllConnections(); control.closeAllConnections(); await Promise.all([new Promise(resolve => proxy.close(resolve)), new Promise(resolve => control.close(resolve))]); await api.shutdown(); })();
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { close().catch(() => { process.exitCode = 1; }); });

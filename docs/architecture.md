@@ -234,3 +234,12 @@ non-root API runtime, static portal, TLS gateway and isolated DB/volumes are in
 infrastructure/production/. Local smoke uses internal CA without changing host
 trust; real deployment and external backups/alerts remain unauthorized. Authenticated
 CMS backup/drill uses existing pg_dump/restore invariants, no destructive restore.
+
+
+Global search (CX-07, local gates passed; publication pending): modules/search owns bounded
+parameterized SQL UNION candidates across tenant-scoped Customer/Device/RepairOrder.
+RepeatableRead transaction authenticates live identity; technician only assigned
+repairs with SQL-masked phone, CRM remains admin-only. Shared owns query detection/
+validation and unchanged phone normalization; mobile SearchField/GlobalSearch reuse
+Query, Orders detail, CRM history and protected staff QR locator. ADR-067;
+docs/global-search.md. Index migration027 is additive, no data/relations changed.

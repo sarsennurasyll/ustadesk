@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import { detectQueryType } from './search.js';
+import { normalizePhone } from './phone.js';
+export { detectQueryType } from './search.js';
+export { normalizePhone } from './phone.js';
+export const globalSearchSchema = z.object({
+ q: z.string().trim().min(1).max(200).refine(q => detectQueryType(q).type !== 'invalid'),
+ limit: z.coerce.number().int().min(1).max(10).default(10),
+}).strict();
 
 export const documentCreateSchema = z.object({
  repairOrderId: z.uuid(),
@@ -68,10 +76,6 @@ export const invitationAcceptSchema = z.object({
 export const memberUpdateSchema = z.object({ role: z.enum(['ADMINISTRATOR', 'TECHNICIAN']).optional(), active: z.boolean().optional() }).strict().refine(value => Object.keys(value).length > 0);
 export const switchOrganizationSchema = z.object({ organizationId: organizationIdSchema }).strict();
 
-export function normalizePhone(value) {
- const compact = value.replace(/[\s().-]/g, '');
- return /^[78]\d{10}$/.test(compact) ? '+7' + compact.slice(1) : compact;
-}
 export const customerPhoneSchema = z.string().trim().max(40).regex(/^[+\d\s().-]+$/).transform(normalizePhone).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/));
 export const customerCreateSchema = z.object({
  name: z.string().trim().min(1).max(200),

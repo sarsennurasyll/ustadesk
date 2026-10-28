@@ -349,3 +349,10 @@ omit it. Existing tracking issue URL is now absolute. New POST /repairs/{id}/tra
 strict empty body, live admin/tenant + Repair lock, atomic replacement/TRACKING_ROTATED.
 Owner settings add trackingExpiresInDays1..30 (migration026). Full details:
 customer-links.md, ADR-066, openapi.json. Approval relative URLs remain CX-05 scope.
+
+
+CX-07 (локально IN_PROGRESS): GET /search?q=&limit=1..10 — scoped bounded
+repairs/customers/devices, active-first, literal wildcard escaping. TECHNICIAN
+assigned-only repairs с SQL phone mask, CRM arrays empty; tenant из live tx auth.
+Staff GET /documents/{id} дополнен repairOrderId только после прежнего admin/tenant
+ACL. Схемы OpenAPI и подробности global-search.md; full814/814/native20+4 PASS, публикация pending.
